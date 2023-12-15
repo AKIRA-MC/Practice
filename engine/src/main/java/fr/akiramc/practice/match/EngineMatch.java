@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match;
 
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
@@ -7,6 +8,7 @@ import fr.akiramc.practice.kit.Kit;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.entity.Player;
 
 import java.util.*;
 
@@ -21,6 +23,7 @@ public class EngineMatch implements Match {
     private final boolean ranked;
     private final boolean isFFA;
 
+    private int startTimer = 5;
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
 
@@ -47,11 +50,28 @@ public class EngineMatch implements Match {
 
     @Override
     public boolean isStarted() {
-        return this.duration < 5;
+        return this.startTimer == 0;
     }
 
     @Override
     public void start() {
+        EngineMatchTeam teamA = getTeamA();
+        EngineMatchTeam teamB = getTeamB();
 
+        for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
+            Player player = matchPlayer.getPlayer();
+
+            if (player != null) {
+                SitUtil.sit(player, false);
+            }
+        }
+
+        for (MatchPlayer matchPlayer : teamB.getMatchPlayers()) {
+            Player player = matchPlayer.getPlayer();
+
+            if (player != null) {
+                SitUtil.sit(player, false);
+            }
+        }
     }
 }

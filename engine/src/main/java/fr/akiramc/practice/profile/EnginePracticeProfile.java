@@ -3,6 +3,8 @@ package fr.akiramc.practice.profile;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.duel.DuelRequest;
+import fr.akiramc.practice.duel.EngineDuelRequest;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -12,6 +14,8 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Getter
@@ -25,6 +29,8 @@ public class EnginePracticeProfile implements PracticeProfile {
     private Match match = null;
     private Party party = null;
     private Match spectatingMatch = null;
+
+    private Map<UUID, EngineDuelRequest> duelRequests = new HashMap<>();
 
     public EnginePracticeProfile(ProfileData data, UUID uniqueId, String name) {
         this.data = data;
@@ -64,6 +70,21 @@ public class EnginePracticeProfile implements PracticeProfile {
     @Override
     public boolean isInParty() {
         return party != null;
+    }
+
+    @Override
+    public boolean hasDuelRequest(UUID uuid) {
+        return duelRequests.containsKey(uuid);
+    }
+
+    @Override
+    public DuelRequest getDuelRequest(UUID uuid) {
+        return duelRequests.get(uuid);
+    }
+
+    @Override
+    public void removeDuelRequest(UUID uuid) {
+        duelRequests.remove(uuid);
     }
 
     @Override

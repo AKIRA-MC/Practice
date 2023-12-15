@@ -4,10 +4,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
@@ -22,5 +19,7 @@ public interface ProfileData {
 
     void loadMatches(Set<UUID> matches, Consumer<Collection<Match>> callback);
 
-    ItemStack[] getSavedInventory(Kit kit);
+    Map<Integer, ItemStack> getSavedInventory(Kit kit);
+
+    void saveInventory(Kit kit, ItemStack[] content);
 }

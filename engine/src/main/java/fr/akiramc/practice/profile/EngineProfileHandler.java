@@ -2,9 +2,11 @@ package fr.akiramc.practice.profile;
 
 import com.hazelcast.map.IMap;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.profile.collection.ProfileDataCollection;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.hazelcast.HazelcastHandler;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -18,12 +20,14 @@ public class EngineProfileHandler implements ProfileHandler {
 
     private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
 
+    private final Map<UUID, EngineProfileData> onlineProfilesData = new HashMap<>();
+    private final ProfileDataCollection profileDataCollection = new ProfileDataCollection();
     private final IMap<UUID, EngineProfileData> profileDataMap;
 
     public EngineProfileHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
-        this.profileDataMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap("practice_profiles");
+        this.profileDataMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap(HazelcastHandler.PRACTICE_PROFILES);
     }
 
     @Override
@@ -44,22 +48,48 @@ public class EngineProfileHandler implements ProfileHandler {
     @Override
     public EnginePracticeProfile getProfileByName(String name) {
         Player player = Bukkit.getPlayer(name);
-        player.
+
         return player == null ? null : this.getProfile(player);
     }
 
     @Override
-    public ProfileData loadProfileData(UUID uniqueId) {
-        return null;
+    public ProfileData getProfileData(UUID uniqueId) {
+        return onlineProfilesData.get(uniqueId);
     }
 
     @Override
-    public void saveProfileData(ProfileData profileData) {
+    public ProfileData loadProfileData(UUID uniqueId) {
+        if (onlineProfilesData.containsKey(uniqueId)) {
+            return onlineProfilesData.get(uniqueId);
+        }
 
+        if (profileDataMap.containsKey(uniqueId)) {
+            return profileDataMap.get(uniqueId);
+        }
+
+        return profileDataCollection.loadProfileData(uniqueId).block();
     }
 
     @Override
     public void loadProfileData(UUID uniqueId, Consumer<ProfileData> callback) {
+        if (onlineProfilesData.containsKey(uniqueId)) {
+            callback.accept(onlineProfilesData.get(uniqueId));
+            return;
+        }
 
+        if (profileDataMap.containsKey(uniqueId)) {
+            callback.accept(profileDataMap.get(uniqueId));
+            return;
+        }
+
+        profileDataCollection.loadProfileData(uniqueId).subscribe(engineProfileData -> {
+            callback.accept(engineProfileData);
+            profileDataMap.putAsync(uniqueId, engineProfileData);
+        });
+    }
+
+    @Override
+    public void saveProfileData(ProfileData profileData) {
+        profileDataMap.putAsync(profileData.getUniqueId(), (EngineProfileData) profileData);
     }
 }

@@ -3,6 +3,7 @@ package fr.akiramc.practice.listeners;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -27,9 +28,10 @@ public class ProfileListener implements Listener {
         UUID uniqueId = event.getUniqueId();
         String name = event.getName();
 
-        ProfileData profileData = profileHandler.loadProfileData(uniqueId);
+        EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
         EnginePracticeProfile profile = new EnginePracticeProfile(profileData, uniqueId, name);
 
+        profileHandler.getOnlineProfilesData().put(uniqueId, profileData);
         profileHandler.getProfiles().put(uniqueId, profile);
     }
 
@@ -37,10 +39,11 @@ public class ProfileListener implements Listener {
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
 
         event.setJoinMessage(null);
 
-        if (profile == null) {
+        if (profile == null || profileData == null) {
             player.kickPlayer("Une erreur est survenue lors de la récupération de votre profil.");
             return;
         }
@@ -56,6 +59,7 @@ public class ProfileListener implements Listener {
         event.setQuitMessage(null);
 
         profileHandler.getProfiles().remove(player.getUniqueId());
+        profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
     }
 
     @EventHandler

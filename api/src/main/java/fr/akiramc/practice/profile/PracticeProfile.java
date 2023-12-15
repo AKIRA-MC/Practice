@@ -1,6 +1,7 @@
 package fr.akiramc.practice.profile;
 
 import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.data.ProfileData;
@@ -33,6 +34,12 @@ public interface PracticeProfile {
 
     boolean isInParty();
 
+    boolean hasDuelRequest(UUID uuid);
+
+    DuelRequest getDuelRequest(UUID uuid);
+
+    void removeDuelRequest(UUID uuid);
+
     Match getSpectatingMatch();
 
     void setSpectatingMatch(Match match);
@@ -40,5 +47,4 @@ public interface PracticeProfile {
     boolean isSpectating();
 
     void teleportToSpawn();
-
 }

@@ -8,6 +8,7 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public interface ProfileHandler {
+    // online cache profiles
     Collection<PracticeProfile> getOnlineProfiles();
 
     PracticeProfile getProfile(UUID uniqueId);
@@ -16,9 +17,12 @@ public interface ProfileHandler {
 
     PracticeProfile getProfileByName(String name);
 
+    // saved profile data (persistent)
+    ProfileData getProfileData(UUID uniqueId);
+
     ProfileData loadProfileData(UUID uniqueId);
 
-    void saveProfileData(ProfileData profileData);
-
     void loadProfileData(UUID uniqueId, Consumer<ProfileData> callback);
+
+    void saveProfileData(ProfileData profileData);
 }
