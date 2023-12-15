@@ -1,0 +1,5 @@
+name: Practice
+main: fr.akiramc.practice.PracticeEngine
+version: 1.0.0
+depend:
+  - BukkitEngine

@@ -1,0 +1,36 @@
+package fr.akiramc.practice.kit;
+
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+@Getter
+@Setter
+public class EngineKit implements Kit {
+    private String name;
+    private Material icon;
+    private short data;
+
+    private transient ItemStack iconStack;
+
+    private boolean ranked = false;
+    private boolean noHunger = false;
+    private boolean showHealth = false;
+    private ItemStack[] items = new ItemStack[36];
+    private ItemStack[] armor = new ItemStack[4];
+
+    public EngineKit(String name, Material icon) {
+        this.name = name;
+        this.icon = icon;
+    }
+
+    @Override
+    public ItemStack getIconStack() {
+        if (this.iconStack == null) {
+            this.iconStack = new ItemStack(this.icon, 1, this.data);
+        }
+
+        return this.iconStack;
+    }
+}

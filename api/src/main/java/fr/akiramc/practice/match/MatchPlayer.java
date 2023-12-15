@@ -1,0 +1,84 @@
+package fr.akiramc.practice.match;
+
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+
+import java.util.Collection;
+import java.util.UUID;
+
+public interface MatchPlayer {
+    MatchTeam getTeam();
+
+    Match getMatch();
+
+    String getName();
+
+    UUID getUniqueId();
+
+    Player getPlayer();
+
+    int getHits();
+
+    void setHits(int hits);
+
+    int getHitsTaken();
+
+    void setHitsTaken(int hitsTaken);
+
+    int getBlockedHits();
+
+    void setBlockedHits(int blockedHits);
+
+    int getCriticalHits();
+
+    void setCriticalHits(int criticalHits);
+
+    int getDamageDealt();
+
+    void setDamageDealt(int damageDealt);
+
+    int getDamageTaken();
+
+    void setDamageTaken(int damageTaken);
+
+    int getShootingArrows();
+
+    void setShootingArrows(int shootingArrows);
+
+    int getOverHeal();
+
+    void setOverHeal(int overHeal);
+
+    int getFoodLevel();
+
+    void setFoodLevel(int foodLevel);
+
+    Collection<PotionEffect> getPotionEffects();
+
+    void setPotionEffects(Collection<PotionEffect> potionEffects);
+
+    int getRegeneratedHealth();
+
+    void setRegeneratedHealth(int regeneratedHealth);
+
+    int getPotionAccuracy();
+
+    void setPotionAccuracy(int potionAccuracy);
+
+    int getLongestCombo();
+
+    void setLongestCombo(int longestCombo);
+
+    int getDeathHealth();
+
+    void setDeathHealth(int deathHealth);
+
+    ItemStack[] getDeathInventory();
+
+    void setDeathInventory(ItemStack[] deathInventory);
+
+    ItemStack[] getDeathArmor();
+
+    void setDeathArmor(ItemStack[] deathArmor);
+}

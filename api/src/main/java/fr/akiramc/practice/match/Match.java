@@ -1,0 +1,36 @@
+package fr.akiramc.practice.match;
+
+import fr.akiramc.practice.arena.Arena;
+import fr.akiramc.practice.arena.ArenaPosition;
+import fr.akiramc.practice.kit.Kit;
+
+import java.util.Collection;
+import java.util.List;
+
+public interface Match {
+    Kit getKit();
+
+    Arena getArena();
+
+    ArenaPosition getPosition();
+
+    int getDuration();
+
+    void setDuration(int duration);
+
+    long getStartTime();
+
+    Collection<MatchPlayer> getMatchPlayers();
+
+    MatchTeam getTeamA();
+
+    MatchTeam getTeamB();
+
+    boolean isRanked();
+
+    boolean isFFA();
+
+    boolean isStarted();
+
+    void start();
+}

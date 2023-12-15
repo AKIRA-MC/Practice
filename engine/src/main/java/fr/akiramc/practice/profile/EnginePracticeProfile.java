@@ -1,0 +1,83 @@
+package fr.akiramc.practice.profile;
+
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.ProfileData;
+import lombok.Getter;
+import lombok.Setter;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+import java.util.UUID;
+
+@Getter
+@Setter
+public class EnginePracticeProfile implements PracticeProfile {
+    private final UUID uniqueId;
+    private final String name;
+
+    private final ProfileData data;
+
+    private Match match = null;
+    private Party party = null;
+    private Match spectatingMatch = null;
+
+    public EnginePracticeProfile(ProfileData data, UUID uniqueId, String name) {
+        this.data = data;
+        this.uniqueId = uniqueId;
+        this.name = name;
+    }
+
+    @Override
+    public Player getPlayer() {
+        return Bukkit.getPlayer(uniqueId);
+    }
+
+    @Override
+    public BukkitPlayer getBukkitPlayer() {
+        Player player = this.getPlayer();
+
+        return player == null ? null : BukkitAPI.getPlayerHandler().getPlayer(player);
+    }
+
+    @Override
+    public void refreshInventory() {
+        Player player = this.getPlayer();
+        BukkitPlayer bukkitPlayer = this.getBukkitPlayer();
+
+        if (player == null || bukkitPlayer == null) {
+            return;
+        }
+
+        bukkitPlayer.clearInventory();
+    }
+
+    @Override
+    public boolean isPlaying() {
+        return match != null;
+    }
+
+    @Override
+    public boolean isInParty() {
+        return party != null;
+    }
+
+    @Override
+    public boolean isSpectating() {
+        return spectatingMatch != null;
+    }
+
+    @Override
+    public void teleportToSpawn() {
+        Player player = this.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        player.teleport(Practice.getSpawnLocation());
+    }
+}

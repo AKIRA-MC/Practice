@@ -1,0 +1,159 @@
+package fr.akiramc.practice.listeners;
+
+import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
+import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.data.ProfileData;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.*;
+
+import java.util.UUID;
+
+@RequiredArgsConstructor
+public class ProfileListener implements Listener {
+    private final EngineProfileHandler profileHandler;
+
+    @EventHandler
+    public void onLogin(AsyncPlayerPreLoginEvent event) {
+        UUID uniqueId = event.getUniqueId();
+        String name = event.getName();
+
+        ProfileData profileData = profileHandler.loadProfileData(uniqueId);
+        EnginePracticeProfile profile = new EnginePracticeProfile(profileData, uniqueId, name);
+
+        profileHandler.getProfiles().put(uniqueId, profile);
+    }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+
+        event.setJoinMessage(null);
+
+        if (profile == null) {
+            player.kickPlayer("Une erreur est survenue lors de la récupération de votre profil.");
+            return;
+        }
+
+        profile.refreshInventory();
+        profile.teleportToSpawn();
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+
+        event.setQuitMessage(null);
+
+        profileHandler.getProfiles().remove(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onDamageByEntity(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player player)) {
+            return;
+        }
+
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onPickup(PlayerPickupItemEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onClick(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onFoodLevelChange(FoodLevelChangeEvent event) {
+        Player player = (Player) event.getEntity();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+            player.setFoodLevel(20);
+        } else if (profile.isPlaying()) {
+            if (profile.getMatch().getKit().isNoHunger()) {
+                event.setCancelled(true);
+                player.setFoodLevel(20);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onPlace(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || !profile.isPlaying()) {
+            event.setCancelled(true);
+        } else if (profile.isPlaying()) {
+            Match match = profile.getMatch();
+
+            if (!match.getArena().isCanBreakBlocks()) {
+                event.setCancelled(true);
+            }
+        }
+    }
+}

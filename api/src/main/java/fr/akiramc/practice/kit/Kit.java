@@ -1,0 +1,40 @@
+package fr.akiramc.practice.kit;
+
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+public interface Kit {
+    String getName();
+
+    void setName(String name);
+
+    Material getIcon();
+
+    void setIcon(Material icon);
+
+    short getData();
+
+    void setData(short data);
+
+    ItemStack getIconStack();
+
+    boolean isRanked();
+
+    void setRanked(boolean ranked);
+
+    boolean isNoHunger();
+
+    void setNoHunger(boolean noHunger);
+
+    boolean isShowHealth();
+
+    void setShowHealth(boolean showHealth);
+
+    ItemStack[] getItems();
+
+    void setItems(ItemStack[] items);
+
+    ItemStack[] getArmor();
+
+    void setArmor(ItemStack[] armor);
+}
