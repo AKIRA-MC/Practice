@@ -1,4 +1,4 @@
-package fr.akiramc.practice.arena;
+package fr.akiramc.practice.arena.collection;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -7,6 +7,7 @@ import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.kit.adapter.ReducedKitTypeAdapter;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.utils.typeadapters.ItemStackTypeAdapter;

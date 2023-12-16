@@ -37,4 +37,10 @@ public interface Kit {
     ItemStack[] getArmor();
 
     void setArmor(ItemStack[] armor);
+
+    String getDescription();
+
+    void setDescription(String description);
+
+    int getPlayingSize();
 }

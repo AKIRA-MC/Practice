@@ -1,6 +1,7 @@
 package fr.akiramc.practice.kit;
 
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.collection.KitCollection;
 
 import java.util.Collection;
 import java.util.Collections;

@@ -1,5 +1,6 @@
 package fr.akiramc.practice.kit;
 
+import fr.akiramc.practice.Practice;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
@@ -11,6 +12,7 @@ public class EngineKit implements Kit {
     private String name;
     private Material icon;
     private short data;
+    private String description;
 
     private transient ItemStack iconStack;
 
@@ -32,5 +34,13 @@ public class EngineKit implements Kit {
         }
 
         return this.iconStack;
+    }
+
+    @Override
+    public int getPlayingSize() {
+        return Practice.getMatchHandler().getMatches().stream()
+                .filter(match -> match.getKit().equals(this))
+                .mapToInt(match -> match.getMatchPlayers().size())
+                .sum();
     }
 }

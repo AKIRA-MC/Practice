@@ -51,6 +51,11 @@ public class EngineArena implements Arena {
     }
 
     @Override
+    public EngineArenaPosition getFreePosition() {
+        return this.positions.stream().filter(ArenaPosition::isFree).findFirst().orElse(null);
+    }
+
+    @Override
     public void addPosition(ArenaPosition position) {
         this.positions.add((EngineArenaPosition) position);
     }

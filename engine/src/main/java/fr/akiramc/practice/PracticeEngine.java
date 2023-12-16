@@ -4,11 +4,13 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArenaHandler;
-import fr.akiramc.practice.commands.ArenaCommand;
-import fr.akiramc.practice.commands.KitCommand;
+import fr.akiramc.practice.arena.command.ArenaCommand;
+import fr.akiramc.practice.duel.EngineDuelHandler;
+import fr.akiramc.practice.duel.command.DuelCommand;
+import fr.akiramc.practice.kit.command.KitCommand;
 import fr.akiramc.practice.commands.WorldCommand;
-import fr.akiramc.practice.commands.types.ArenaType;
-import fr.akiramc.practice.commands.types.KitType;
+import fr.akiramc.practice.arena.command.type.ArenaType;
+import fr.akiramc.practice.kit.command.types.KitType;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.listeners.CancelListener;
@@ -36,6 +38,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     private EngineKitHandler kitHandler;
     private EngineMatchHandler matchHandler;
     private EnginePartyHandler partyHandler;
+    private EngineDuelHandler duelHandler;
 
     private World world;
     private Location spawnLocation;
@@ -54,6 +57,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         this.kitHandler = new EngineKitHandler(this);
         this.matchHandler = new EngineMatchHandler(this);
         this.partyHandler = new EnginePartyHandler(this);
+        this.duelHandler = new EngineDuelHandler(this);
 
         // register listeners & commands at the end
         this.registerCommands();
@@ -82,6 +86,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         commandHandler.registerCommandWithSubCommands(new WorldCommand(this));
         commandHandler.registerCommandWithSubCommands(new ArenaCommand(arenaHandler));
         commandHandler.registerCommandWithSubCommands(new KitCommand(kitHandler));
+        commandHandler.registerCommandWithSubCommands(new DuelCommand(this));
     }
 
     private void registerListeners() {

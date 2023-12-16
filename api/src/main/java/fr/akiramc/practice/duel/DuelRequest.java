@@ -2,6 +2,7 @@ package fr.akiramc.practice.duel;
 
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.kit.Kit;
+import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
@@ -17,4 +18,6 @@ public interface DuelRequest {
     Arena getArena();
 
     boolean isValid();
+
+    void send(Player player, Player target);
 }

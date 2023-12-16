@@ -30,6 +30,8 @@ public interface Arena {
 
     List<ArenaPosition> getPositions();
 
+    ArenaPosition getFreePosition();
+
     void addPosition(ArenaPosition position);
 
     void removePosition(ArenaPosition position);

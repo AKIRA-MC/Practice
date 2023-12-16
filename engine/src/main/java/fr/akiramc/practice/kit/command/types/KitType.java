@@ -1,4 +1,4 @@
-package fr.akiramc.practice.commands.types;
+package fr.akiramc.practice.kit.command.types;
 
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;

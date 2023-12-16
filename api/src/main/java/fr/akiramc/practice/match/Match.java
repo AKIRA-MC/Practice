@@ -24,7 +24,11 @@ public interface Match {
 
     MatchTeam getTeamA();
 
+    void setTeamA(MatchTeam teamA);
+
     MatchTeam getTeamB();
+
+    void setTeamB(MatchTeam teamB);
 
     boolean isRanked();
 

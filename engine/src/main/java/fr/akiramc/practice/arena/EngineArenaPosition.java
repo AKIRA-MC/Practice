@@ -1,5 +1,6 @@
 package fr.akiramc.practice.arena;
 
+import fr.akiramc.practice.Practice;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -22,5 +23,10 @@ public class EngineArenaPosition implements ArenaPosition {
     @Override
     public boolean isValid() {
         return corner1 != null && corner2 != null && spawn1 != null && spawn2 != null;
+    }
+
+    @Override
+    public boolean isFree() {
+        return Practice.getMatchHandler().getMatches().stream().noneMatch(match -> match.getPosition().equals(this));
     }
 }

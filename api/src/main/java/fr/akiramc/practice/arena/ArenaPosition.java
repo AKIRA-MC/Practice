@@ -24,4 +24,6 @@ public interface ArenaPosition {
     void setSpawn2(Location spawn2);
 
     boolean isValid();
+
+    boolean isFree();
 }

@@ -1,16 +1,26 @@
 package fr.akiramc.practice.match.task;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchTeam;
 import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.ProfileData;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class MatchTask extends BukkitRunnable {
     public static Map<Integer, String> NUMBER_FORMAT = Map.of(
@@ -29,22 +39,49 @@ public class MatchTask extends BukkitRunnable {
     }
 
     public void start() {
-        EngineMatchTeam teamA = match.getTeamA();
-        EngineMatchTeam teamB = match.getTeamB();
+        List<ItemStack> enchantedItems = Arrays.stream(match.getKit().getItems())
+                .filter(itemStack -> itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
+                .toList();
+        Practice.getMatchHandler().addMatch(match);
 
-        for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
-            Player player = matchPlayer.getPlayer();
-            player.teleport(match.getPosition().getSpawn1());
-            SitUtil.sit(player, true);
+        for (MatchPlayer matchPlayer : match.getTeamA().getMatchPlayers()) {
+            this.initPlayer(matchPlayer, match.getPosition().getSpawn1(), enchantedItems);
         }
 
-        for (MatchPlayer matchPlayer : teamB.getMatchPlayers()) {
-            Player player = matchPlayer.getPlayer();
-            player.teleport(match.getPosition().getSpawn2());
-            SitUtil.sit(player, true);
+        for (MatchPlayer matchPlayer : match.getTeamB().getMatchPlayers()) {
+            this.initPlayer(matchPlayer, match.getPosition().getSpawn2(), enchantedItems);
         }
 
         this.runTaskTimer(Practice.getPlugin(), 0L, 20L);
+    }
+
+    private void initPlayer(MatchPlayer matchPlayer, Location toTeleport, List<ItemStack> enchantedItems) {
+        Player player = matchPlayer.getPlayer();
+        ProfileData profileData = Practice.getProfileHandler().getProfileData(player.getUniqueId());
+        PracticeProfile profile = matchPlayer.getProfile();
+        BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
+
+        bukkitPlayer.clearInventory();
+
+        Map<Integer, ItemStack> savedInventory = profileData.getSavedInventory(match.getKit());
+        if (savedInventory.isEmpty()) {
+            player.getInventory().setContents(match.getKit().getItems());
+        } else {
+            savedInventory.forEach((integer, itemStack) -> {
+                for (ItemStack enchantedItem : enchantedItems) {
+                    if (enchantedItem.getType() == itemStack.getType() && enchantedItem.getDurability() == itemStack.getDurability()) {
+                        itemStack = new ItemBuilder(itemStack).addEnchantments(enchantedItem.getEnchantments()).toItemStack();
+                    }
+                }
+                player.getInventory().setItem(integer, itemStack);
+            });
+        }
+
+        player.getInventory().setArmorContents(match.getKit().getArmor());
+        player.teleport(toTeleport);
+        SitUtil.sit(player, true);
+
+        profile.setMatch(match);
     }
 
     @Override

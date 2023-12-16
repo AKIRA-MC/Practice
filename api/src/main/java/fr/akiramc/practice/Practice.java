@@ -1,6 +1,7 @@
 package fr.akiramc.practice;
 
 import fr.akiramc.practice.arena.ArenaHandler;
+import fr.akiramc.practice.duel.DuelHandler;
 import fr.akiramc.practice.kit.KitHandler;
 import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.party.PartyHandler;
@@ -52,6 +53,10 @@ public class Practice {
         return implementation.getPartyHandler();
     }
 
+    public static DuelHandler getDuelHandler() {
+        return implementation.getDuelHandler();
+    }
+
     public interface Implementation {
         JavaPlugin getPlugin();
 
@@ -68,5 +73,7 @@ public class Practice {
         MatchHandler getMatchHandler();
 
         PartyHandler getPartyHandler();
+
+        DuelHandler getDuelHandler();
     }
 }

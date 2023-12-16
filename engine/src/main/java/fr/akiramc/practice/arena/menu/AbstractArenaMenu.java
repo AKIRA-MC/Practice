@@ -1,0 +1,67 @@
+package fr.akiramc.practice.arena.menu;
+
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.arena.Arena;
+import fr.akiramc.practice.kit.Kit;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RequiredArgsConstructor
+public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
+    protected final Kit kit;
+
+    @Override
+    public String getPrePaginatedTitle(Player p0) {
+        return "Séléction de kit";
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (Arena arena : Practice.getArenaHandler().getArenas()) {
+            if (this.isValid(arena) && arena.getKits().contains(kit)) {
+                buttons.put(buttons.size(), new ArenaButton(arena));
+            }
+        }
+
+        return buttons;
+    }
+
+    @Override
+    public int getGlassColor() {
+        return 14;
+    }
+
+    @Override
+    public boolean hasHeader() {
+        return false;
+    }
+
+    public abstract boolean isValid(Arena arena);
+
+    public abstract void onClick(Player player, Arena arena);
+
+    @RequiredArgsConstructor
+    private class ArenaButton extends Button {
+        private final Arena arena;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getName()).setLore("§6§l» §eCliquez pour sélectionner cette arène").toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            onClick(player, arena);
+        }
+    }
+}

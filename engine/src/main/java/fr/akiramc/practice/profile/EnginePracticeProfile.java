@@ -74,11 +74,18 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public boolean hasDuelRequest(UUID uuid) {
-        return duelRequests.containsKey(uuid);
+        DuelRequest duelRequest = duelRequests.get(uuid);
+        if (duelRequest == null) {
+            return false;
+        } else if (!duelRequest.isValid()) {
+            duelRequests.remove(uuid);
+            return false;
+        }
+        return true;
     }
 
     @Override
-    public DuelRequest getDuelRequest(UUID uuid) {
+    public EngineDuelRequest getDuelRequest(UUID uuid) {
         return duelRequests.get(uuid);
     }
 

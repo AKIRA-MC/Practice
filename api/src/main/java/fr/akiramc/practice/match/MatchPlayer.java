@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match;
 
+import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -81,4 +82,6 @@ public interface MatchPlayer {
     ItemStack[] getDeathArmor();
 
     void setDeathArmor(ItemStack[] deathArmor);
+
+    PracticeProfile getProfile();
 }

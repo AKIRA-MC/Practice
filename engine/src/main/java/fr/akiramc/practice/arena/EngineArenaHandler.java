@@ -1,7 +1,7 @@
 package fr.akiramc.practice.arena;
 
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.kit.EngineKit;
+import fr.akiramc.practice.arena.collection.ArenaCollection;
 
 import java.util.Collection;
 import java.util.Collections;

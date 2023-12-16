@@ -1,5 +1,7 @@
 package fr.akiramc.practice.match;
 
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
@@ -51,5 +53,10 @@ public class EngineMatchPlayer implements MatchPlayer {
     @Override
     public void setPotionEffects(Collection<PotionEffect> potionEffects) {
         this.potionEffects = new ArrayList<>(potionEffects);
+    }
+
+    @Override
+    public PracticeProfile getProfile() {
+        return Practice.getProfileHandler().getProfile(uniqueId);
     }
 }

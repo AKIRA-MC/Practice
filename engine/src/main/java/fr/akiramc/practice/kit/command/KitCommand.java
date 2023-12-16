@@ -1,4 +1,4 @@
-package fr.akiramc.practice.commands;
+package fr.akiramc.practice.kit.command;
 
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
@@ -9,6 +9,7 @@ import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -46,6 +47,15 @@ public class KitCommand {
         kitHandler.saveKit(engineKit);
 
         player.sendMessage(CC.prefix("Le kit §e" + name + " §fa été créé avec §asuccès§f."));
+    }
+
+    @SubCommand(names = "setdescription", description = "Change la description d'un kit", weight = RankWeight.ADMIN)
+    public void setDescription(Player player, @Param(name = "name") Kit kit, @Param(name = "description") String description) {
+        kit.setDescription(description);
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("La description du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f."));
+        player.sendMessage(CC.prefix("§8[" + ChatColor.translateAlternateColorCodes('&', kit.getDescription()) + "§8]"));
     }
 
     @SubCommand(names = "delete", description = "Supprimer un kit", weight = RankWeight.ADMIN)
