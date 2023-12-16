@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile;
 
+import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.map.IMap;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.profile.collection.ProfileDataCollection;
@@ -18,16 +19,18 @@ import java.util.function.Consumer;
 public class EngineProfileHandler implements ProfileHandler {
     private final PracticeEngine practiceEngine;
 
-    private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
+    private final IMap<UUID, EngineProfileData> profileDataMap;
+    private final ProfileDataCollection profileDataCollection = new ProfileDataCollection();
 
     private final Map<UUID, EngineProfileData> onlineProfilesData = new HashMap<>();
-    private final ProfileDataCollection profileDataCollection = new ProfileDataCollection();
-    private final IMap<UUID, EngineProfileData> profileDataMap;
+
+    private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
 
     public EngineProfileHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
-        this.profileDataMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap(HazelcastHandler.PRACTICE_PROFILES);
+        HazelcastInstance hazelcastInstance = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance();
+        this.profileDataMap = hazelcastInstance.getMap(HazelcastHandler.PRACTICE_PROFILES);
     }
 
     @Override

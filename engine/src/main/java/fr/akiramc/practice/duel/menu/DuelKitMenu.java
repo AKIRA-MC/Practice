@@ -20,7 +20,7 @@ public class DuelKitMenu extends AbstractKitMenu {
 
     @Override
     public boolean isValid(Kit kit) {
-        return false;
+        return true;
     }
 
     @Override

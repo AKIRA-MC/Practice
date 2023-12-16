@@ -1,6 +1,7 @@
 package fr.akiramc.practice.match;
 
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -36,9 +37,12 @@ public class EngineMatchPlayer implements MatchPlayer {
     private int longestCombo = 0;
     private int deathHealth = 0;
 
+    private boolean isDead = false;
     private ItemStack[] deathInventory = new ItemStack[36];
     private ItemStack[] deathArmor = new ItemStack[4];
     private List<PotionEffect> potionEffects = new ArrayList<>();
+
+    private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
 
     @Override
     public Player getPlayer() {

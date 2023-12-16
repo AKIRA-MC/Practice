@@ -28,6 +28,11 @@ public class EngineMatchTeam implements MatchTeam {
     }
 
     @Override
+    public MatchPlayer getLeader() {
+        return this.matchPlayers.get(0);
+    }
+
+    @Override
     public void addMatchPlayer(MatchPlayer matchPlayer) {
         this.matchPlayers.add((EngineMatchPlayer) matchPlayer);
     }

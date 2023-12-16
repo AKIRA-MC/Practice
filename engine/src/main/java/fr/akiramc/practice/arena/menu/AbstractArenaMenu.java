@@ -56,7 +56,7 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getName()).setLore("§6§l» §eCliquez pour sélectionner cette arène").toItemStack();
+            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getName()).setLore("§6§l» §eSélectionner cette arène    ").toItemStack();
         }
 
         @Override

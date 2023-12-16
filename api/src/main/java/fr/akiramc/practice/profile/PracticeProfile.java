@@ -40,6 +40,8 @@ public interface PracticeProfile {
 
     void removeDuelRequest(UUID uuid);
 
+    void addDuelRequest(DuelRequest request);
+
     Match getSpectatingMatch();
 
     void setSpectatingMatch(Match match);

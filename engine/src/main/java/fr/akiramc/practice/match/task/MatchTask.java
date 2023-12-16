@@ -12,7 +12,9 @@ import fr.akiramc.practice.match.EngineMatchTeam;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -79,7 +81,7 @@ public class MatchTask extends BukkitRunnable {
 
         player.getInventory().setArmorContents(match.getKit().getArmor());
         player.teleport(toTeleport);
-        SitUtil.sit(player, true);
+        Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> SitUtil.sit(player, true), 2L);
 
         profile.setMatch(match);
     }
@@ -92,6 +94,7 @@ public class MatchTask extends BukkitRunnable {
 
                 if (player != null) {
                     Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
+                    player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
                 }
             }
 

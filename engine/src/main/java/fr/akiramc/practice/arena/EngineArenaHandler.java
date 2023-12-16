@@ -19,8 +19,6 @@ public class EngineArenaHandler implements ArenaHandler {
         this.practiceEngine = practiceEngine;
 
         this.arenaCollection = new ArenaCollection();
-
-        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
     }
 
     @Override
@@ -48,5 +46,9 @@ public class EngineArenaHandler implements ArenaHandler {
     @Override
     public void saveArena(Arena arena) {
         this.arenaCollection.updateArena((EngineArena) arena).subscribe();
+    }
+
+    public void loadArenas() {
+        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
     }
 }

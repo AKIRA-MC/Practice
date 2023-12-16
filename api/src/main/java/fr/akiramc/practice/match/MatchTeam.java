@@ -9,5 +9,7 @@ public interface MatchTeam {
 
     Collection<MatchPlayer> getMatchPlayers();
 
+    MatchPlayer getLeader();
+
     void addMatchPlayer(MatchPlayer matchPlayer);
 }

@@ -95,6 +95,11 @@ public class EnginePracticeProfile implements PracticeProfile {
     }
 
     @Override
+    public void addDuelRequest(DuelRequest request) {
+        duelRequests.put(request.getSenderId(), (EngineDuelRequest) request);
+    }
+
+    @Override
     public boolean isSpectating() {
         return spectatingMatch != null;
     }

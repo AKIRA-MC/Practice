@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match;
 
+import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -18,6 +19,10 @@ public interface MatchPlayer {
     UUID getUniqueId();
 
     Player getPlayer();
+
+    boolean isDead();
+
+    void setDead(boolean dead);
 
     int getHits();
 
@@ -84,4 +89,6 @@ public interface MatchPlayer {
     void setDeathArmor(ItemStack[] deathArmor);
 
     PracticeProfile getProfile();
+
+    OfflinePlayerData getOfflinePlayerData();
 }

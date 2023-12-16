@@ -1,14 +1,18 @@
 package fr.akiramc.practice.match;
 
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.task.MatchTask;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -37,14 +41,23 @@ public class EngineMatch implements Match {
         this.position = position;
         this.ranked = ranked;
         this.isFFA = isFFA;
-
-        matchPlayers.addAll(teamA.getMatchPlayers());
-        matchPlayers.addAll(teamB.getMatchPlayers());
     }
 
     @Override
     public Collection<MatchPlayer> getMatchPlayers() {
         return Collections.unmodifiableCollection(matchPlayers);
+    }
+
+    @Override
+    public void setTeamA(MatchTeam teamA) {
+        this.teamA = (EngineMatchTeam) teamA;
+        this.matchPlayers.addAll(teamA.getMatchPlayers());
+    }
+
+    @Override
+    public void setTeamB(MatchTeam teamB) {
+        this.teamB = (EngineMatchTeam) teamB;
+        this.matchPlayers.addAll(teamB.getMatchPlayers());
     }
 
     @Override
@@ -57,11 +70,30 @@ public class EngineMatch implements Match {
         EngineMatchTeam teamA = getTeamA();
         EngineMatchTeam teamB = getTeamB();
 
+        Profile leaderA = API.getProfileHandler().getProfile(teamA.getLeader().getUniqueId());
+        Profile leaderB = API.getProfileHandler().getProfile(teamB.getLeader().getUniqueId());
+
+        String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
+        String teamAMessage = String.format(
+                base,
+                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderA.getRanks().getColor() + leaderA.getName() : leaderA.getRanks().getColor() + leaderA.getName() +
+                        (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                arena.getName()
+        );
+        String teamBMessage = String.format(
+                base,
+                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderB.getRanks().getColor() + leaderB.getName() : leaderB.getRanks().getColor() + leaderB.getName() +
+                        (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                arena.getName()
+        );
+
         for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();
 
             if (player != null) {
                 SitUtil.sit(player, false);
+                player.sendMessage(CC.prefix(teamAMessage));
+                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
             }
         }
 
@@ -70,8 +102,20 @@ public class EngineMatch implements Match {
 
             if (player != null) {
                 SitUtil.sit(player, false);
+                player.sendMessage(CC.prefix(teamBMessage));
+                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
             }
         }
+    }
+
+    @Override
+    public MatchPlayer getMatchPlayer(UUID uniqueId) {
+        for (MatchPlayer matchPlayer : matchPlayers) {
+            if (matchPlayer.getUniqueId().equals(uniqueId)) {
+                return matchPlayer;
+            }
+        }
+        return null;
     }
 
     public void createStartTask() {

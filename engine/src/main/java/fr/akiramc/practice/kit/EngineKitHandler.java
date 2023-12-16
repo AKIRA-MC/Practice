@@ -20,7 +20,7 @@ public class EngineKitHandler implements KitHandler {
 
         this.kitCollection = new KitCollection();
 
-        this.kitCollection.findAll(EngineKit.class).subscribe(kit -> this.kits.put(kit.getName(), kit));
+        this.kitCollection.findAll(EngineKit.class).subscribe(kit -> this.kits.put(kit.getName(), kit), throwable -> {}, () -> this.practiceEngine.getArenaHandler().loadArenas());
     }
 
     @Override

@@ -1,4 +1,4 @@
-package fr.akiramc.practice.listeners;
+package fr.akiramc.practice.profile.listener;
 
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
@@ -31,6 +31,11 @@ public class ProfileListener implements Listener {
         EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
         EnginePracticeProfile profile = new EnginePracticeProfile(profileData, uniqueId, name);
 
+        if (profileData == null) {
+            profileData = new EngineProfileData(uniqueId, name);
+            profileHandler.saveProfileData(profileData);
+        }
+
         profileHandler.getOnlineProfilesData().put(uniqueId, profileData);
         profileHandler.getProfiles().put(uniqueId, profile);
     }
@@ -59,6 +64,7 @@ public class ProfileListener implements Listener {
         event.setQuitMessage(null);
 
         profileHandler.getProfiles().remove(player.getUniqueId());
+        profileHandler.saveProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
     }
 

@@ -49,7 +49,12 @@ public class DuelCommand {
             return;
         }
 
-        EngineDuelRequest duelRequest = targetProfile.getDuelRequest(profile.getUniqueId());
+        EngineDuelRequest duelRequest = profile.getDuelRequest(targetProfile.getUniqueId());
+        if (duelRequest == null) {
+            sender.sendMessage(CC.error("Vous n'avez pas reçu de demande de duel de la part de ce joueur."));
+            return;
+        }
+
         EngineArenaPosition arenaPosition = duelRequest.getArena().getFreePosition();
 
         if (arenaPosition == null) {

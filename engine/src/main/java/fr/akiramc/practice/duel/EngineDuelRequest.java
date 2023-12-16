@@ -2,14 +2,14 @@ package fr.akiramc.practice.duel;
 
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.Practice;
-import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.kit.EngineKit;
-import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -40,9 +40,16 @@ public class EngineDuelRequest implements DuelRequest {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
 
-        PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(player);
         PracticeProfile targetPracticeProfile = Practice.getProfileHandler().getProfile(target);
+        targetPracticeProfile.addDuelRequest(this);
 
-        player.sendMessage(CC.prefix("Vous avez un envoyé un duel "));
+        player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " + targetProfile.getRanks().getColor() + targetProfile.getName() + " §favec le kit " +
+                "§e" + kit.getName() + " §fet l'arène §e" + arena.getName() + "§f."));
+        String mainMessage = CC.prefix(profile.getRanks().getColor() + profile.getName() + " §fvous a envoyé un duel avec le kit §e" + kit.getName() +
+                " §fsur l'arène §e" + arena.getName() + "§f.");
+        TextComponent clickMe = new TextComponent(" §a[§2§l✔ §aAccepter]");
+        clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
+
+        target.spigot().sendMessage(new TextComponent(mainMessage), clickMe);
     }
 }

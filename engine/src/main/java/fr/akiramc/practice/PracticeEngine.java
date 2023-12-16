@@ -2,6 +2,9 @@ package fr.akiramc.practice;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
+import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.practice.addons.ProfileInformationAddon;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArenaHandler;
 import fr.akiramc.practice.arena.command.ArenaCommand;
@@ -14,7 +17,7 @@ import fr.akiramc.practice.kit.command.types.KitType;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.listeners.CancelListener;
-import fr.akiramc.practice.listeners.ProfileListener;
+import fr.akiramc.practice.profile.listener.ProfileListener;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
@@ -53,8 +56,8 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
 
         // other handlers
         this.profileHandler = new EngineProfileHandler(this);
-        this.arenaHandler = new EngineArenaHandler(this);
         this.kitHandler = new EngineKitHandler(this);
+        this.arenaHandler = new EngineArenaHandler(this);
         this.matchHandler = new EngineMatchHandler(this);
         this.partyHandler = new EnginePartyHandler(this);
         this.duelHandler = new EngineDuelHandler(this);
@@ -65,8 +68,11 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
 
         // spawn stuff (& change)
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 130, 0.5, 90, 0);
+        this.spawnLocation = new Location(world, 0.5, 130, 0.5, 0, 0);
         this.loadWorldSettings();
+
+        // register addons
+        this.registerAddons();
     }
 
     private void loadWorldSettings() {
@@ -77,16 +83,25 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         world.setTime(6000);
     }
 
+    private void registerAddons() {
+        ScoreboardHandler scoreboardHandler = BukkitAPI.getScoreboardHandler();
+        Sidebar sidebar = scoreboardHandler.getSidebar(world);
+        scoreboardHandler.setSidebarMirror(world, Bukkit.getWorld("arenas"));
+
+        sidebar.registerAddon(new ProfileInformationAddon(this));
+    }
+
     private void registerCommands() {
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
 
         commandHandler.registerType(new ArenaType(arenaHandler), Arena.class);
         commandHandler.registerType(new KitType(kitHandler), Kit.class);
 
+        commandHandler.registerCommands(new DuelCommand(duelHandler));
+
         commandHandler.registerCommandWithSubCommands(new WorldCommand(this));
         commandHandler.registerCommandWithSubCommands(new ArenaCommand(arenaHandler));
         commandHandler.registerCommandWithSubCommands(new KitCommand(kitHandler));
-        commandHandler.registerCommandWithSubCommands(new DuelCommand(this));
     }
 
     private void registerListeners() {

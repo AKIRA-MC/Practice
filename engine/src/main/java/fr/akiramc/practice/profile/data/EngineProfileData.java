@@ -1,24 +1,37 @@
 package fr.akiramc.practice.profile.data;
 
+import com.hazelcast.nio.ObjectDataInput;
+import com.hazelcast.nio.ObjectDataOutput;
+import com.hazelcast.nio.serialization.DataSerializable;
+import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
+import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-import org.w3c.dom.html.HTMLAppletElement;
 
+import java.io.IOException;
 import java.util.*;
 import java.util.function.Consumer;
 
 @Getter
-@RequiredArgsConstructor
-public class EngineProfileData implements ProfileData {
-    private final UUID uniqueId;
-    private final String name;
+@NoArgsConstructor
+public class EngineProfileData implements ProfileData, DataSerializable {
+    private UUID uniqueId;
+    private String name;
 
-    private final List<UUID> playedMatches = new ArrayList<>();
-    private final Map<Kit, List<ItemData>> savedInventories = new HashMap<>();
+    private List<UUID> playedMatches;
+    private Map<Kit, List<ItemData>> savedInventories;
+
+    public EngineProfileData(UUID uniqueId, String name) {
+        this.uniqueId = uniqueId;
+        this.name = name;
+
+        this.playedMatches = new ArrayList<>();
+        this.savedInventories = new HashMap<>();
+    }
 
     @Override
     public Collection<UUID> getPlayedMatches() {
@@ -65,5 +78,61 @@ public class EngineProfileData implements ProfileData {
         }
 
         savedInventories.put(kit, itemDataList);
+    }
+
+    @Override
+    public void writeData(ObjectDataOutput output) throws IOException {
+        output.writeLong(uniqueId.getMostSignificantBits());
+        output.writeLong(uniqueId.getLeastSignificantBits());
+
+        ObjectDataHelper.writeString(output, name);
+
+        output.writeInt(playedMatches.size());
+        for (UUID playedMatch : playedMatches) {
+            output.writeLong(playedMatch.getMostSignificantBits());
+            output.writeLong(playedMatch.getLeastSignificantBits());
+        }
+
+        output.writeInt(savedInventories.size());
+        for (Map.Entry<Kit, List<ItemData>> entry : savedInventories.entrySet()) {
+            Kit kit = entry.getKey();
+            List<ItemData> itemData = entry.getValue();
+
+            ObjectDataHelper.writeString(output, kit.getName());
+
+            output.writeInt(itemData.size());
+            for (ItemData data : itemData) {
+                data.writeData(output);
+            }
+        }
+    }
+
+    @Override
+    public void readData(ObjectDataInput input) throws IOException {
+        this.uniqueId = new UUID(input.readLong(), input.readLong());
+        this.name = ObjectDataHelper.readString(input);
+
+        int playedMatchesSize = input.readInt();
+        playedMatches = new ArrayList<>();
+        for (int i = 0; i < playedMatchesSize; i++) {
+            playedMatches.add(new UUID(input.readLong(), input.readLong()));
+        }
+
+        int savedInventoriesSize = input.readInt();
+        savedInventories = new HashMap<>();
+        for (int i = 0; i < savedInventoriesSize; i++) {
+            Kit kit = Practice.getKitHandler().getKit(ObjectDataHelper.readString(input));
+
+            int itemDataSize = input.readInt();
+            List<ItemData> itemDataList = new ArrayList<>();
+            for (int j = 0; j < itemDataSize; j++) {
+                ItemData itemData = new ItemData();
+                itemData.readData(input);
+
+                itemDataList.add(itemData);
+            }
+
+            savedInventories.put(kit, itemDataList);
+        }
     }
 }

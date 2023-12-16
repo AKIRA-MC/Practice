@@ -6,6 +6,7 @@ import fr.akiramc.practice.kit.Kit;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 public interface Match {
     Kit getKit();
@@ -37,4 +38,6 @@ public interface Match {
     boolean isStarted();
 
     void start();
+
+    MatchPlayer getMatchPlayer(UUID uniqueId);
 }

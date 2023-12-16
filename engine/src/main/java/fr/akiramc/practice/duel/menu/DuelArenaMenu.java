@@ -28,6 +28,7 @@ public class DuelArenaMenu extends AbstractArenaMenu {
             return;
         }
 
+        player.closeInventory();
         duelHandler.sendDuelRequest(player, target, kit, arena);
     }
 }
