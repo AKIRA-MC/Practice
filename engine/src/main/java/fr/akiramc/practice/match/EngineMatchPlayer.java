@@ -25,78 +25,44 @@ import java.util.*;
 @Getter
 @Setter
 public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
-    @Expose(serialize = false, deserialize = false)
-    private final EngineMatch match;
+    private final transient EngineMatch match;
+    private final transient EngineMatchTeam team;
 
-    @Expose(serialize = false, deserialize = false)
-    private final EngineMatchTeam team;
+    private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
 
-    @Expose(serialize = false, deserialize = false)
-    private final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
-
-    @Expose
     private String name;
-
-    @Expose
     private UUID uniqueId;
-
-    @Expose
     private int hits = 0;
-
-    @Expose
     private int hitsTaken = 0;
-
-    @Expose
     private int hitsReceived = 0;
-
-    @Expose
     private int blockedHits = 0;
 
-    @Expose
     private int criticalHits = 0;
-
-    @Expose
     private int damageDealt = 0;
-
-    @Expose
     private int damageTaken = 0;
-
-    @Expose
     private int shootingArrows = 0;
-
-    @Expose
     private int overHeal = 0;
-
-    @Expose
     private int foodLevel = 0;
-
-    @Expose
     private int regeneratedHealth = 0;
-
-    @Expose
     private int potionAccuracy = 0;
-
-    @Expose
     private int longestCombo = 0;
-
-    @Expose
     private int deathHealth = 0;
-
-    @Expose
     private boolean isDead = false;
 
-    @Expose
     private ItemStack[] deathInventory = new ItemStack[36];
-
-    @Expose
     private ItemStack[] deathArmor = new ItemStack[4];
-
-    @Expose
     private List<PotionEffect> potionEffects = new ArrayList<>();
 
     public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team) {
         this.match = match;
         this.team = team;
+    }
+
+    public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team, String name, UUID uniqueId) {
+        this.match = match;
+        this.team = team;
+        this.name = name;
+        this.uniqueId = uniqueId;
     }
 
     @Override
@@ -121,8 +87,15 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeInt(deathHealth);
         output.writeBoolean(isDead);
 
-        ObjectDataHelper.writeString(output, Base64Inventory.itemStackArrayToBase64(deathInventory));
-        ObjectDataHelper.writeString(output, Base64Inventory.itemStackArrayToBase64(deathArmor));
+        output.writeInt(deathInventory.length);
+        for (ItemStack itemStack : deathInventory) {
+            ObjectDataHelper.writeString(output, Base64Inventory.itemStackToBase64(itemStack));
+        }
+
+        output.writeInt(deathArmor.length);
+        for (ItemStack itemStack : deathArmor) {
+            ObjectDataHelper.writeString(output, Base64Inventory.itemStackToBase64(itemStack));
+        }
 
         output.writeInt(potionEffects.size());
         for (PotionEffect potionEffect : potionEffects) {
@@ -153,8 +126,15 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.deathHealth = input.readInt();
         this.isDead = input.readBoolean();
 
-        this.deathInventory = Base64Inventory.itemStackArrayFromBase64(ObjectDataHelper.readString(input));
-        this.deathArmor = Base64Inventory.itemStackArrayFromBase64(ObjectDataHelper.readString(input));
+        int deathInventorySize = input.readInt();
+        for (int i = 0; i < deathInventorySize; i++) {
+            deathInventory[i] = Base64Inventory.itemStackFromBase64(ObjectDataHelper.readString(input));
+        }
+
+        int deathArmorSize = input.readInt();
+        for (int i = 0; i < deathArmorSize; i++) {
+            deathArmor[i] = Base64Inventory.itemStackFromBase64(ObjectDataHelper.readString(input));
+        }
 
         int potionEffectsSize = input.readInt();
         for (int i = 0; i < potionEffectsSize; i++) {
@@ -168,9 +148,11 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(uniqueId);
         Location deathLocation;
 
-        match.testEnd();
-
         this.isDead = true;
+
+        match.testEnd();
+        match.sendDeathMessage(this, player, killer);
+
         if (player == null || !player.isOnline()) {
             deathArmor = offlinePlayerData.getArmor();
             deathInventory = offlinePlayerData.getInventory();
@@ -186,12 +168,12 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
         if (!match.isFinished()) {
             for (ItemStack content : deathInventory) {
-                if (content.getType() != Material.AIR) {
+                if (content != null && content.getType() != Material.AIR) {
                     deathLocation.getWorld().dropItemNaturally(deathLocation, content);
                 }
             }
             for (ItemStack content : deathArmor) {
-                if (content.getType() != Material.AIR) {
+                if (content != null && content.getType() != Material.AIR) {
                     deathLocation.getWorld().dropItemNaturally(deathLocation, content);
                 }
             }

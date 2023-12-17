@@ -95,4 +95,9 @@ public class EngineProfileHandler implements ProfileHandler {
     public void saveProfileData(ProfileData profileData) {
         profileDataMap.putAsync(profileData.getUniqueId(), (EngineProfileData) profileData);
     }
+
+    public void savePersistentProfileData(ProfileData profileData) {
+        this.saveProfileData(profileData);
+        profileDataCollection.saveProfileData((EngineProfileData) profileData).subscribe();
+    }
 }

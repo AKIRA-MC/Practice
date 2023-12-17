@@ -1,5 +1,7 @@
 package fr.akiramc.practice.profile.data;
 
+import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
@@ -13,16 +15,24 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
+import java.io.Serial;
 import java.util.*;
 import java.util.function.Consumer;
 
 @Getter
 @NoArgsConstructor
 public class EngineProfileData implements ProfileData, DataSerializable {
+    @Expose
+    @SerializedName("_id")
     private UUID uniqueId;
+
+    @Expose
     private String name;
 
+    @Expose
     private List<UUID> playedMatches;
+
+    @Expose
     private Map<Kit, List<ItemData>> savedInventories;
 
     public EngineProfileData(UUID uniqueId, String name) {

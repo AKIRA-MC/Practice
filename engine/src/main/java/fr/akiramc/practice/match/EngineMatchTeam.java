@@ -17,13 +17,9 @@ import java.util.List;
 @Getter
 @Setter
 public class EngineMatchTeam implements MatchTeam, DataSerializable {
-    @Expose(serialize = false, deserialize = false)
-    private final EngineMatch match;
+    private transient final EngineMatch match;
 
-    @Expose
     private String name;
-
-    @Expose
     private List<EngineMatchPlayer> matchPlayers;
 
     public EngineMatchTeam(EngineMatch match) {
@@ -75,7 +71,7 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
     }
 
     @Override
-    public Collection<MatchPlayer> getAlivePlayers() {
+    public List<MatchPlayer> getAlivePlayers() {
         List<MatchPlayer> alivePlayers = new ArrayList<>();
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             if (!matchPlayer.isDead()) {

@@ -1,6 +1,7 @@
 package fr.akiramc.practice.match;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface MatchTeam {
     Match getMatch();
@@ -13,5 +14,5 @@ public interface MatchTeam {
 
     void addMatchPlayer(MatchPlayer matchPlayer);
 
-    Collection<MatchPlayer> getAlivePlayers();
+    List<MatchPlayer> getAlivePlayers();
 }

@@ -1,6 +1,6 @@
 package fr.akiramc.practice.match;
 
-import com.google.gson.annotations.Expose;
+import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
@@ -10,67 +10,53 @@ import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
+import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.io.IOException;
+import java.text.DecimalFormat;
 import java.util.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
 public class EngineMatch implements Match, DataSerializable {
-    @Expose
+    public static final DecimalFormat HEALTH_FORMAT = new DecimalFormat("##.#");
+
+    @SerializedName("_id")
     private UUID uniqueId = UUID.randomUUID();
 
-    @Expose
     private EngineKit kit;
-
-    @Expose
     private EngineArena arena;
-
-    @Expose(serialize = false, deserialize = false)
-    private EngineArenaPosition position;
-
-    @Expose
+    private transient EngineArenaPosition position;
+    private transient MatchInteractionData interactionData = new MatchInteractionData();
     private EngineMatchTeam teamA;
-
-    @Expose
     private EngineMatchTeam teamB;
 
-    @Expose
     private boolean ranked;
-
-    @Expose
     private boolean isFFA;
 
-    @Expose(serialize = false, deserialize = false)
-    private boolean started = false;
+    private transient boolean started = false;
+    private transient boolean finished = false;
+    private transient int startTimer = 5;
 
-    @Expose(serialize = false, deserialize = false)
-    private boolean finished = false;
-    @Expose(serialize = false, deserialize = false)
-    private int startTimer = 5;
-
-    @Expose
     private int duration = 0;
-
-    @Expose
     private long startTime = System.currentTimeMillis();
-
-    @Expose(serialize = false, deserialize = false)
-    private final MatchTask matchTask = new MatchTask(this);
-
-    @Expose(serialize = false, deserialize = false)
-    private final List<MatchPlayer> matchPlayers = new ArrayList<>();
+    private transient final MatchTask matchTask = new MatchTask(this);
+    private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
 
     public EngineMatch(EngineKit kit, EngineArena arena, EngineArenaPosition position, boolean ranked, boolean isFFA) {
         this.kit = kit;
@@ -148,13 +134,13 @@ public class EngineMatch implements Match, DataSerializable {
         String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
         String teamAMessage = String.format(
                 base,
-                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderA.getRanks().getColor() + leaderA.getName() : leaderA.getRanks().getColor() + leaderA.getName() +
+                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderB.getRanks().getColor() + leaderB.getName() : leaderB.getRanks().getColor() + leaderB.getName() +
                         (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
                 arena.getName()
         );
         String teamBMessage = String.format(
                 base,
-                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderB.getRanks().getColor() + leaderB.getName() : leaderB.getRanks().getColor() + leaderB.getName() +
+                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderA.getRanks().getColor() + leaderA.getName() : leaderA.getRanks().getColor() + leaderA.getName() +
                         (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
                 arena.getName()
         );
@@ -193,7 +179,9 @@ public class EngineMatch implements Match, DataSerializable {
     @Override
     public void testEnd() {
         if (this.isFFA) {
-            this.finished = true;
+            if (this.teamA.getAlivePlayers().size() == 1) {
+                this.finished = true;
+            }
         } else {
             if (this.teamA.getAlivePlayers().isEmpty() || this.teamB.getAlivePlayers().isEmpty()) {
                 this.finished = true;
@@ -205,16 +193,106 @@ public class EngineMatch implements Match, DataSerializable {
     public void endMatch() {
         Practice.getMatchHandler().removeMatch(this);
         this.matchTask.cancel();
+
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(matchPlayer.getUniqueId());
             if (this.equals(practiceProfile.getMatch())) {
                 practiceProfile.setMatch(null);
             }
         }
-        this.matchTask.cancel();
+
+        Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+                Player player = matchPlayer.getPlayer();
+
+                if (player != null && !matchPlayer.isDead()) {
+                    PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(player.getUniqueId());
+                    practiceProfile.refreshInventory();
+                    practiceProfile.teleportToSpawn();
+                }
+            }
+        }, 4 * 20);
+
+        MatchTeam winningTeam = this.getWinningTeam();
+        boolean party = this.teamA.getMatchPlayers().size() > 1 || this.teamB.getMatchPlayers().size() > 1;
+        if (winningTeam == null) {
+            return;
+        }
+
+        if (isFFA) {
+            this.broadcast(CC.prefix("§a" + winningTeam.getAlivePlayers().get(0).getName() + " §fa gagné le match."));
+        } else if (party) {
+            this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
+                    (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
+        } else {
+            this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + " §fa gagné le match contre §c" +
+                    (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
+        }
+        Practice.getMatchHandler().saveMatch(this);
+
+        TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
+        textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
+        this.broadcast(textComponent);
+
+        this.interactionData.endMatch();
+    }
+
+    @Override
+    public void broadcast(String text) {
+        for (MatchPlayer matchPlayer : this.matchPlayers) {
+            Player player = matchPlayer.getPlayer();
+            if (player != null) {
+                player.sendMessage(text);
+            }
+        }
+    }
+
+    @Override
+    public void broadcast(TextComponent text) {
+        for (MatchPlayer matchPlayer : this.matchPlayers) {
+            Player player = matchPlayer.getPlayer();
+            if (player != null) {
+                player.spigot().sendMessage(text);
+            }
+        }
+    }
+
+    @Override
+    public MatchTeam getWinningTeam() {
+        if (this.isFFA) {
+            return this.matchPlayers.get(0).getTeam();
+        }
+
+        if (this.teamA.getAlivePlayers().isEmpty()) {
+            return this.teamB;
+        } else if (this.teamB.getAlivePlayers().isEmpty()) {
+            return this.teamA;
+        } else {
+            return null;
+        }
     }
 
     public void createStartTask() {
         this.matchTask.start();
+    }
+
+    @Override
+    public void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer) {
+        String deathReason = DeathUtils.getDeathMessage(player);
+
+        for (MatchPlayer otherMatchPlayer : this.matchPlayers) {
+            MatchTeam team = otherMatchPlayer.getTeam();
+
+            Player otherPlayer = otherMatchPlayer.getPlayer();
+            if (otherPlayer == null) {
+                continue;
+            }
+            StringBuilder message = new StringBuilder(CC.prefix((matchPlayer.getTeam().equals(team) ? "§a" : "§c") + player.getName() + " §f" + deathReason));
+            if (killer != null) {
+                message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
+                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth())).append("§4❤§8)");
+            }
+            otherPlayer.sendMessage(message.toString());
+        }
     }
 }
