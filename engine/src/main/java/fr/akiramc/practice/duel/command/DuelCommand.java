@@ -62,7 +62,7 @@ public class DuelCommand {
             return;
         }
 
-        EngineMatch match = new EngineMatch(duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, true);
+        EngineMatch match = new EngineMatch(duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false);
 
         EngineMatchTeam teamA = new EngineMatchTeam(match, profile.getName());
         teamA.addMatchPlayer(new EngineMatchPlayer(match, teamA, profile.getName(), profile.getUniqueId()));

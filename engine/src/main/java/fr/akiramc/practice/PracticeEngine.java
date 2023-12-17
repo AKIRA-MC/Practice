@@ -17,6 +17,7 @@ import fr.akiramc.practice.kit.command.types.KitType;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.listeners.CancelListener;
+import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.profile.listener.ProfileListener;
 import fr.akiramc.practice.match.EngineMatchHandler;
@@ -111,6 +112,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         pluginManager.registerEvents(new ProfileListener(profileHandler), this);
         pluginManager.registerEvents(new CancelListener(this), this);
         pluginManager.registerEvents(new MatchListener(this, matchHandler), this);
+        pluginManager.registerEvents(new MatchDataListener(this, matchHandler), this);
     }
 
     @Override

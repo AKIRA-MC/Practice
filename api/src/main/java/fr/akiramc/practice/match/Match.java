@@ -3,12 +3,16 @@ package fr.akiramc.practice.match;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.ArenaPosition;
 import fr.akiramc.practice.kit.Kit;
+import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
 public interface Match {
+    UUID getUniqueId();
+
     Kit getKit();
 
     Arena getArena();
@@ -48,4 +52,12 @@ public interface Match {
     void setFinished(boolean finished);
 
     void endMatch();
+
+    void broadcast(String prefix);
+
+    void broadcast(TextComponent text);
+
+    MatchTeam getWinningTeam();
+
+    void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer);
 }

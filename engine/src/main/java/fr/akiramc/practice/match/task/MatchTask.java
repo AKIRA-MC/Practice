@@ -96,7 +96,7 @@ public class MatchTask extends BukkitRunnable {
                 Player player = matchPlayer.getPlayer();
 
                 if (player != null) {
-                    player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTime() + "§f secondes"));
+                    player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes"));
                     Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
                     player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
                 }
