@@ -1,10 +1,15 @@
 package fr.akiramc.practice.match;
 
+import com.google.gson.annotations.Expose;
+import com.hazelcast.nio.ObjectDataInput;
+import com.hazelcast.nio.ObjectDataOutput;
+import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.utils.Base64Inventory;
+import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -12,39 +17,151 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
+import java.io.IOException;
 import java.util.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
-public class EngineMatchPlayer implements MatchPlayer {
+public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
+    @Expose(serialize = false, deserialize = false)
     private final EngineMatch match;
-    private final EngineMatchTeam team;
-    private final String name;
-    private final UUID uniqueId;
 
+    @Expose(serialize = false, deserialize = false)
+    private final EngineMatchTeam team;
+
+    @Expose(serialize = false, deserialize = false)
+    private final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
+
+    @Expose
+    private String name;
+
+    @Expose
+    private UUID uniqueId;
+
+    @Expose
     private int hits = 0;
+
+    @Expose
     private int hitsTaken = 0;
+
+    @Expose
     private int hitsReceived = 0;
+
+    @Expose
     private int blockedHits = 0;
+
+    @Expose
     private int criticalHits = 0;
+
+    @Expose
     private int damageDealt = 0;
+
+    @Expose
     private int damageTaken = 0;
+
+    @Expose
     private int shootingArrows = 0;
+
+    @Expose
     private int overHeal = 0;
+
+    @Expose
     private int foodLevel = 0;
+
+    @Expose
     private int regeneratedHealth = 0;
+
+    @Expose
     private int potionAccuracy = 0;
+
+    @Expose
     private int longestCombo = 0;
+
+    @Expose
     private int deathHealth = 0;
 
+    @Expose
     private boolean isDead = false;
+
+    @Expose
     private ItemStack[] deathInventory = new ItemStack[36];
+
+    @Expose
     private ItemStack[] deathArmor = new ItemStack[4];
+
+    @Expose
     private List<PotionEffect> potionEffects = new ArrayList<>();
 
-    private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
+    public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team) {
+        this.match = match;
+        this.team = team;
+    }
+
+    @Override
+    public void writeData(ObjectDataOutput output) throws IOException {
+        ObjectDataHelper.writeString(output, name);
+        output.writeLong(uniqueId.getMostSignificantBits());
+        output.writeLong(uniqueId.getLeastSignificantBits());
+
+        output.writeInt(hits);
+        output.writeInt(hitsTaken);
+        output.writeInt(hitsReceived);
+        output.writeInt(blockedHits);
+        output.writeInt(criticalHits);
+        output.writeInt(damageDealt);
+        output.writeInt(damageTaken);
+        output.writeInt(shootingArrows);
+        output.writeInt(overHeal);
+        output.writeInt(foodLevel);
+        output.writeInt(regeneratedHealth);
+        output.writeInt(potionAccuracy);
+        output.writeInt(longestCombo);
+        output.writeInt(deathHealth);
+        output.writeBoolean(isDead);
+
+        ObjectDataHelper.writeString(output, Base64Inventory.itemStackArrayToBase64(deathInventory));
+        ObjectDataHelper.writeString(output, Base64Inventory.itemStackArrayToBase64(deathArmor));
+
+        output.writeInt(potionEffects.size());
+        for (PotionEffect potionEffect : potionEffects) {
+            output.writeInt(potionEffect.getType().getId());
+            output.writeInt(potionEffect.getAmplifier());
+            output.writeInt(potionEffect.getDuration());
+        }
+    }
+
+    @Override
+    public void readData(ObjectDataInput input) throws IOException {
+        this.name = ObjectDataHelper.readString(input);
+        this.uniqueId = new UUID(input.readLong(), input.readLong());
+
+        this.hits = input.readInt();
+        this.hitsTaken = input.readInt();
+        this.hitsReceived = input.readInt();
+        this.blockedHits = input.readInt();
+        this.criticalHits = input.readInt();
+        this.damageDealt = input.readInt();
+        this.damageTaken = input.readInt();
+        this.shootingArrows = input.readInt();
+        this.overHeal = input.readInt();
+        this.foodLevel = input.readInt();
+        this.regeneratedHealth = input.readInt();
+        this.potionAccuracy = input.readInt();
+        this.longestCombo = input.readInt();
+        this.deathHealth = input.readInt();
+        this.isDead = input.readBoolean();
+
+        this.deathInventory = Base64Inventory.itemStackArrayFromBase64(ObjectDataHelper.readString(input));
+        this.deathArmor = Base64Inventory.itemStackArrayFromBase64(ObjectDataHelper.readString(input));
+
+        int potionEffectsSize = input.readInt();
+        for (int i = 0; i < potionEffectsSize; i++) {
+            PotionEffect potionEffect = new PotionEffect(PotionEffectType.getById(input.readInt()), input.readInt(), input.readInt());
+            this.potionEffects.add(potionEffect);
+        }
+    }
 
     @Override
     public void handleDeath(Player player, Player killer) {
@@ -58,6 +175,8 @@ public class EngineMatchPlayer implements MatchPlayer {
             deathArmor = offlinePlayerData.getArmor();
             deathInventory = offlinePlayerData.getInventory();
             deathLocation = offlinePlayerData.getLocation();
+
+            offlinePlayerData.reset();
         } else {
             deathArmor = player.getInventory().getArmorContents();
             deathInventory = player.getInventory().getContents();

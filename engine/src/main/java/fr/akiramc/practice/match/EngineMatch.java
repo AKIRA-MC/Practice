@@ -1,5 +1,9 @@
 package fr.akiramc.practice.match;
 
+import com.google.gson.annotations.Expose;
+import com.hazelcast.nio.ObjectDataInput;
+import com.hazelcast.nio.ObjectDataOutput;
+import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.Practice;
@@ -10,33 +14,62 @@ import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+import java.io.IOException;
 import java.util.*;
 
 @Getter
 @Setter
-public class EngineMatch implements Match {
-    private final EngineKit kit;
-    private final EngineArena arena;
-    private final EngineArenaPosition position;
+@NoArgsConstructor
+public class EngineMatch implements Match, DataSerializable {
+    @Expose
+    private UUID uniqueId = UUID.randomUUID();
+
+    @Expose
+    private EngineKit kit;
+
+    @Expose
+    private EngineArena arena;
+
+    @Expose(serialize = false, deserialize = false)
+    private EngineArenaPosition position;
+
+    @Expose
     private EngineMatchTeam teamA;
+
+    @Expose
     private EngineMatchTeam teamB;
 
-    private final boolean ranked;
-    private final boolean isFFA;
+    @Expose
+    private boolean ranked;
+
+    @Expose
+    private boolean isFFA;
+
+    @Expose(serialize = false, deserialize = false)
     private boolean started = false;
 
+    @Expose(serialize = false, deserialize = false)
     private boolean finished = false;
+    @Expose(serialize = false, deserialize = false)
     private int startTimer = 5;
+
+    @Expose
     private int duration = 0;
+
+    @Expose
     private long startTime = System.currentTimeMillis();
 
+    @Expose(serialize = false, deserialize = false)
     private final MatchTask matchTask = new MatchTask(this);
+
+    @Expose(serialize = false, deserialize = false)
     private final List<MatchPlayer> matchPlayers = new ArrayList<>();
 
     public EngineMatch(EngineKit kit, EngineArena arena, EngineArenaPosition position, boolean ranked, boolean isFFA) {
@@ -45,6 +78,44 @@ public class EngineMatch implements Match {
         this.position = position;
         this.ranked = ranked;
         this.isFFA = isFFA;
+    }
+
+    @Override
+    public void writeData(ObjectDataOutput output) throws IOException {
+        output.writeLong(uniqueId.getMostSignificantBits());
+        output.writeLong(uniqueId.getLeastSignificantBits());
+
+        ObjectDataHelper.writeString(output, kit.getName());
+        ObjectDataHelper.writeString(output, arena.getName());
+
+        teamA.writeData(output);
+        teamB.writeData(output);
+
+        output.writeBoolean(ranked);
+        output.writeBoolean(isFFA);
+
+        output.writeInt(duration);
+        output.writeLong(startTime);
+    }
+
+    @Override
+    public void readData(ObjectDataInput input) throws IOException {
+        this.uniqueId = new UUID(input.readLong(), input.readLong());
+
+        this.kit = (EngineKit) Practice.getKitHandler().getKit(ObjectDataHelper.readString(input));
+        this.arena = (EngineArena) Practice.getArenaHandler().getArena(ObjectDataHelper.readString(input));
+
+        this.teamA = new EngineMatchTeam(this);
+        this.teamA.readData(input);
+
+        this.teamB = new EngineMatchTeam(this);
+        this.teamB.readData(input);
+
+        this.ranked = input.readBoolean();
+        this.isFFA = input.readBoolean();
+
+        this.duration = input.readInt();
+        this.startTime = input.readLong();
     }
 
     @Override

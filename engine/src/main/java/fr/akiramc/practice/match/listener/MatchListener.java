@@ -1,26 +1,21 @@
 package fr.akiramc.practice.match.listener;
 
-import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.utils.death.DeathType;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 
@@ -79,5 +74,34 @@ public class MatchListener implements Listener {
 
             matchPlayer.handleDeath(player, player.getKiller());
         }
+    }
+
+    @EventHandler
+    public void onZombieDeath(EntityDeathEvent event) {
+        if (!(event.getEntity() instanceof Zombie zombie)) {
+            return;
+        }
+
+        Match match = null;
+        MatchPlayer matchPlayer = null;
+        for (Match otherMatch : matchHandler.getMatches()) {
+            for (MatchPlayer otherMatchPlayer : otherMatch.getMatchPlayers()) {
+                if (zombie.equals(otherMatchPlayer.getOfflinePlayerData().getZombie())) {
+                    match = otherMatch;
+                    matchPlayer = otherMatchPlayer;
+                    break;
+                }
+            }
+        }
+
+        if (match == null) {
+            return;
+        }
+
+        matchPlayer.handleDeath(null, zombie.getKiller());
+
+        zombie.remove();
+        event.getDrops().clear();
+        event.setDroppedExp(0);
     }
 }

@@ -81,7 +81,10 @@ public class MatchTask extends BukkitRunnable {
 
         player.getInventory().setArmorContents(match.getKit().getArmor());
         player.teleport(toTeleport);
-        Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> SitUtil.sit(player, true), 2L);
+        Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+            SitUtil.sit(player, true);
+            player.updateInventory();
+        }, 2L);
 
         profile.setMatch(match);
     }
