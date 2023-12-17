@@ -36,4 +36,15 @@ public class EngineMatchTeam implements MatchTeam {
     public void addMatchPlayer(MatchPlayer matchPlayer) {
         this.matchPlayers.add((EngineMatchPlayer) matchPlayer);
     }
+
+    @Override
+    public Collection<MatchPlayer> getAlivePlayers() {
+        List<MatchPlayer> alivePlayers = new ArrayList<>();
+        for (MatchPlayer matchPlayer : this.matchPlayers) {
+            if (!matchPlayer.isDead()) {
+                alivePlayers.add(matchPlayer);
+            }
+        }
+        return alivePlayers;
+    }
 }

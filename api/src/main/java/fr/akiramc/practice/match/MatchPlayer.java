@@ -18,6 +18,8 @@ public interface MatchPlayer {
 
     UUID getUniqueId();
 
+    void handleDeath(Player player, Player killer);
+
     Player getPlayer();
 
     boolean isDead();

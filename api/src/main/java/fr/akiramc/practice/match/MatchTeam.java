@@ -12,4 +12,6 @@ public interface MatchTeam {
     MatchPlayer getLeader();
 
     void addMatchPlayer(MatchPlayer matchPlayer);
+
+    Collection<MatchPlayer> getAlivePlayers();
 }

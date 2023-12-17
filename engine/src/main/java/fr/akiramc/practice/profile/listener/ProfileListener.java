@@ -1,13 +1,19 @@
 package fr.akiramc.practice.profile.listener;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -53,11 +59,47 @@ public class ProfileListener implements Listener {
             return;
         }
 
+        for (Match match : Practice.getMatchHandler().getMatches()) {
+            if (match.getMatchPlayer(player.getUniqueId()) == null) {
+                continue;
+            }
+            OfflinePlayerData offlinePlayerData = match.getMatchPlayer(player.getUniqueId()).getOfflinePlayerData();
+            if (offlinePlayerData.getLocation() == null || offlinePlayerData.getInventory() == null || offlinePlayerData.getZombie() == null) {
+                continue;
+            }
+
+            BukkitAPI.getPlayerHandler().getPlayer(player).clearInventory();
+
+            player.teleport(offlinePlayerData.getLocation());
+            player.getInventory().setContents(offlinePlayerData.getInventory());
+            player.getInventory().setArmorContents(offlinePlayerData.getArmor());
+            player.addPotionEffects(offlinePlayerData.getPotionEffects());
+            player.setFoodLevel(offlinePlayerData.getFoodLevel());
+            player.setHealth(offlinePlayerData.getZombie().getHealth());
+            player.setSaturation(offlinePlayerData.getSaturation());
+            player.setFireTicks(0);
+
+            profile.setMatch(match);
+
+            offlinePlayerData.getZombie().remove();
+
+            Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+                for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                    Player target = matchPlayer.getPlayer();
+                    if (target == null) {
+                        continue;
+                    }
+                    target.hidePlayer(player);
+                    target.showPlayer(player);
+                }
+            }, 5);
+            return;
+        }
         profile.refreshInventory();
         profile.teleportToSpawn();
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
 

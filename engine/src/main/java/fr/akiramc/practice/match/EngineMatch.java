@@ -2,16 +2,17 @@ package fr.akiramc.practice.match;
 
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
-import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.task.MatchTask;
+import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -25,9 +26,12 @@ public class EngineMatch implements Match {
     private final EngineArenaPosition position;
     private EngineMatchTeam teamA;
     private EngineMatchTeam teamB;
+
     private final boolean ranked;
     private final boolean isFFA;
+    private boolean started = false;
 
+    private boolean finished = false;
     private int startTimer = 5;
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
@@ -61,12 +65,9 @@ public class EngineMatch implements Match {
     }
 
     @Override
-    public boolean isStarted() {
-        return this.startTimer == 0;
-    }
-
-    @Override
     public void start() {
+        this.started = true;
+
         EngineMatchTeam teamA = getTeamA();
         EngineMatchTeam teamB = getTeamB();
 
@@ -116,6 +117,30 @@ public class EngineMatch implements Match {
             }
         }
         return null;
+    }
+
+    @Override
+    public void testEnd() {
+        if (this.isFFA) {
+            this.finished = true;
+        } else {
+            if (this.teamA.getAlivePlayers().isEmpty() || this.teamB.getAlivePlayers().isEmpty()) {
+                this.finished = true;
+            }
+        }
+    }
+
+    @Override
+    public void endMatch() {
+        Practice.getMatchHandler().removeMatch(this);
+        this.matchTask.cancel();
+        for (MatchPlayer matchPlayer : this.matchPlayers) {
+            PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(matchPlayer.getUniqueId());
+            if (this.equals(practiceProfile.getMatch())) {
+                practiceProfile.setMatch(null);
+            }
+        }
+        this.matchTask.cancel();
     }
 
     public void createStartTask() {

@@ -40,4 +40,12 @@ public interface Match {
     void start();
 
     MatchPlayer getMatchPlayer(UUID uniqueId);
+
+    void testEnd();
+
+    boolean isFinished();
+
+    void setFinished(boolean finished);
+
+    void endMatch();
 }

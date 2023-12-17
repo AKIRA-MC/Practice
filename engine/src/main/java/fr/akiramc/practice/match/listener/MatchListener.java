@@ -8,12 +8,15 @@ import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.utils.death.DeathType;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -26,7 +29,7 @@ public class MatchListener implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
@@ -51,6 +54,7 @@ public class MatchListener implements Listener {
             zombie.setCustomNameVisible(true);
             zombie.setCanPickupItems(false);
             zombie.setRemoveWhenFarAway(false);
+            zombie.setMaxHealth(player.getMaxHealth());
             zombie.setHealth(player.getHealth());
             zombie.getEquipment().setArmorContents(player.getInventory().getArmorContents());
             zombie.getEquipment().setItemInHand(player.getInventory().getItemInHand());
@@ -68,35 +72,12 @@ public class MatchListener implements Listener {
         if (practiceProfile.getMatch() != null) {
             Match match = practiceProfile.getMatch();
             MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
-            BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
 
-            matchPlayer.setDead(true);
-            matchPlayer.setDeathArmor(player.getInventory().getArmorContents());
-            matchPlayer.setDeathInventory(player.getInventory().getContents());
-            matchPlayer.setDeathHealth(0);
-            match.testEnd();
+            event.setKeepInventory(true);
+            event.setKeepLevel(true);
+            event.setDeathMessage(null);
 
-            if (!match.isFinished()) {
-                for (ItemStack content : player.getInventory().getContents()) {
-                    if (content.getType() == Material.AIR) {
-                        continue;
-                    }
-
-                    player.getWorld().dropItemNaturally(player.getLocation(), content);
-                }
-                for (ItemStack content : player.getInventory().getArmorContents()) {
-                    if (content.getType() == Material.AIR) {
-                        continue;
-                    }
-
-                    player.getWorld().dropItemNaturally(player.getLocation(), content);
-                }
-            } else {
-                
-            }
-
-            bukkitPlayer.clearInventory();
-            practiceProfile.setMatch(null);
+            matchPlayer.handleDeath(player, player.getKiller());
         }
     }
 }

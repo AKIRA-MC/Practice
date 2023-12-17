@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -43,6 +45,55 @@ public class EngineMatchPlayer implements MatchPlayer {
     private List<PotionEffect> potionEffects = new ArrayList<>();
 
     private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
+
+    @Override
+    public void handleDeath(Player player, Player killer) {
+        PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(uniqueId);
+        Location deathLocation;
+
+        match.testEnd();
+
+        this.isDead = true;
+        if (player == null || !player.isOnline()) {
+            deathArmor = offlinePlayerData.getArmor();
+            deathInventory = offlinePlayerData.getInventory();
+            deathLocation = offlinePlayerData.getLocation();
+        } else {
+            deathArmor = player.getInventory().getArmorContents();
+            deathInventory = player.getInventory().getContents();
+            deathLocation = player.getLocation();
+        }
+        deathHealth = 0;
+
+        if (!match.isFinished()) {
+            for (ItemStack content : deathInventory) {
+                if (content.getType() != Material.AIR) {
+                    deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                }
+            }
+            for (ItemStack content : deathArmor) {
+                if (content.getType() != Material.AIR) {
+                    deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                }
+            }
+        } else {
+            match.endMatch();
+        }
+
+        if (player != null) {
+            player.getInventory().clear();
+            player.getInventory().setArmorContents(null);
+            player.getActivePotionEffects().forEach(potionEffect -> player.removePotionEffect(potionEffect.getType()));
+
+            practiceProfile.setMatch(null);
+
+            Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+                player.spigot().respawn();
+                practiceProfile.teleportToSpawn();
+                practiceProfile.refreshInventory();
+            }, 20);
+        }
+    }
 
     @Override
     public Player getPlayer() {
