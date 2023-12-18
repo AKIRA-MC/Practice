@@ -8,11 +8,13 @@ public interface MatchTeam {
 
     String getName();
 
-    Collection<MatchPlayer> getMatchPlayers();
+    List<MatchPlayer> getMatchPlayers();
 
     MatchPlayer getLeader();
 
     void addMatchPlayer(MatchPlayer matchPlayer);
 
     List<MatchPlayer> getAlivePlayers();
+
+    void removeMatchPlayer(MatchPlayer player);
 }

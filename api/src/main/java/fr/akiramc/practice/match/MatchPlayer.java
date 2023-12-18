@@ -30,10 +30,6 @@ public interface MatchPlayer {
 
     void setHits(int hits);
 
-    int getHitsTaken();
-
-    void setHitsTaken(int hitsTaken);
-
     int getBlockedHits();
 
     void setBlockedHits(int blockedHits);
@@ -50,9 +46,17 @@ public interface MatchPlayer {
 
     void setDamageTaken(int damageTaken);
 
-    int getShootingArrows();
+    int getLeftPotions();
 
-    void setShootingArrows(int shootingArrows);
+    void setLeftPotions(int leftPotions);
+
+    int getShotArrows();
+
+    void setShotArrows(int shotArrow);
+
+    int getTakenArrows();
+
+    void setTakenArrows(int takenArrow);
 
     int getOverHeal();
 

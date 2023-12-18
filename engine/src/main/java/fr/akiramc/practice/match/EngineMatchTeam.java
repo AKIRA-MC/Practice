@@ -1,6 +1,5 @@
 package fr.akiramc.practice.match;
 
-import com.google.gson.annotations.Expose;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
@@ -56,8 +55,8 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
     }
 
     @Override
-    public Collection<MatchPlayer> getMatchPlayers() {
-        return Collections.unmodifiableCollection(matchPlayers);
+    public List<MatchPlayer> getMatchPlayers() {
+        return Collections.unmodifiableList(matchPlayers);
     }
 
     @Override
@@ -79,5 +78,10 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
             }
         }
         return alivePlayers;
+    }
+
+    @Override
+    public void removeMatchPlayer(MatchPlayer player) {
+        this.matchPlayers.remove((EngineMatchPlayer) player);
     }
 }

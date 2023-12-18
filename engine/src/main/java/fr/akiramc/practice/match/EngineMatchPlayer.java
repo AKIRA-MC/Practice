@@ -32,20 +32,24 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
     private String name;
     private UUID uniqueId;
-    private int hits = 0;
-    private int hitsTaken = 0;
-    private int hitsReceived = 0;
-    private int blockedHits = 0;
 
+    private int hits = 0;
     private int criticalHits = 0;
+    private int blockedHits = 0;
+    private int longestCombo = 0;
+
     private int damageDealt = 0;
     private int damageTaken = 0;
-    private int shootingArrows = 0;
+
+    private int shotArrows = 0;
+    private int takenArrows = 0;
+
+    private int potionAccuracy = -1;
+    private int leftPotions = 0;
     private int overHeal = 0;
-    private int foodLevel = 0;
     private int regeneratedHealth = 0;
-    private int potionAccuracy = 0;
-    private int longestCombo = 0;
+
+    private int foodLevel = 0;
     private int deathHealth = 0;
     private boolean isDead = false;
 
@@ -72,19 +76,19 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeLong(uniqueId.getLeastSignificantBits());
 
         output.writeInt(hits);
-        output.writeInt(hitsTaken);
-        output.writeInt(hitsReceived);
         output.writeInt(blockedHits);
         output.writeInt(criticalHits);
         output.writeInt(damageDealt);
         output.writeInt(damageTaken);
-        output.writeInt(shootingArrows);
+        output.writeInt(shotArrows);
+        output.writeInt(takenArrows);
         output.writeInt(overHeal);
         output.writeInt(foodLevel);
         output.writeInt(regeneratedHealth);
         output.writeInt(potionAccuracy);
         output.writeInt(longestCombo);
         output.writeInt(deathHealth);
+        output.writeInt(leftPotions);
         output.writeBoolean(isDead);
 
         output.writeInt(deathInventory.length);
@@ -100,8 +104,8 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeInt(potionEffects.size());
         for (PotionEffect potionEffect : potionEffects) {
             output.writeInt(potionEffect.getType().getId());
-            output.writeInt(potionEffect.getAmplifier());
             output.writeInt(potionEffect.getDuration());
+            output.writeInt(potionEffect.getAmplifier());
         }
     }
 
@@ -111,19 +115,19 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.uniqueId = new UUID(input.readLong(), input.readLong());
 
         this.hits = input.readInt();
-        this.hitsTaken = input.readInt();
-        this.hitsReceived = input.readInt();
         this.blockedHits = input.readInt();
         this.criticalHits = input.readInt();
         this.damageDealt = input.readInt();
         this.damageTaken = input.readInt();
-        this.shootingArrows = input.readInt();
+        this.shotArrows = input.readInt();
+        this.takenArrows = input.readInt();
         this.overHeal = input.readInt();
         this.foodLevel = input.readInt();
         this.regeneratedHealth = input.readInt();
         this.potionAccuracy = input.readInt();
         this.longestCombo = input.readInt();
         this.deathHealth = input.readInt();
+        this.leftPotions = input.readInt();
         this.isDead = input.readBoolean();
 
         int deathInventorySize = input.readInt();
@@ -157,12 +161,16 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             deathArmor = offlinePlayerData.getArmor();
             deathInventory = offlinePlayerData.getInventory();
             deathLocation = offlinePlayerData.getLocation();
+            foodLevel = 20;
+            potionEffects = offlinePlayerData.getPotionEffects();
 
             offlinePlayerData.reset();
         } else {
             deathArmor = player.getInventory().getArmorContents();
             deathInventory = player.getInventory().getContents();
             deathLocation = player.getLocation();
+            foodLevel = player.getFoodLevel();
+            potionEffects = new ArrayList<>(player.getActivePotionEffects());
         }
         deathHealth = 0;
 

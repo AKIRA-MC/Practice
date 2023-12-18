@@ -21,6 +21,7 @@ public class EngineMatchHandler implements MatchHandler {
 
         this.matchCollection = new MatchCollection(practiceEngine);
         this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap("practice_matches");
+        this.matchesMap.clear();
     }
 
     @Override
@@ -40,17 +41,30 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public void loadMatch(UUID uuid, Consumer<Match> callback) {
+        System.out.println("Loading match " + uuid);
         if (matchesMap.containsKey(uuid)) {
-            matchesMap.getAsync(uuid).thenAccept(callback);
+            System.out.println("Match " + uuid + " is already loaded.");
+            matchesMap.getAsync(uuid).thenAccept(engineMatch -> {
+                System.out.println("Found match " + uuid + " in cache.");
+                callback.accept(engineMatch);
+                System.out.println("Callback accepted.");
+            });
         } else {
+            System.out.println("Match " + uuid + " is not loaded.");
             matchCollection.loadMatch(uuid).subscribe(engineMatch -> {
+                System.out.println("Found match " + uuid + " in database.");
                 if (engineMatch == null) {
+                    System.out.println("Match " + uuid + " is null.");
                     callback.accept(null);
+                    System.out.println("Callback accepted.");
                     return;
                 }
 
+                System.out.println("Match " + uuid + " is not null.");
                 matchesMap.putAsync(uuid, engineMatch);
+                System.out.println("Match " + uuid + " is now in cache.");
                 callback.accept(engineMatch);
+                System.out.println("Callback accepted.");
             });
         }
     }

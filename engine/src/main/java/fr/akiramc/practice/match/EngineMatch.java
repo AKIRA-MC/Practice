@@ -201,6 +201,18 @@ public class EngineMatch implements Match, DataSerializable {
             }
         }
 
+        for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+            Player player = matchPlayer.getPlayer();
+
+            if (player != null && !matchPlayer.isDead()) {
+                matchPlayer.setDeathInventory(player.getInventory().getContents());
+                matchPlayer.setDeathArmor(player.getInventory().getArmorContents());
+                matchPlayer.setDeathHealth((int) player.getHealth());
+                matchPlayer.setFoodLevel(player.getFoodLevel());
+                matchPlayer.setPotionEffects(new ArrayList<>(player.getActivePotionEffects()));
+            }
+        }
+
         Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player player = matchPlayer.getPlayer();
@@ -220,7 +232,11 @@ public class EngineMatch implements Match, DataSerializable {
         }
 
         if (isFFA) {
-            this.broadcast(CC.prefix("§a" + winningTeam.getAlivePlayers().get(0).getName() + " §fa gagné le match."));
+            MatchPlayer winner = winningTeam.getAlivePlayers().get(0);
+            this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match."));
+
+            this.getTeamA().removeMatchPlayer(winner);
+            this.getTeamB().addMatchPlayer(winner);
         } else if (party) {
             this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
                     (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
@@ -229,6 +245,7 @@ public class EngineMatch implements Match, DataSerializable {
                     (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
         }
         Practice.getMatchHandler().saveMatch(this);
+
 
         TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
@@ -259,14 +276,21 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public MatchTeam getWinningTeam() {
-        if (this.isFFA) {
-            return this.matchPlayers.get(0).getTeam();
-        }
-
         if (this.teamA.getAlivePlayers().isEmpty()) {
             return this.teamB;
         } else if (this.teamB.getAlivePlayers().isEmpty()) {
             return this.teamA;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public MatchTeam getLosingTeam() {
+        if (this.teamA.getAlivePlayers().isEmpty()) {
+            return this.teamA;
+        } else if (this.teamB.getAlivePlayers().isEmpty()) {
+            return this.teamB;
         } else {
             return null;
         }
@@ -294,5 +318,10 @@ public class EngineMatch implements Match, DataSerializable {
             }
             otherPlayer.sendMessage(message.toString());
         }
+    }
+
+    @Override
+    public String getId() {
+        return this.uniqueId.toString().substring(0, 6);
     }
 }

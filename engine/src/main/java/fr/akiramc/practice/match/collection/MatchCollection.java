@@ -14,11 +14,13 @@ import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.utils.typeadapters.ItemStackArrayTypeAdapter;
 import fr.akiramc.practice.utils.typeadapters.ItemStackTypeAdapter;
 import fr.akiramc.practice.utils.typeadapters.LocationTypeAdapter;
+import fr.akiramc.practice.utils.typeadapters.PotionEffectTypeAdapter;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import org.bson.Document;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffectType;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -34,6 +36,7 @@ public class MatchCollection extends MongoCollection {
         this.practiceEngine = practiceEngine;
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(Location.class, new LocationTypeAdapter())
+                .registerTypeAdapter(PotionEffectType.class, new PotionEffectTypeAdapter())
                 .registerTypeAdapter(ItemStack.class, new ItemStackTypeAdapter())
                 .registerTypeAdapter(ItemStack[].class, new ItemStackArrayTypeAdapter())
                 .registerTypeAdapter(EngineArena.class, new ReducedArenaTypeAdapter(practiceEngine.getArenaHandler()))

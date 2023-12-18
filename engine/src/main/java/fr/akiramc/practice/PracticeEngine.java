@@ -17,6 +17,7 @@ import fr.akiramc.practice.kit.command.types.KitType;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.listeners.CancelListener;
+import fr.akiramc.practice.match.command.MatchCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.profile.listener.ProfileListener;
@@ -70,7 +71,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
 
         // spawn stuff (& change)
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 130, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 64.0, 0.5, 0, 0);
         this.loadWorldSettings();
 
         // register addons
@@ -100,6 +101,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         commandHandler.registerType(new KitType(kitHandler), Kit.class);
 
         commandHandler.registerCommands(new DuelCommand(duelHandler));
+        commandHandler.registerCommands(new MatchCommand(this, matchHandler));
 
         commandHandler.registerCommandWithSubCommands(new WorldCommand(this));
         commandHandler.registerCommandWithSubCommands(new ArenaCommand(arenaHandler));

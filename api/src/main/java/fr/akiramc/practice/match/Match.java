@@ -59,5 +59,9 @@ public interface Match {
 
     MatchTeam getWinningTeam();
 
+    MatchTeam getLosingTeam();
+
     void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer);
+
+    String getId();
 }
