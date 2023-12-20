@@ -10,7 +10,6 @@ import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
@@ -28,7 +27,8 @@ public class WorldCommand {
         player.sendMessage(CC.prefix("Il y a un total de §a" + worlds.size() + " §fmondes."));
         player.sendMessage(" ");
         for (World world : worlds) {
-            TextComponent textComponent = new TextComponent(CC.prefix("§e" + world.getName() + "§8[§e" + world.getPlayers().size() + "§8] §8» §aSe téléporter"));
+            TextComponent textComponent = new TextComponent(CC.prefix("§e" + world.getName() + "§8[§e" +
+                    world.getPlayers().size() + "§8] §8» §aSe téléporter"));
             textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/world tp " + world.getName()));
             player.spigot().sendMessage(textComponent);
         }

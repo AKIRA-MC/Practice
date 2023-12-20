@@ -8,7 +8,6 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.EngineMatchTeam;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
@@ -22,7 +21,6 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 public class MatchTask extends BukkitRunnable {
     public static Map<Integer, String> NUMBER_FORMAT = Map.of(

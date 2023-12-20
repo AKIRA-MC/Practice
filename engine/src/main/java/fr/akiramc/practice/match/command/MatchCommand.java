@@ -4,10 +4,13 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatchHandler;
-import fr.akiramc.practice.match.listener.MatchListener;
+import fr.akiramc.practice.match.menu.MatchHistoryMenu;
 import fr.akiramc.practice.match.menu.MatchOverviewMenu;
+import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
@@ -36,5 +39,22 @@ public class MatchCommand {
 
             BukkitAPI.getMenuHandler().openMenu(sender, new MatchOverviewMenu(match, null));
         });
+    }
+
+    @Command(names = "matchhistory", async = true)
+    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "self") String target) {
+        UUID id = API.getProfileHandler().getUniqueId(target);
+        if (id == null) {
+            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        ProfileData profileData = Practice.getProfileHandler().loadProfileData(id);
+        if (profileData == null) {
+            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
+            return;
+        }
+
+        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(profileData.getName(), profileData.getPlayedMatches()));
     }
 }

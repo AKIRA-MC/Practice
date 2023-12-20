@@ -7,7 +7,6 @@ import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.duel.EngineDuelRequest;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
-import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.Getter;
 import lombok.Setter;

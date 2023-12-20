@@ -109,14 +109,14 @@ public class MatchOverviewMenu extends Menu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + matchPlayer.getName()).setDurability(SkullType.PLAYER.ordinal()).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
                     " ",
                     "§8┃ §7Dégâts :",
                     "§8» §7Dégâts infligés : §c" + matchPlayer.getDamageDealt() + "§4❤",
                     "§8» §7Dégâts reçus : §c" + matchPlayer.getDamageTaken() + "§4❤",
                     " ",
                     "§6§l» §eVoir l'inventaire et les statistiques"
-            ).setSkullOwner(matchPlayer.getName()).toItemStack();
+            ).setName("§6§l" + matchPlayer.getName()).setSkullOwner(matchPlayer.getName()).toItemStack();
         }
 
         @Override

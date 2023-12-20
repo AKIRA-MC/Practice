@@ -13,6 +13,7 @@ import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.ProfileHandler;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -35,28 +36,23 @@ import java.util.*;
 @NoArgsConstructor
 public class EngineMatch implements Match, DataSerializable {
     public static final DecimalFormat HEALTH_FORMAT = new DecimalFormat("##.#");
-
+    private transient final MatchTask matchTask = new MatchTask(this);
+    private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
     @SerializedName("_id")
     private UUID uniqueId = UUID.randomUUID();
-
     private EngineKit kit;
     private EngineArena arena;
     private transient EngineArenaPosition position;
     private transient MatchInteractionData interactionData = new MatchInteractionData();
     private EngineMatchTeam teamA;
     private EngineMatchTeam teamB;
-
     private boolean ranked;
     private boolean isFFA;
-
     private transient boolean started = false;
     private transient boolean finished = false;
     private transient int startTimer = 5;
-
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
-    private transient final MatchTask matchTask = new MatchTask(this);
-    private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
 
     public EngineMatch(EngineKit kit, EngineArena arena, EngineArenaPosition position, boolean ranked, boolean isFFA) {
         this.kit = kit;
@@ -134,14 +130,16 @@ public class EngineMatch implements Match, DataSerializable {
         String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
         String teamAMessage = String.format(
                 base,
-                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderB.getRanks().getColor() + leaderB.getName() : leaderB.getRanks().getColor() + leaderB.getName() +
-                        (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderB.getRanks().getColor() + leaderB.getName() :
+                        leaderB.getRanks().getColor() + leaderB.getName() +
+                                (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
                 arena.getName()
         );
         String teamBMessage = String.format(
                 base,
-                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderA.getRanks().getColor() + leaderA.getName() : leaderA.getRanks().getColor() + leaderA.getName() +
-                        (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderA.getRanks().getColor() + leaderA.getName() :
+                        leaderA.getRanks().getColor() + leaderA.getName() +
+                                (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
                 arena.getName()
         );
 
@@ -245,7 +243,14 @@ public class EngineMatch implements Match, DataSerializable {
                     (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
         }
         Practice.getMatchHandler().saveMatch(this);
+        ProfileHandler profileHandler = Practice.getProfileHandler();
 
+        for (MatchPlayer matchPlayer : matchPlayers) {
+            profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                profileData.addPlayedMatch(this.uniqueId);
+                profileHandler.saveProfileData(profileData);
+            });
+        }
 
         TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
@@ -311,7 +316,8 @@ public class EngineMatch implements Match, DataSerializable {
             if (otherPlayer == null) {
                 continue;
             }
-            StringBuilder message = new StringBuilder(CC.prefix((matchPlayer.getTeam().equals(team) ? "§a" : "§c") + player.getName() + " §f" + deathReason));
+            StringBuilder message = new StringBuilder(CC.prefix((matchPlayer.getTeam().equals(team) ? "§a" : "§c") +
+                    player.getName() + " §f" + deathReason));
             if (killer != null) {
                 message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
                         .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth())).append("§4❤§8)");

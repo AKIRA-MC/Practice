@@ -12,7 +12,8 @@ public class ReducedKitTypeAdapter implements JsonSerializer<EngineKit>, JsonDes
     private final EngineKitHandler kitHandler;
 
     @Override
-    public EngineKit deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+    public EngineKit deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext)
+            throws JsonParseException {
         JsonObject jsonObject = jsonElement.getAsJsonObject();
 
         String name = jsonObject.get("name").getAsString();

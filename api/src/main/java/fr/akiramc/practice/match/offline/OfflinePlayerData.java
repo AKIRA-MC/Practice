@@ -5,7 +5,6 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
-import java.util.Collection;
 import java.util.List;
 
 public interface OfflinePlayerData {

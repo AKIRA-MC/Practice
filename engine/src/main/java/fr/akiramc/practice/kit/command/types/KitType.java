@@ -2,8 +2,6 @@ package fr.akiramc.practice.kit.command.types;
 
 import fr.akiramc.bukkit.command.parameter.PType;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.practice.arena.Arena;
-import fr.akiramc.practice.arena.EngineArenaHandler;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
 import lombok.RequiredArgsConstructor;

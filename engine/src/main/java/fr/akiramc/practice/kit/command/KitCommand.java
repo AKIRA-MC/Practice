@@ -78,7 +78,8 @@ public class KitCommand {
         kit.setRanked(!kit.isRanked());
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" + (kit.isRanked() ? "ranked" : "unranked") + "§f."));
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isRanked() ? "ranked" : "unranked") + "§f."));
     }
 
     @SubCommand(names = "togglenohunger", description = "Mettre un kit en nohunger", weight = RankWeight.ADMIN)
@@ -86,7 +87,8 @@ public class KitCommand {
         kit.setNoHunger(!kit.isNoHunger());
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" + (kit.isNoHunger() ? "nohunger" : "hunger") + "§f."));
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isNoHunger() ? "nohunger" : "hunger") + "§f."));
     }
 
     @SubCommand(names = "toggleshowhealth", description = "Mettre un kit en showhealth", weight = RankWeight.ADMIN)
@@ -94,7 +96,8 @@ public class KitCommand {
         kit.setShowHealth(!kit.isShowHealth());
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" + (kit.isShowHealth() ? "showhealth" : "nohealth") + "§f."));
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isShowHealth() ? "showhealth" : "nohealth") + "§f."));
     }
 
     @SubCommand(names = "setitems", description = "Change les items d'un kit", weight = RankWeight.ADMIN)

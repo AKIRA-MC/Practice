@@ -3,7 +3,6 @@ package fr.akiramc.practice.arena.command;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
-import fr.akiramc.bukkit.util.Cuboid;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.arena.*;
 import fr.akiramc.practice.kit.Kit;
@@ -11,7 +10,6 @@ import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -69,7 +67,8 @@ public class ArenaCommand {
         for (int i = 0; i < arena.getPositions().size(); i++) {
             ArenaPosition arenaPosition = arena.getPositions().get(i);
 
-            TextComponent textComponent = new TextComponent(" §8» §e" + i + " §8(§aSe téléporter§8) " + (arenaPosition.isValid() ? "§a✔" : "§c✘"));
+            TextComponent textComponent = new TextComponent(" §8» §e" + i + " §8(§aSe téléporter§8) " +
+                    (arenaPosition.isValid() ? "§a✔" : "§c✘"));
             textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tp " + arena.getName() + " " + i));
             player.spigot().sendMessage(textComponent);
         }
@@ -154,7 +153,8 @@ public class ArenaCommand {
         arena.setCanBreakBlocks(!arena.isCanBreakBlocks());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez " + (arena.isCanBreakBlocks() ? "§aactivé" : "§cdésactivé") + "§f la permission de casser des blocs dans l'arène §e" + arena.getName() + "§f."));
+        player.sendMessage(CC.prefix("Vous avez " + (arena.isCanBreakBlocks() ? "§aactivé" : "§cdésactivé") +
+                "§f la permission de casser des blocs dans l'arène §e" + arena.getName() + "§f."));
     }
 
     @SubCommand(names = "setname", description = "Changer le nom d'une arène", weight = RankWeight.ADMIN)
@@ -255,27 +255,32 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("§e" + arena.getName() + " §8(§e" + position + "§8) " + (arenaPosition.isValid() ? "§a✔" : "§c✘")));
         player.sendMessage("§7§m-----------------------------------");
 
-        TextComponent corner1Component = new TextComponent(CC.prefix("§7Corner 1 : §f" + arenaPosition.getCorner1().getBlockX() + " " + arenaPosition.getCorner1().getBlockY() + " " + arenaPosition.getCorner1().getBlockZ()));
+        TextComponent corner1Component = new TextComponent(CC.prefix("§7Corner 1 : §f" + arenaPosition.getCorner1().getBlockX() +
+                " " + arenaPosition.getCorner1().getBlockY() + " " + arenaPosition.getCorner1().getBlockZ()));
         corner1Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         corner1Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcorner1 " + arena.getName() + " " + position));
         player.spigot().sendMessage(corner1Component);
 
-        TextComponent corner2Component = new TextComponent(CC.prefix("§7Corner 2 : §f" + arenaPosition.getCorner2().getBlockX() + " " + arenaPosition.getCorner2().getBlockY() + " " + arenaPosition.getCorner2().getBlockZ()));
+        TextComponent corner2Component = new TextComponent(CC.prefix("§7Corner 2 : §f" + arenaPosition.getCorner2().getBlockX() +
+                " " + arenaPosition.getCorner2().getBlockY() + " " + arenaPosition.getCorner2().getBlockZ()));
         corner2Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         corner2Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcorner2 " + arena.getName() + " " + position));
         player.spigot().sendMessage(corner2Component);
 
-        TextComponent centerComponent = new TextComponent(CC.prefix("§7Center : §f" + arenaPosition.getCenter().getBlockX() + " " + arenaPosition.getCenter().getBlockY() + " " + arenaPosition.getCenter().getBlockZ()));
+        TextComponent centerComponent = new TextComponent(CC.prefix("§7Center : §f" + arenaPosition.getCenter().getBlockX() +
+                " " + arenaPosition.getCenter().getBlockY() + " " + arenaPosition.getCenter().getBlockZ()));
         centerComponent.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         centerComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcenter " + arena.getName() + " " + position));
         player.spigot().sendMessage(centerComponent);
 
-        TextComponent spawn1Component = new TextComponent(CC.prefix("§7Spawn 1 : §f" + arenaPosition.getSpawn1().getBlockX() + " " + arenaPosition.getSpawn1().getBlockY() + " " + arenaPosition.getSpawn1().getBlockZ()));
+        TextComponent spawn1Component = new TextComponent(CC.prefix("§7Spawn 1 : §f" + arenaPosition.getSpawn1().getBlockX() +
+                " " + arenaPosition.getSpawn1().getBlockY() + " " + arenaPosition.getSpawn1().getBlockZ()));
         spawn1Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         spawn1Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpspawn1 " + arena.getName() + " " + position));
         player.spigot().sendMessage(spawn1Component);
 
-        TextComponent spawn2Component = new TextComponent(CC.prefix("§7Spawn 2 : §f" + arenaPosition.getSpawn2().getBlockX() + " " + arenaPosition.getSpawn2().getBlockY() + " " + arenaPosition.getSpawn2().getBlockZ()));
+        TextComponent spawn2Component = new TextComponent(CC.prefix("§7Spawn 2 : §f" + arenaPosition.getSpawn2().getBlockX() +
+                " " + arenaPosition.getSpawn2().getBlockY() + " " + arenaPosition.getSpawn2().getBlockZ()));
         spawn2Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         spawn2Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpspawn2 " + arena.getName() + " " + position));
         player.spigot().sendMessage(spawn2Component);
@@ -292,7 +297,8 @@ public class ArenaCommand {
 
         ArenaPosition arenaPosition = arena.getPositions().get(position);
         player.teleport(arenaPosition.getCorner1());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au premier coin de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
+        player.sendMessage(CC.prefix("Vous avez été téléporté au premier coin de l'arène §e" + arena.getName() +
+                "§f §8(§e" + position + "§8)."));
     }
 
     @SubCommand(names = "tpcorner2", description = "Se téléporter au deuxième coin d'une position d'une arène", weight = RankWeight.ADMIN)
@@ -304,7 +310,8 @@ public class ArenaCommand {
 
         ArenaPosition arenaPosition = arena.getPositions().get(position);
         player.teleport(arenaPosition.getCorner2());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième coin de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
+        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième coin de l'arène §e" + arena.getName() +
+                "§f §8(§e" + position + "§8)."));
     }
 
     @SubCommand(names = "tpcenter", description = "Se téléporter au centre d'une position d'une arène", weight = RankWeight.ADMIN)
@@ -328,7 +335,8 @@ public class ArenaCommand {
 
         ArenaPosition arenaPosition = arena.getPositions().get(position);
         player.teleport(arenaPosition.getSpawn1());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au premier spawn de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
+        player.sendMessage(CC.prefix("Vous avez été téléporté au premier spawn de l'arène §e" + arena.getName()
+                + "§f §8(§e" + position + "§8)."));
     }
 
     @SubCommand(names = "tpspawn2", description = "Se téléporter au deuxième spawn d'une position d'une arène", weight = RankWeight.ADMIN)
@@ -340,6 +348,7 @@ public class ArenaCommand {
 
         ArenaPosition arenaPosition = arena.getPositions().get(position);
         player.teleport(arenaPosition.getSpawn2());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième spawn de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
+        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième spawn de l'arène §e" + arena.getName() +
+                "§f §8(§e" + position + "§8)."));
     }
 }

@@ -15,14 +15,12 @@ import java.util.List;
 @Setter
 @Getter
 public class EngineArena implements Arena {
+    private final List<EngineKit> kits = new ArrayList<>();
+    private final List<EngineArenaPosition> positions = new ArrayList<>();
     private String name;
     private Material icon;
     private short data;
-
     private transient ItemStack iconStack;
-
-    private final List<EngineKit> kits = new ArrayList<>();
-    private final List<EngineArenaPosition> positions = new ArrayList<>();
     private boolean canBreakBlocks = false;
 
     public EngineArena(String name, Material icon) {

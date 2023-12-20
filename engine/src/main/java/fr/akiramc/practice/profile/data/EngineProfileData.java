@@ -15,7 +15,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
-import java.io.Serial;
 import java.util.*;
 import java.util.function.Consumer;
 
@@ -84,7 +83,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
                 continue;
             }
 
-            itemDataList.add(new ItemData(itemStack.getTypeId(), itemStack.getAmount(), i, itemStack.getDurability(), itemStack.getItemMeta().getDisplayName()));
+            itemDataList.add(new ItemData(itemStack.getTypeId(), itemStack.getAmount(), i,
+                    itemStack.getDurability(), itemStack.getItemMeta().getDisplayName()));
         }
 
         savedInventories.put(kit, itemDataList);

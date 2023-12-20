@@ -1,7 +1,5 @@
 package fr.akiramc.practice.party;
 
-import org.bukkit.entity.Player;
-
 import java.util.Collection;
 
 public interface PartyHandler {

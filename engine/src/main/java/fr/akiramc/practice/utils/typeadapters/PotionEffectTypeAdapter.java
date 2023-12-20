@@ -2,8 +2,6 @@ package fr.akiramc.practice.utils.typeadapters;
 
 import com.google.gson.*;
 import fr.akiramc.practice.utils.JsonBuilder;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Type;

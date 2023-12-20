@@ -12,7 +12,8 @@ public class ReducedArenaTypeAdapter implements JsonSerializer<EngineArena>, Jso
     private final EngineArenaHandler arenaHandler;
 
     @Override
-    public EngineArena deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+    public EngineArena deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext)
+            throws JsonParseException {
         JsonObject jsonObject = jsonElement.getAsJsonObject();
 
         String name = jsonObject.get("name").getAsString();

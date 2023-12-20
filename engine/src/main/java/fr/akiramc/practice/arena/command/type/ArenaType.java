@@ -5,7 +5,6 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArenaHandler;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 

@@ -24,7 +24,6 @@ public class MatchOverviewPlayerMenu extends Menu {
     private final MatchPlayer matchPlayer;
     private final Menu oldMenu;
 
-
     @Override
     public String getTitle(Player player) {
         return "Inventaire de " + matchPlayer.getName();
@@ -57,13 +56,13 @@ public class MatchOverviewPlayerMenu extends Menu {
         buttons.put(42, new Button() {
             @Override
             public ItemStack getItem(Player player) {
-                return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setName("§e§l" + matchPlayer.getName()).setLore(
+                return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
                         " ",
                         "§8┃ §7Informations :",
                         " §8» §7Health : §c" + matchPlayer.getDeathHealth() + "§4❤",
                         " §8» §7Food : §a" + (matchPlayer.getFoodLevel() / 2) + "§8/§a10",
                         " "
-                ).setAmount(matchPlayer.getDeathHealth()).toItemStack();
+                ).setName("§e§l" + matchPlayer.getName()).setAmount(matchPlayer.getDeathHealth()).toItemStack();
             }
         });
         buttons.put(43, new PotionEffectsButton());
