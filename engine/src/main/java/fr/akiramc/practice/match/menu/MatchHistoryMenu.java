@@ -1,9 +1,17 @@
 package fr.akiramc.practice.match.menu;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.match.EngineMatch;
+import fr.akiramc.practice.match.Match;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -14,6 +22,9 @@ import java.util.UUID;
 public class MatchHistoryMenu extends PaginatedMenu {
     private final String name;
     private final Collection<UUID> playedMatches;
+    private final Map<UUID, EngineMatch> loadedMatches = new HashMap<>();
+    private boolean alreadyRequested = false;
+    private boolean requesting = false;
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
@@ -21,12 +32,100 @@ public class MatchHistoryMenu extends PaginatedMenu {
     }
 
     @Override
+    public void onOpen(Player player) {
+        if (alreadyRequested)
+            return;
+
+        alreadyRequested = true;
+        int i = 0;
+        for (UUID id : playedMatches) {
+            if (!isOnPage(i)) {
+                i++;
+                continue;
+            }
+
+            requesting = true;
+            Practice.getMatchHandler().loadMatch(id, match -> {
+                loadedMatches.put(id, (EngineMatch) match);
+                requesting = false;
+                autoUpdate(player);
+            });
+            i++;
+        }
+    }
+
+    @Override
+    public boolean onChangePage(Player player, int newPage) {
+        return !requesting;
+    }
+
+    @Override
+    public void onPostChangePage(Player player, int newPage) {
+        int i = 0;
+        for (UUID id : playedMatches) {
+            if (!isOnPage(i) || loadedMatches.containsKey(id)) {
+                i++;
+                continue;
+            }
+
+            requesting = true;
+            Practice.getMatchHandler().loadMatch(id, match -> {
+                loadedMatches.put(id, (EngineMatch) match);
+                requesting = false;
+                autoUpdate(player);
+            });
+            i++;
+        }
+    }
+
+    @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        if (this.playedMatches.isEmpty()) {
+            return new HashMap<>() {{
+                this.put(22, new Button() {
+                    @Override
+                    public ItemStack getItem(Player player) {
+                        return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Match").setLore(
+                                "§cIl semblerait qu'il n'y ait aucun",
+                                "§cmatch à afficher"
+                        ).toItemStack();
+                    }
+                });
+            }};
+        }
+
+        return new HashMap<>();
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player p0) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        buttons.
-                putAll();
-
+        for (UUID id : playedMatches) {
+            buttons.put(buttons.size(), new MatchHistoryButton(id));
+        }
         return buttons;
+    }
+
+    @RequiredArgsConstructor
+    private class MatchHistoryButton extends Button {
+        private final UUID id;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            if (!loadedMatches.containsKey(id))
+                return new ItemBuilder(Material.INK_SACK).setDurability(8).setName("§cChargement...").toItemStack();
+
+            Match match = loadedMatches.get(id);
+            return Practice.getMatchHandler().getMatchOverviewItem(match);
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            if (!loadedMatches.containsKey(id))
+                return;
+
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewMenu(loadedMatches.get(id), MatchHistoryMenu.this));
+        }
     }
 }

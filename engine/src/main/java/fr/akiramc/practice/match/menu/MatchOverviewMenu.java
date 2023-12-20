@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
@@ -79,27 +80,10 @@ public class MatchOverviewMenu extends Menu {
         return j;
     }
 
-    private class MatchInformationButton extends Button {
+    public class MatchInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            List<String> lore = new ArrayList<>(Arrays.asList(
-                    " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Date : §e" + TimeUtil.formatDate(match.getStartTime()),
-                    " §8» §7Kit : §e" + match.getKit().getName(),
-                    " §8» §7Arène : §e" + match.getArena().getName(),
-                    " §8» §7Durée : §e" + TimeUtil.niceTimeOM(match.getDuration()),
-                    " ",
-                    "§8┃ §aGagnant :"
-            ));
-            match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
-
-            lore.add(" ");
-            lore.add("§8┃ §cPerdant :");
-            match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
-            lore.add(" ");
-
-            return new ItemBuilder(match.getKit().getIconStack()).setName("§e§lMatch " + match.getId()).setLore(lore).toItemStack();
+            return Practice.getMatchHandler().getMatchOverviewItem(match);
         }
     }
 

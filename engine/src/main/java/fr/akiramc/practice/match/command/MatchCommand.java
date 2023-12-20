@@ -12,8 +12,12 @@ import fr.akiramc.practice.match.menu.MatchOverviewMenu;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -27,13 +31,13 @@ public class MatchCommand {
         try {
             uuid = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(CC.prefix("L'id de ce match est invalide."));
+            sender.sendMessage(CC.error("L'id de ce match est invalide."));
             return;
         }
 
         matchHandler.loadMatch(uuid, match -> {
             if (match == null) {
-                sender.sendMessage(CC.prefix("Ce match n'existe pas."));
+                sender.sendMessage(CC.error("Ce match n'existe pas."));
                 return;
             }
 
@@ -42,7 +46,11 @@ public class MatchCommand {
     }
 
     @Command(names = "matchhistory", async = true)
-    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "self") String target) {
+    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "$self") String target) {
+        if (target.equals("$self")) {
+            target = sender.getName();
+        }
+
         UUID id = API.getProfileHandler().getUniqueId(target);
         if (id == null) {
             sender.sendMessage(CC.error("Ce joueur n'existe pas."));
@@ -55,6 +63,8 @@ public class MatchCommand {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(profileData.getName(), profileData.getPlayedMatches()));
+        List<UUID> playedMatches = new ArrayList<>(profileData.getPlayedMatches());
+        Collections.reverse(playedMatches);
+        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(profileData.getName(), playedMatches));
     }
 }

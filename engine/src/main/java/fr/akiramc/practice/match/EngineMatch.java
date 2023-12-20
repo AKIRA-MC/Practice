@@ -242,15 +242,20 @@ public class EngineMatch implements Match, DataSerializable {
             this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + " §fa gagné le match contre §c" +
                     (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
         }
-        Practice.getMatchHandler().saveMatch(this);
-        ProfileHandler profileHandler = Practice.getProfileHandler();
+        for (int i = 0; i < 100; i++) {
+            uniqueId = UUID.randomUUID();
 
-        for (MatchPlayer matchPlayer : matchPlayers) {
-            profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
-                profileData.addPlayedMatch(this.uniqueId);
-                profileHandler.saveProfileData(profileData);
-            });
+            Practice.getMatchHandler().saveMatch(this);
+            ProfileHandler profileHandler = Practice.getProfileHandler();
+
+            for (MatchPlayer matchPlayer : matchPlayers) {
+                profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                    profileData.addPlayedMatch(this.uniqueId);
+                    profileHandler.saveProfileData(profileData);
+                });
+            }
         }
+
 
         TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));

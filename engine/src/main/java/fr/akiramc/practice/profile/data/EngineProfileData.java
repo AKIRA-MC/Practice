@@ -21,17 +21,11 @@ import java.util.function.Consumer;
 @Getter
 @NoArgsConstructor
 public class EngineProfileData implements ProfileData, DataSerializable {
-    @Expose
     @SerializedName("_id")
     private UUID uniqueId;
-
-    @Expose
     private String name;
 
-    @Expose
     private List<UUID> playedMatches;
-
-    @Expose
     private Map<Kit, List<ItemData>> savedInventories;
 
     public EngineProfileData(UUID uniqueId, String name) {

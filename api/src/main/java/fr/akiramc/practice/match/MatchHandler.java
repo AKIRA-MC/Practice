@@ -1,11 +1,15 @@
 package fr.akiramc.practice.match;
 
+import org.bukkit.inventory.ItemStack;
+
 import java.util.Collection;
 import java.util.UUID;
 import java.util.function.Consumer;
 
 public interface MatchHandler {
     Collection<Match> getMatches();
+
+    ItemStack getMatchOverviewItem(Match match);
 
     void addMatch(Match match);
 
