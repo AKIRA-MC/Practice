@@ -1,5 +1,6 @@
 package fr.akiramc.practice.kit;
 
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
 import lombok.Getter;
 import lombok.Setter;
@@ -29,11 +30,7 @@ public class EngineKit implements Kit {
 
     @Override
     public ItemStack getIconStack() {
-        if (this.iconStack == null) {
-            this.iconStack = new ItemStack(this.icon, 1, this.data);
-        }
-
-        return this.iconStack;
+        return new ItemBuilder(this.icon, 1).setDurability(this.data).hideItemFlags().toItemStack();
     }
 
     @Override

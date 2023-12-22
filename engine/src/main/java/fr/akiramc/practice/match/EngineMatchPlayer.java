@@ -13,6 +13,7 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -28,33 +29,36 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private final transient EngineMatchTeam team;
 
     private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
+    private transient long lastPearl = System.currentTimeMillis();
 
     private String name;
     private UUID uniqueId;
 
-    private int hits = 0;
-    private int criticalHits = 0;
-    private int blockedHits = 0;
-    private int longestCombo = 0;
+    private int hits = 0; // done
+    private int criticalHits = 0; // done
+    private int blockedHits = 0; // done
+    private transient int currentCombo = 0; // done
+    private int longestCombo = 0; // done
 
-    private int damageDealt = 0;
-    private int damageTaken = 0;
+    private double damageDealt = 0D; // done
+    private double damageTaken = 0; // done
 
-    private int shotArrows = 0;
-    private int takenArrows = 0;
+    private int shotArrows = 0; // done
+    private int takenArrows = 0; // done
 
-    private int potionAccuracy = -1;
+    private transient int potionHits = 0; // done
+    private double potionAccuracy = -1D; // done
     private int leftPotions = 0;
-    private int overHeal = 0;
-    private int regeneratedHealth = 0;
+    private int overHeal = 0; // done
+    private int regeneratedHealth = 0; // done
 
-    private int foodLevel = 0;
-    private int deathHealth = 0;
+    private int foodLevel = 0; // done
+    private int deathHealth = 0; // done
     private boolean isDead = false;
 
-    private ItemStack[] deathInventory = new ItemStack[36];
-    private ItemStack[] deathArmor = new ItemStack[4];
-    private List<PotionEffect> potionEffects = new ArrayList<>();
+    private ItemStack[] deathInventory = new ItemStack[36]; // done
+    private ItemStack[] deathArmor = new ItemStack[4]; // done
+    private List<PotionEffect> potionEffects = new ArrayList<>(); // done
 
     public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team) {
         this.match = match;
@@ -69,6 +73,19 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     }
 
     @Override
+    public void setDeathInventory(ItemStack[] deathInventory) {
+        this.deathInventory = deathInventory;
+
+        if (deathInventory != null) {
+            for (ItemStack itemStack : deathInventory) {
+                if (itemStack != null && itemStack.getType() == Material.POTION && itemStack.getDurability() == 16421) {
+                    leftPotions++;
+                }
+            }
+        }
+    }
+
+    @Override
     public void writeData(ObjectDataOutput output) throws IOException {
         ObjectDataHelper.writeString(output, name);
         output.writeLong(uniqueId.getMostSignificantBits());
@@ -77,14 +94,14 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeInt(hits);
         output.writeInt(blockedHits);
         output.writeInt(criticalHits);
-        output.writeInt(damageDealt);
-        output.writeInt(damageTaken);
+        output.writeDouble(damageDealt);
+        output.writeDouble(damageTaken);
         output.writeInt(shotArrows);
         output.writeInt(takenArrows);
         output.writeInt(overHeal);
         output.writeInt(foodLevel);
         output.writeInt(regeneratedHealth);
-        output.writeInt(potionAccuracy);
+        output.writeDouble(potionAccuracy);
         output.writeInt(longestCombo);
         output.writeInt(deathHealth);
         output.writeInt(leftPotions);
@@ -116,14 +133,14 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.hits = input.readInt();
         this.blockedHits = input.readInt();
         this.criticalHits = input.readInt();
-        this.damageDealt = input.readInt();
-        this.damageTaken = input.readInt();
+        this.damageDealt = input.readDouble();
+        this.damageTaken = input.readDouble();
         this.shotArrows = input.readInt();
         this.takenArrows = input.readInt();
         this.overHeal = input.readInt();
         this.foodLevel = input.readInt();
         this.regeneratedHealth = input.readInt();
-        this.potionAccuracy = input.readInt();
+        this.potionAccuracy = input.readDouble();
         this.longestCombo = input.readInt();
         this.deathHealth = input.readInt();
         this.leftPotions = input.readInt();
@@ -176,12 +193,14 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         if (!match.isFinished()) {
             for (ItemStack content : deathInventory) {
                 if (content != null && content.getType() != Material.AIR) {
-                    deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                    Item item = deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                    match.getInteractionData().getDroppedItems().add(item);
                 }
             }
             for (ItemStack content : deathArmor) {
                 if (content != null && content.getType() != Material.AIR) {
-                    deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                    Item item = deathLocation.getWorld().dropItemNaturally(deathLocation, content);
+                    match.getInteractionData().getDroppedItems().add(item);
                 }
             }
         } else {
@@ -199,7 +218,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
                 player.spigot().respawn();
                 practiceProfile.teleportToSpawn();
                 practiceProfile.refreshInventory();
-            }, 20);
+            }, 30);
         }
     }
 

@@ -5,6 +5,8 @@ import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.duel.EngineDuelRequest;
+import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.item.ItemHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.data.ProfileData;
@@ -59,6 +61,13 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         bukkitPlayer.clearInventory();
+
+        ItemHandler itemHandler = Practice.getItemHandler();
+        for (Item item : itemHandler.getItems()) {
+            if (itemHandler.isApplicable(item, this)) {
+                player.getInventory().setItem(item.getSlot(this, player), item.getItemStack());
+            }
+        }
     }
 
     @Override
@@ -110,6 +119,6 @@ public class EnginePracticeProfile implements PracticeProfile {
             return;
         }
 
-        player.teleport(Practice.getSpawnLocation());
+        player.teleport(Practice.getServerHandler().getSpawnLocation());
     }
 }

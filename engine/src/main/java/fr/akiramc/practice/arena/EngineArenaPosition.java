@@ -15,9 +15,12 @@ public class EngineArenaPosition implements ArenaPosition {
     private Location center;
     private Location spawn1;
     private Location spawn2;
+    private Location pasteLocation;
 
     public EngineArenaPosition(Location location) {
         this.center = location;
+        this.corner1 = location;
+        this.corner2 = location;
     }
 
     @Override
@@ -27,6 +30,9 @@ public class EngineArenaPosition implements ArenaPosition {
 
     @Override
     public boolean isFree() {
+        if (!isValid())
+            return false;
+
         return Practice.getMatchHandler().getMatches().stream().noneMatch(match -> match.getPosition().equals(this));
     }
 }

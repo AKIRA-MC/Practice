@@ -1,12 +1,18 @@
 package fr.akiramc.practice.match;
 
 import com.hazelcast.map.IMap;
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.collection.MatchCollection;
+import fr.akiramc.practice.match.command.MatchCommand;
+import fr.akiramc.practice.match.listener.MatchDataListener;
+import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.PluginManager;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -25,6 +31,13 @@ public class EngineMatchHandler implements MatchHandler {
         this.matchCollection = new MatchCollection(practiceEngine);
         this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap("practice_matches");
         this.matchesMap.clear();
+
+        PluginManager pluginManager = practiceEngine.getServer().getPluginManager();
+        pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);
+        pluginManager.registerEvents(new MatchDataListener(practiceEngine, this), practiceEngine);
+
+        CommandHandler commandHandler = BukkitAPI.getCommandHandler();
+        commandHandler.registerCommands(new MatchCommand(practiceEngine, this));
     }
 
     @Override
@@ -44,11 +57,11 @@ public class EngineMatchHandler implements MatchHandler {
                 " ",
                 "§8┃ §aGagnant :"
         ));
-        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
+        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName()));
 
         lore.add(" ");
         lore.add("§8┃ §cPerdant :");
-        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
+        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName()));
         lore.add(" ");
 
         return new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§e§lMatch " + match.getId()).setLore(lore).toItemStack();

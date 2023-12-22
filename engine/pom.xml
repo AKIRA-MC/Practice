@@ -19,12 +19,22 @@
 
     <repositories>
         <repository>
+            <id>akira-repos-releases</id>
+            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+        </repository>
+        <repository>
             <id>Hazelcast Private Release Repository</id>
             <url>https://repository.hazelcast.com/release/</url>
         </repository>
     </repositories>
 
     <dependencies>
+        <dependency>
+            <groupId>spg.lgdev</groupId>
+            <artifactId>ispigot-parent</artifactId>
+            <version>1.8.8-R0.1-SNAPSHOT</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>fr.akiramc</groupId>
             <artifactId>practice-api</artifactId>

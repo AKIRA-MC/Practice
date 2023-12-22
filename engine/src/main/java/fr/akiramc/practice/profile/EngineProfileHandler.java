@@ -6,11 +6,13 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.profile.collection.ProfileDataCollection;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.listener.ProfileListener;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.hazelcast.HazelcastHandler;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.PluginManager;
 
 import java.util.*;
 import java.util.function.Consumer;
@@ -31,6 +33,9 @@ public class EngineProfileHandler implements ProfileHandler {
 
         HazelcastInstance hazelcastInstance = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance();
         this.profileDataMap = hazelcastInstance.getMap(HazelcastHandler.PRACTICE_PROFILES);
+
+        PluginManager pluginManager = Bukkit.getPluginManager();
+        pluginManager.registerEvents(new ProfileListener(this), practiceEngine);
     }
 
     @Override

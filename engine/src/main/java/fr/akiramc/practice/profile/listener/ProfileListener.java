@@ -20,7 +20,6 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.*;
 
 import java.util.UUID;
@@ -146,15 +145,6 @@ public class ProfileListener implements Listener {
     @EventHandler
     public void onPickup(PlayerPickupItemEvent event) {
         Player player = event.getPlayer();
-        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile == null || !profile.isPlaying()) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
-    public void onClick(InventoryClickEvent event) {
-        Player player = (Player) event.getWhoClicked();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         if (profile == null || !profile.isPlaying()) {
             event.setCancelled(true);

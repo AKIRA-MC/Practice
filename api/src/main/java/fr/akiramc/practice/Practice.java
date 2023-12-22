@@ -2,12 +2,12 @@ package fr.akiramc.practice;
 
 import fr.akiramc.practice.arena.ArenaHandler;
 import fr.akiramc.practice.duel.DuelHandler;
+import fr.akiramc.practice.item.ItemHandler;
 import fr.akiramc.practice.kit.KitHandler;
 import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.party.PartyHandler;
 import fr.akiramc.practice.profile.ProfileHandler;
-import org.bukkit.Location;
-import org.bukkit.World;
+import fr.akiramc.practice.world.ServerHandler;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Practice {
@@ -25,12 +25,8 @@ public class Practice {
         return implementation.getPlugin();
     }
 
-    public static World getWorld() {
-        return implementation.getWorld();
-    }
-
-    public static Location getSpawnLocation() {
-        return implementation.getSpawnLocation();
+    public static ServerHandler getServerHandler() {
+        return implementation.getServerHandler();
     }
 
     public static ProfileHandler getProfileHandler() {
@@ -57,12 +53,14 @@ public class Practice {
         return implementation.getDuelHandler();
     }
 
+    public static ItemHandler getItemHandler() {
+        return implementation.getItemHandler();
+    }
+
     public interface Implementation {
         JavaPlugin getPlugin();
 
-        World getWorld();
-
-        Location getSpawnLocation();
+        ServerHandler getServerHandler();
 
         ProfileHandler getProfileHandler();
 
@@ -75,5 +73,7 @@ public class Practice {
         PartyHandler getPartyHandler();
 
         DuelHandler getDuelHandler();
+
+        ItemHandler getItemHandler();
     }
 }

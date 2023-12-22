@@ -1,6 +1,7 @@
 package fr.akiramc.practice.arena.menu;
 
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
@@ -17,6 +18,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
     protected final Kit kit;
+    private final Menu oldMenu;
 
     @Override
     public String getPrePaginatedTitle(Player p0) {
@@ -34,6 +36,11 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
         }
 
         return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     @Override

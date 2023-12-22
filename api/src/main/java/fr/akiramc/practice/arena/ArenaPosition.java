@@ -3,6 +3,10 @@ package fr.akiramc.practice.arena;
 import org.bukkit.Location;
 
 public interface ArenaPosition {
+    Location getPasteLocation();
+
+    void setPasteLocation(Location pasteLocation);
+
     Location getCorner1();
 
     void setCorner1(Location corner1);

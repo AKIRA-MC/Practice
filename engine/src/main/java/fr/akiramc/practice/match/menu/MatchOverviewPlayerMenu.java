@@ -108,24 +108,24 @@ public class MatchOverviewPlayerMenu extends Menu {
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
                     "§8┃ §7Dégâts :",
-                    " §8» §7Dégâts infligés : §c" + matchPlayer.getDamageDealt() + "§4❤",
-                    " §8» §7Dégâts reçus : §c" + matchPlayer.getDamageTaken() + "§4❤"
+                    " §8» §7Dégâts infligés : §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
+                    " §8» §7Dégâts reçus : §c" + (int) matchPlayer.getDamageTaken() + "§4❤"
             ));
             if (matchPlayer.getRegeneratedHealth() > 0) {
-                lore.add(" §8» §7Régénération : §c" + matchPlayer.getRegeneratedHealth() + "§4❤");
+                lore.add(" §8» §7Régénération : §c" + (matchPlayer.getRegeneratedHealth() / 2) + "§4❤");
             }
 
             if (matchPlayer.getPotionAccuracy() != -1) {
                 lore.add(" ");
                 lore.add("§8┃ §7Potions :");
-                lore.add(" §8» §7Accuracy : §c" + matchPlayer.getPotionAccuracy() + "§6%");
+                lore.add(" §8» §7Accuracy : §c" + (int) (matchPlayer.getPotionAccuracy() * 100) + "§4%");
                 lore.add(" §8» §7Overheal : §c" + matchPlayer.getOverHeal() + "§4❤");
                 lore.add(" §8» §7Potions : §c" + matchPlayer.getLeftPotions());
             }
             lore.add(" ");
 
             return new ItemBuilder(Material.POTION).setDurability(16389).setName("§c§lInformations").hideItemFlags()
-                    .setAmount(matchPlayer.getPotionAccuracy() > 0 ? matchPlayer.getPotionAccuracy() : 1).setLore(lore).toItemStack();
+                    .setAmount(matchPlayer.getLeftPotions() > 0 ? matchPlayer.getLeftPotions() : 1).setLore(lore).toItemStack();
         }
     }
 

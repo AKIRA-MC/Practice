@@ -1,9 +1,11 @@
 package fr.akiramc.practice.arena.command;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.practice.arena.*;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.shared.rank.RankWeight;
@@ -13,6 +15,7 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import java.io.File;
 import java.util.Collection;
 
 @RequiredArgsConstructor
@@ -200,6 +203,20 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez défini le deuxième coin de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
     }
 
+    @SubCommand(names = "setpaste", description = "Définir le point de paste d'une arène", weight = RankWeight.ADMIN)
+    public void setPasteOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
+        if (position >= arena.getPositions().size() || position < 0) {
+            player.sendMessage(CC.error("Cette position n'existe pas."));
+            return;
+        }
+
+        ArenaPosition arenaPosition = arena.getPositions().get(position);
+        arenaPosition.setPasteLocation(player.getLocation());
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez défini le point de paste de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8)."));
+    }
+
     @SubCommand(names = "setcenter", description = "Définir le centre d'une arène", weight = RankWeight.ADMIN)
     public void setCenterOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
         if (position >= arena.getPositions().size() || position < 0) {
@@ -350,5 +367,42 @@ public class ArenaCommand {
         player.teleport(arenaPosition.getSpawn2());
         player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième spawn de l'arène §e" + arena.getName() +
                 "§f §8(§e" + position + "§8)."));
+    }
+
+    @SubCommand(names = "tppaste", description = "Se téléporter au point de paste d'une position d'une arène", weight = RankWeight.ADMIN)
+    public void teleportToPasteOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
+        if (position >= arena.getPositions().size() || position < 0) {
+            player.sendMessage(CC.error("Cette position n'existe pas."));
+            return;
+        }
+
+        ArenaPosition arenaPosition = arena.getPositions().get(position);
+        player.teleport(arenaPosition.getPasteLocation());
+        player.sendMessage(CC.prefix("Vous avez été téléporté au point de paste de l'arène §e" + arena.getName() +
+                "§f §8(§e" + position + "§8)."));
+    }
+
+    @SubCommand(names = "duplicate", description = "Dupliquer une arène", weight = RankWeight.ADMIN)
+    public void duplicateArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
+        Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + schematicName + ".schematic"));
+        schematic.paste(player.getLocation(), false);
+
+        EngineArenaPosition position0 = (EngineArenaPosition) arena.getPositions().get(0);
+        double xDiff = player.getLocation().getX() - position0.getPasteLocation().getX();
+        double zDiff = player.getLocation().getZ() - position0.getPasteLocation().getZ();
+        double yDiff = player.getLocation().getY() - position0.getPasteLocation().getY();
+
+        EngineArenaPosition newPosition = new EngineArenaPosition(player.getLocation());
+        // set the values of the new position by comparing the distance between the first position and the player's location
+        newPosition.setCorner1(position0.getCorner1().clone().add(xDiff, yDiff, zDiff));
+        newPosition.setCorner2(position0.getCorner2().clone().add(xDiff, yDiff, zDiff));
+        newPosition.setCenter(position0.getCenter().clone().add(xDiff, yDiff, zDiff));
+        newPosition.setSpawn1(position0.getSpawn1().clone().add(xDiff, yDiff, zDiff));
+        newPosition.setSpawn2(position0.getSpawn2().clone().add(xDiff, yDiff, zDiff));
+        newPosition.setPasteLocation(player.getLocation());
+        arena.addPosition(newPosition);
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez dupliqué l'arène §e" + arena.getName() + "§f."));
     }
 }

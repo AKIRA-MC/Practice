@@ -1,9 +1,12 @@
 package fr.akiramc.practice.duel;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArena;
+import fr.akiramc.practice.duel.command.DuelCommand;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -16,6 +19,9 @@ public class EngineDuelHandler implements DuelHandler {
 
     public EngineDuelHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
+
+        CommandHandler commandHandler = BukkitAPI.getCommandHandler();
+        commandHandler.registerCommands(new DuelCommand(this));
     }
 
     @Override
@@ -25,7 +31,7 @@ public class EngineDuelHandler implements DuelHandler {
     }
 
     @Override
-    public boolean isValid(Player player, Player target) {
+    public boolean isValid(Player player, Player target, boolean request) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
 
@@ -52,9 +58,11 @@ public class EngineDuelHandler implements DuelHandler {
             return false;
         }
 
-        if (targetProfile.hasDuelRequest(profile.getUniqueId())) {
-            player.sendMessage(CC.error("Vous avez déjà envoyé une demande de duel à ce joueur."));
-            return false;
+        if (request) {
+            if (targetProfile.hasDuelRequest(profile.getUniqueId())) {
+                player.sendMessage(CC.error("Vous avez déjà envoyé une demande de duel à ce joueur."));
+                return false;
+            }
         }
 
         return true;

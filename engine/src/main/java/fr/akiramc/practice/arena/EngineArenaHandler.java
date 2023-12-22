@@ -1,7 +1,11 @@
 package fr.akiramc.practice.arena;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.collection.ArenaCollection;
+import fr.akiramc.practice.arena.command.ArenaCommand;
+import fr.akiramc.practice.arena.command.type.ArenaType;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -19,6 +23,10 @@ public class EngineArenaHandler implements ArenaHandler {
         this.practiceEngine = practiceEngine;
 
         this.arenaCollection = new ArenaCollection();
+
+        CommandHandler commandHandler = BukkitAPI.getCommandHandler();
+        commandHandler.registerType(new ArenaType(this), Arena.class);
+        commandHandler.registerCommandWithSubCommands(new ArenaCommand(this));
     }
 
     @Override

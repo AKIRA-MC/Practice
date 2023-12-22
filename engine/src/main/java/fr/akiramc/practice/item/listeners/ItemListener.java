@@ -1,0 +1,52 @@
+package fr.akiramc.practice.item.listeners;
+
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.item.EngineItemHandler;
+import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.profile.PracticeProfile;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.event.Cancellable;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
+
+@RequiredArgsConstructor
+public class ItemListener implements Listener {
+    private final EngineItemHandler itemHandler;
+
+    @EventHandler
+    public void onClick(InventoryClickEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        ItemStack itemStack = event.getCurrentItem();
+        handleClickOrInteraction(player, itemStack, event);
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ItemStack itemStack = event.getItem();
+        handleClickOrInteraction(player, itemStack, event);
+    }
+
+    private void handleClickOrInteraction(Player player, ItemStack itemStack, Cancellable cancellable) {
+        PracticeProfile profile = Practice.getProfileHandler().getProfile(player);
+
+        if (itemStack == null || itemStack.getType() == Material.AIR) {
+            return;
+        }
+
+        Item item = itemHandler.getItemByItemStack(itemStack);
+        if (item == null) {
+            return;
+        }
+
+        cancellable.setCancelled(true);
+        if (itemHandler.isApplicable(item, profile)) {
+            item.onClick(profile, player);
+        }
+    }
+}

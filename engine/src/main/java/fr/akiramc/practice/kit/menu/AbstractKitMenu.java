@@ -1,6 +1,7 @@
 package fr.akiramc.practice.kit.menu;
 
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
@@ -15,7 +16,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@RequiredArgsConstructor
 public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
+    private final Menu oldMenu;
+
     @Override
     public String getPrePaginatedTitle(Player p0) {
         return "Séléction de kit";
@@ -32,6 +36,11 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
         }
 
         return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     @Override
@@ -58,15 +67,15 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             int playingSize = kit.getPlayingSize();
 
-            List<String> lore = new ArrayList<>(formatLineList(kit.getDescription()));
+            List<String> lore = new ArrayList<>(/*formatLineList(kit.getDescription())*/);
             if (isShowKitPlayers()) {
+                lore.add(" §8» §7En Fight : §e" + playingSize);
+                lore.add(" §8» §7En Queue  : §e" + 0);
                 lore.add(" ");
-                lore.add(" §8» §7Joueurs : §a" + playingSize);
             }
-            lore.add(" ");
-            lore.add("§6§l» §eCliquez pour sélectionner ce kit.");
+            lore.add("§6§l» §eSélectionner ce kit");
 
-            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setAmount(playingSize).setLore(lore).toItemStack();
+            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setAmount(isShowKitPlayers() ? playingSize : 1).setLore(lore).toItemStack();
         }
 
         @Override

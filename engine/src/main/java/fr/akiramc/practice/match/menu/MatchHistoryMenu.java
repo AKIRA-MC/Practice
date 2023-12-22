@@ -114,7 +114,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             if (!loadedMatches.containsKey(id))
-                return new ItemBuilder(Material.INK_SACK).setDurability(8).setName("§cChargement...").toItemStack();
+                return new ItemBuilder(Material.AIR).toItemStack();
 
             Match match = loadedMatches.get(id);
             return Practice.getMatchHandler().getMatchOverviewItem(match);

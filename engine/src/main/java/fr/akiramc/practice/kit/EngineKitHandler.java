@@ -1,7 +1,11 @@
 package fr.akiramc.practice.kit;
 
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.collection.KitCollection;
+import fr.akiramc.practice.kit.command.KitCommand;
+import fr.akiramc.practice.kit.command.types.KitType;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -19,9 +23,12 @@ public class EngineKitHandler implements KitHandler {
         this.practiceEngine = practiceEngine;
 
         this.kitCollection = new KitCollection();
+        this.kitCollection.findAll(EngineKit.class).subscribe(kit -> this.kits.put(kit.getName(), kit), Throwable::printStackTrace,
+                () -> this.practiceEngine.getArenaHandler().loadArenas());
 
-        this.kitCollection.findAll(EngineKit.class).subscribe(kit -> this.kits.put(kit.getName(), kit), throwable -> {
-        }, () -> this.practiceEngine.getArenaHandler().loadArenas());
+        CommandHandler commandHandler = BukkitAPI.getCommandHandler();
+        commandHandler.registerType(new KitType(this), Kit.class);
+        commandHandler.registerCommandWithSubCommands(new KitCommand(this));
     }
 
     @Override

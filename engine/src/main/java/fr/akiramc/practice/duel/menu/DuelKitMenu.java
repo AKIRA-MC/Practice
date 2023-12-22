@@ -1,6 +1,7 @@
 package fr.akiramc.practice.duel.menu;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.kit.Kit;
@@ -9,9 +10,13 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
-@RequiredArgsConstructor
 public class DuelKitMenu extends AbstractKitMenu {
     private final Player target;
+
+    public DuelKitMenu(Menu oldMenu, Player target) {
+        super(oldMenu);
+        this.target = target;
+    }
 
     @Override
     public boolean isShowKitPlayers() {
@@ -36,6 +41,6 @@ public class DuelKitMenu extends AbstractKitMenu {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, new DuelArenaMenu(target, kit));
+        BukkitAPI.getMenuHandler().openMenu(player, new DuelArenaMenu(target, kit, DuelKitMenu.this));
     }
 }

@@ -38,13 +38,13 @@ public interface MatchPlayer {
 
     void setCriticalHits(int criticalHits);
 
-    int getDamageDealt();
+    double getDamageDealt();
 
-    void setDamageDealt(int damageDealt);
+    void setDamageDealt(double damageDealt);
 
-    int getDamageTaken();
+    double getDamageTaken();
 
-    void setDamageTaken(int damageTaken);
+    void setDamageTaken(double damageTaken);
 
     int getLeftPotions();
 
@@ -74,9 +74,9 @@ public interface MatchPlayer {
 
     void setRegeneratedHealth(int regeneratedHealth);
 
-    int getPotionAccuracy();
+    double getPotionAccuracy();
 
-    void setPotionAccuracy(int potionAccuracy);
+    void setPotionAccuracy(double potionAccuracy);
 
     int getLongestCombo();
 

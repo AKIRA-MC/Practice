@@ -7,5 +7,5 @@ import org.bukkit.entity.Player;
 public interface DuelHandler {
     void sendDuelRequest(Player player, Player target, Kit kit, Arena arena);
 
-    boolean isValid(Player sender, Player target);
+    boolean isValid(Player player, Player target, boolean request);
 }

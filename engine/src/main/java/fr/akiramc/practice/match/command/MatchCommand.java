@@ -12,7 +12,6 @@ import fr.akiramc.practice.match.menu.MatchOverviewMenu;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.entity.LightningStrike;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -46,7 +45,7 @@ public class MatchCommand {
     }
 
     @Command(names = "matchhistory", async = true)
-    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "$self") String target) {
+    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "$self", completePlayers = true) String target) {
         if (target.equals("$self")) {
             target = sender.getName();
         }

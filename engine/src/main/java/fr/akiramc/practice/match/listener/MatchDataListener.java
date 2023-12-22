@@ -1,16 +1,24 @@
 package fr.akiramc.practice.match.listener;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
+import fr.akiramc.practice.match.EngineMatchPlayer;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.ProjectileHitEvent;
-import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.potion.PotionEffectType;
 
 @RequiredArgsConstructor
 public class MatchDataListener implements Listener {
@@ -30,7 +38,36 @@ public class MatchDataListener implements Listener {
         }
 
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (!match.isStarted()) {
+            event.setCancelled(true);
+            return;
+        }
+
         match.getInteractionData().getProjectiles().add(projectile);
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match == null) {
+            return;
+        }
+
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+        if (player.getItemInHand() != null && player.getItemInHand().getType() == Material.ENDER_PEARL) {
+            if (matchPlayer.getLastPearl() + 15000 > System.currentTimeMillis()) {
+                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + 15000 - System.currentTimeMillis()) / 1000);
+
+                event.setCancelled(true);
+                player.sendMessage(CC.error("Vous êtes en cooldown de " + remainingSeconds + " secondes."));
+                return;
+            }
+
+            matchPlayer.setLastPearl(System.currentTimeMillis());
+        }
     }
 
     @EventHandler
@@ -47,5 +84,172 @@ public class MatchDataListener implements Listener {
 
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
         match.getInteractionData().getProjectiles().remove(projectile);
+        projectile.remove();
+    }
+
+    @EventHandler
+    public void onDrop(PlayerDropItemEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getDroppedItems().add(event.getItemDrop());
+        }
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof Player damager)) {
+            return;
+        }
+
+        PracticeProfile playerProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        PracticeProfile damagerProfile = practiceEngine.getProfileHandler().getProfile(damager.getUniqueId());
+
+        if (playerProfile.getMatch() == null || !playerProfile.getMatch().equals(damagerProfile.getMatch())) {
+            return;
+        }
+
+        EngineMatch match = (EngineMatch) playerProfile.getMatch();
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+        EngineMatchPlayer matchDamager = (EngineMatchPlayer) match.getMatchPlayer(damager.getUniqueId());
+
+        if (matchPlayer == null || matchDamager == null) {
+            return;
+        }
+
+        if (!match.isStarted() || matchPlayer.getTeam().equals(matchDamager.getTeam())) {
+            event.setCancelled(true);
+            return;
+        }
+
+        matchPlayer.setCurrentCombo(0);
+        matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2D));
+        matchDamager.setDamageDealt(matchDamager.getDamageDealt() + (event.getFinalDamage() / 2D));
+        matchDamager.setHits(matchDamager.getHits() + 1);
+        matchDamager.setCurrentCombo(matchDamager.getCurrentCombo() + 1);
+        if (matchDamager.getCurrentCombo() > matchDamager.getLongestCombo()) {
+            matchDamager.setLongestCombo(matchDamager.getCurrentCombo());
+        }
+
+        boolean criticalHit = damager.getFallDistance() > 0.0F && !damager.isOnGround()
+                && !damager.hasPotionEffect(PotionEffectType.BLINDNESS) && damager.getVehicle() == null;
+        if (criticalHit) {
+            matchDamager.setCriticalHits(matchDamager.getCriticalHits() + 1);
+        }
+        if (damager.isBlocking()) {
+            matchDamager.setBlockedHits(matchDamager.getBlockedHits() + 1);
+        }
+    }
+
+    @EventHandler
+    public void onShoot(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof Arrow arrow)
+                || (!(arrow.getShooter() instanceof Player shooter))) {
+            return;
+        }
+
+        PracticeProfile playerProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        PracticeProfile shooterProfile = practiceEngine.getProfileHandler().getProfile(shooter.getUniqueId());
+
+        if (playerProfile.getMatch() == null || !playerProfile.getMatch().equals(shooterProfile.getMatch())) {
+            return;
+        }
+
+        EngineMatch match = (EngineMatch) playerProfile.getMatch();
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+        EngineMatchPlayer matchShooter = (EngineMatchPlayer) match.getMatchPlayer(shooter.getUniqueId());
+
+        if (matchPlayer == null || matchShooter == null) {
+            return;
+        }
+
+        if (!match.isStarted() || matchPlayer.getTeam().equals(matchShooter.getTeam())) {
+            event.setCancelled(true);
+            return;
+        }
+
+        matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2D));
+        matchShooter.setDamageDealt(matchShooter.getDamageDealt() + (event.getFinalDamage() / 2D));
+        matchPlayer.setTakenArrows(matchPlayer.getTakenArrows() + 1);
+        matchShooter.setShotArrows(matchShooter.getShotArrows() + 1);
+    }
+
+    @EventHandler
+    public void onPotionSplash(PotionSplashEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        if (practiceProfile.getMatch() == null) {
+            return;
+        }
+
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+
+        if (matchPlayer == null) {
+            return;
+        }
+
+        if (!event.getAffectedEntities().contains(player)) {
+            return;
+        }
+
+        double healthBefore = player.getHealth();
+
+        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+            double healthAfter = player.getHealth();
+            double healthRegenerated = healthAfter - healthBefore;
+            healthRegenerated = Math.min(healthRegenerated, 8.0); // 4 hearts = 8 health points
+
+            double percentage = healthRegenerated / 8.0;
+            if (player.getHealth() >= player.getMaxHealth()) {
+                percentage = 1.0;
+            }
+            int totalHits = matchPlayer.getPotionHits();
+
+            // set the new potion accuracy
+            if (matchPlayer.getPotionAccuracy() == -1) {
+                matchPlayer.setPotionAccuracy(percentage);
+            } else {
+                matchPlayer.setPotionAccuracy((matchPlayer.getPotionAccuracy() * totalHits + percentage) / (totalHits + 1));
+            }
+            matchPlayer.setPotionHits(totalHits + 1);
+
+            if (healthAfter >= player.getMaxHealth()) {
+                int overHealHearts = (8 - (int) (player.getMaxHealth() - healthBefore)) / 2;
+                matchPlayer.setOverHeal(matchPlayer.getOverHeal() + overHealHearts);
+            }
+        }, 1L);
+    }
+
+    @EventHandler
+    public void onRegeneration(EntityRegainHealthEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        if (practiceProfile.getMatch() == null) {
+            return;
+        }
+
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+        if (matchPlayer == null) {
+            return;
+        }
+
+        if (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN) {
+            matchPlayer.setRegeneratedHealth(matchPlayer.getRegeneratedHealth() + 1);
+        }
     }
 }

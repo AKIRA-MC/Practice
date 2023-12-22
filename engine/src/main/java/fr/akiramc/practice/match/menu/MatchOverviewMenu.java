@@ -11,7 +11,6 @@ import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
@@ -19,7 +18,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 @RequiredArgsConstructor
 public class MatchOverviewMenu extends Menu {
@@ -50,7 +50,7 @@ public class MatchOverviewMenu extends Menu {
         buttons.put(2, new DisplayButton(new ItemBuilder(Material.INK_SACK).setDurability(10).setName("§aGagnant").toItemStack()));
         buttons.put(6, new DisplayButton(new ItemBuilder(Material.INK_SACK).setDurability(8).setName("§cPerdant").toItemStack()));
 
-        int size = buttons.size() + (oldMenu == null ? 9 : 18);
+        int size = buttons.size() + 9;
         for (int i = 0; i < size; i++) {
             if (!buttons.containsKey(i)) {
                 buttons.put(i, new GlassButton(7));
@@ -58,7 +58,7 @@ public class MatchOverviewMenu extends Menu {
         }
 
         if (oldMenu != null) {
-            buttons.put(buttons.size() - 5, new BackButton(oldMenu));
+            buttons.put(0, new BackButton(oldMenu));
         }
 
         return buttons;
@@ -96,8 +96,8 @@ public class MatchOverviewMenu extends Menu {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
                     " ",
                     "§8┃ §7Dégâts :",
-                    "§8» §7Dégâts infligés : §c" + matchPlayer.getDamageDealt() + "§4❤",
-                    "§8» §7Dégâts reçus : §c" + matchPlayer.getDamageTaken() + "§4❤",
+                    " §8» §7Dégâts infligés : §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
+                    " §8» §7Dégâts reçus : §c" + (int) matchPlayer.getDamageTaken() + "§4❤",
                     " ",
                     "§6§l» §eVoir l'inventaire et les statistiques"
             ).setName("§6§l" + matchPlayer.getName()).setSkullOwner(matchPlayer.getName()).toItemStack();

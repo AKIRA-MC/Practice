@@ -11,6 +11,8 @@ import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -60,6 +62,7 @@ public class MatchTask extends BukkitRunnable {
         ProfileData profileData = Practice.getProfileHandler().getProfileData(player.getUniqueId());
         PracticeProfile profile = matchPlayer.getProfile();
         BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
+        Profile akiraProfile = API.getProfileHandler().getProfile(player.getUniqueId());
 
         bukkitPlayer.clearInventory();
 
@@ -94,7 +97,9 @@ public class MatchTask extends BukkitRunnable {
                 Player player = matchPlayer.getPlayer();
 
                 if (player != null) {
-                    player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes"));
+                    if (match.getStartTimer() != 0) {
+                        player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes"));
+                    }
                     Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
                     player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
                 }

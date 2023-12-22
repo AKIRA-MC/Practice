@@ -36,21 +36,29 @@ import java.util.*;
 @NoArgsConstructor
 public class EngineMatch implements Match, DataSerializable {
     public static final DecimalFormat HEALTH_FORMAT = new DecimalFormat("##.#");
-    private transient final MatchTask matchTask = new MatchTask(this);
-    private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
+
     @SerializedName("_id")
     private UUID uniqueId = UUID.randomUUID();
+
     private EngineKit kit;
     private EngineArena arena;
+
+    private transient final MatchTask matchTask = new MatchTask(this);
+    private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
+
     private transient EngineArenaPosition position;
     private transient MatchInteractionData interactionData = new MatchInteractionData();
+
     private EngineMatchTeam teamA;
     private EngineMatchTeam teamB;
+
     private boolean ranked;
     private boolean isFFA;
+
     private transient boolean started = false;
     private transient boolean finished = false;
     private transient int startTimer = 5;
+
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
 
@@ -194,7 +202,7 @@ public class EngineMatch implements Match, DataSerializable {
 
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(matchPlayer.getUniqueId());
-            if (this.equals(practiceProfile.getMatch())) {
+            if (practiceProfile != null && this.equals(practiceProfile.getMatch())) {
                 practiceProfile.setMatch(null);
             }
         }
@@ -242,20 +250,15 @@ public class EngineMatch implements Match, DataSerializable {
             this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + " §fa gagné le match contre §c" +
                     (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
         }
-        for (int i = 0; i < 100; i++) {
-            uniqueId = UUID.randomUUID();
+        Practice.getMatchHandler().saveMatch(this);
+        ProfileHandler profileHandler = Practice.getProfileHandler();
 
-            Practice.getMatchHandler().saveMatch(this);
-            ProfileHandler profileHandler = Practice.getProfileHandler();
-
-            for (MatchPlayer matchPlayer : matchPlayers) {
-                profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
-                    profileData.addPlayedMatch(this.uniqueId);
-                    profileHandler.saveProfileData(profileData);
-                });
-            }
+        for (MatchPlayer matchPlayer : matchPlayers) {
+            profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                profileData.addPlayedMatch(this.uniqueId);
+                profileHandler.saveProfileData(profileData);
+            });
         }
-
 
         TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
@@ -325,7 +328,7 @@ public class EngineMatch implements Match, DataSerializable {
                     player.getName() + " §f" + deathReason));
             if (killer != null) {
                 message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
-                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth())).append("§4❤§8)");
+                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§4❤§8)");
             }
             otherPlayer.sendMessage(message.toString());
         }

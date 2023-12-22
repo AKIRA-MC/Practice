@@ -25,7 +25,12 @@ public class DuelCommand {
         PracticeProfile profile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(sender);
         PracticeProfile targetProfile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(target);
 
-        if (!duelHandler.isValid(sender, target)) {
+        if (target.equals(sender)) {
+            sender.sendMessage(CC.error("Vous ne pouvez pas vous défier vous même."));
+            return;
+        }
+
+        if (!duelHandler.isValid(sender, target, true)) {
             return;
         }
 
@@ -37,7 +42,7 @@ public class DuelCommand {
             // todo if the profile is in a party but not the leader he can't duel
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new DuelKitMenu(target));
+        BukkitAPI.getMenuHandler().openMenu(sender, new DuelKitMenu(null, target));
     }
 
     @Command(names = "accept", description = "Accepte une demande de duel")
@@ -45,7 +50,7 @@ public class DuelCommand {
         EnginePracticeProfile profile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(sender);
         EnginePracticeProfile targetProfile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(target);
 
-        if (!duelHandler.isValid(sender, target)) {
+        if (!duelHandler.isValid(sender, target, false)) {
             return;
         }
 
