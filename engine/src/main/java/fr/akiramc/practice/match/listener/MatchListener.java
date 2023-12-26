@@ -1,14 +1,13 @@
 package fr.akiramc.practice.match.listener;
 
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
-import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
@@ -16,9 +15,12 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.EntityRegainHealthEvent;
+import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
 
@@ -26,6 +28,64 @@ import java.util.ArrayList;
 public class MatchListener implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        ItemStack item = player.getItemInHand();
+
+        if (item == null || !event.getAction().name().contains("RIGHT")) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        Match match = practiceProfile.getMatch();
+
+        if (match == null) {
+            return;
+        }
+
+        if (item.getType() == Material.MUSHROOM_SOUP) {
+            if (player.getHealth() >= player.getMaxHealth()) {
+                return;
+            }
+
+            event.setCancelled(true);
+            player.setItemInHand(new ItemStack(Material.BOWL));
+            player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+        }
+    }
+
+    @EventHandler
+    public void onHunger(FoodLevelChangeEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        Match match = practiceProfile.getMatch();
+
+        if (match != null && match.getKit().isNoHunger()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onHeal(EntityRegainHealthEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        Match match = practiceProfile.getMatch();
+        if (match == null) {
+            return;
+        }
+
+        if (!match.getKit().isNaturalRegen() && event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN) {
+            event.setCancelled(true);
+        }
+    }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onQuit(PlayerQuitEvent event) {

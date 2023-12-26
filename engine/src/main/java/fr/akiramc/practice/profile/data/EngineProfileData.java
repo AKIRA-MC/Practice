@@ -1,11 +1,9 @@
 package fr.akiramc.practice.profile.data;
 
-import com.google.gson.annotations.Expose;
 import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.shared.util.ObjectDataHelper;
@@ -26,7 +24,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     private String name;
 
     private List<UUID> playedMatches;
-    private Map<Kit, List<ItemData>> savedInventories;
+    private Map<String, List<ItemData>> savedInventories;
 
     public EngineProfileData(UUID uniqueId, String name) {
         this.uniqueId = uniqueId;
@@ -55,7 +53,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     public Map<Integer, ItemStack> getSavedInventory(Kit kit) {
         Map<Integer, ItemStack> items = new HashMap<>();
 
-        List<ItemData> itemDataList = savedInventories.get(kit);
+        List<ItemData> itemDataList = savedInventories.get(kit.getName());
         if (itemDataList == null) {
             return items;
         }
@@ -81,7 +79,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
                     itemStack.getDurability(), itemStack.getItemMeta().getDisplayName()));
         }
 
-        savedInventories.put(kit, itemDataList);
+        savedInventories.put(kit.getName(), itemDataList);
     }
 
     @Override
@@ -98,11 +96,11 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         output.writeInt(savedInventories.size());
-        for (Map.Entry<Kit, List<ItemData>> entry : savedInventories.entrySet()) {
-            Kit kit = entry.getKey();
+        for (Map.Entry<String, List<ItemData>> entry : savedInventories.entrySet()) {
+            String name = entry.getKey();
             List<ItemData> itemData = entry.getValue();
 
-            ObjectDataHelper.writeString(output, kit.getName());
+            ObjectDataHelper.writeString(output, name);
 
             output.writeInt(itemData.size());
             for (ItemData data : itemData) {
@@ -125,7 +123,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         int savedInventoriesSize = input.readInt();
         savedInventories = new HashMap<>();
         for (int i = 0; i < savedInventoriesSize; i++) {
-            Kit kit = Practice.getKitHandler().getKit(ObjectDataHelper.readString(input));
+            String name = ObjectDataHelper.readString(input);
 
             int itemDataSize = input.readInt();
             List<ItemData> itemDataList = new ArrayList<>();
@@ -136,7 +134,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
                 itemDataList.add(itemData);
             }
 
-            savedInventories.put(kit, itemDataList);
+            savedInventories.put(name, itemDataList);
         }
     }
 }

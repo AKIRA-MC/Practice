@@ -23,13 +23,13 @@ import reactor.core.publisher.Mono;
 public class ArenaCollection extends MongoCollection {
     private final Gson gson;
 
-    public ArenaCollection() {
+    public ArenaCollection(PracticeEngine practiceEngine) {
         super("arenas", ClientAPI.getInstance().getMongoHandler());
 
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(Location.class, new LocationTypeAdapter())
                 .registerTypeAdapter(ItemStack.class, new ItemStackTypeAdapter())
-                .registerTypeAdapter(EngineKit.class, new ReducedKitTypeAdapter(PracticeEngine.getInstance().getKitHandler()))
+                .registerTypeAdapter(EngineKit.class, new ReducedKitTypeAdapter(practiceEngine.getKitHandler()))
                 .create();
     }
 

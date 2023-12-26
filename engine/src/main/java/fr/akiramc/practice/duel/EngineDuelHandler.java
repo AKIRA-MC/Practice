@@ -9,6 +9,8 @@ import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.duel.command.DuelCommand;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.party.PartyMember;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import org.bukkit.entity.Player;
@@ -21,12 +23,13 @@ public class EngineDuelHandler implements DuelHandler {
         this.practiceEngine = practiceEngine;
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
-        commandHandler.registerCommands(new DuelCommand(this));
+        commandHandler.registerCommands(new DuelCommand(practiceEngine, this));
     }
 
     @Override
     public void sendDuelRequest(Player player, Player target, Kit kit, Arena arena) {
-        EngineDuelRequest duelRequest = new EngineDuelRequest(player.getUniqueId(), target.getUniqueId(), (EngineArena) arena, (EngineKit) kit);
+        EngineDuelRequest duelRequest = new EngineDuelRequest(practiceEngine, player.getUniqueId(), target.getUniqueId(),
+                (EngineArena) arena, (EngineKit) kit);
         duelRequest.send(player, target);
     }
 
@@ -56,6 +59,28 @@ public class EngineDuelHandler implements DuelHandler {
         } else if (!targetProfile.isInParty() && profile.isInParty()) {
             player.sendMessage(CC.error("Ce joueur doit être en groupe pour pouvoir duel ce joueur."));
             return false;
+        }
+
+        if (profile.isInParty()) {
+            Party party = profile.getParty();
+            for (PartyMember member : party.getMembers()) {
+                PracticeProfile memberProfile = practiceEngine.getProfileHandler().getProfile(member.getUniqueId());
+                if (!memberProfile.isInLobby()) {
+                    player.sendMessage(CC.error("Uns des membres de votre groupe n'est pas dans le lobby."));
+                    return false;
+                }
+            }
+        }
+
+        if (targetProfile.isInParty()) {
+            Party party = targetProfile.getParty();
+            for (PartyMember member : party.getMembers()) {
+                PracticeProfile memberProfile = practiceEngine.getProfileHandler().getProfile(member.getUniqueId());
+                if (!memberProfile.isInLobby()) {
+                    player.sendMessage(CC.error("Uns des membres de ce groupe n'est pas dans le lobby."));
+                    return false;
+                }
+            }
         }
 
         if (request) {

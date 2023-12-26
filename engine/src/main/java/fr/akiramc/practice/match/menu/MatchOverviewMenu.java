@@ -8,6 +8,7 @@ import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
@@ -23,6 +24,8 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 public class MatchOverviewMenu extends Menu {
+    private final PracticeEngine practiceEngine;
+
     private final Match match;
     private final Menu oldMenu;
 
@@ -83,7 +86,7 @@ public class MatchOverviewMenu extends Menu {
     public class MatchInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return Practice.getMatchHandler().getMatchOverviewItem(match);
+            return practiceEngine.getMatchHandler().getMatchOverviewItem(match);
         }
     }
 

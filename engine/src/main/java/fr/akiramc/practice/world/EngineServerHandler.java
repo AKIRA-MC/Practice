@@ -1,14 +1,16 @@
 package fr.akiramc.practice.world;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.listeners.CancelListener;
+import fr.akiramc.practice.world.listeners.CancelListener;
 import fr.akiramc.practice.world.addons.ProfileInformationAddon;
 import fr.akiramc.practice.world.command.WorldCommand;
+import fr.akiramc.practice.world.listeners.FixListener;
 import fr.akiramc.practice.world.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.world.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
@@ -43,6 +45,8 @@ public class EngineServerHandler implements ServerHandler {
         this.registerCommands();
         this.registerListeners();
 
+        PacketEvents.getAPI().getEventManager().registerListener(new FixListener(practiceEngine));
+
         // todo remove (it restores the imanity spigot knockback command)
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
@@ -73,7 +77,7 @@ public class EngineServerHandler implements ServerHandler {
     }
 
     private void registerNametagAdapter() {
-        BukkitAPI.getNametagHandler().registerAdapter(new PracticeNametagAdapter());
+        BukkitAPI.getNametagHandler().registerAdapter(new PracticeNametagAdapter(practiceEngine));
     }
 
     private void registerAddons() {

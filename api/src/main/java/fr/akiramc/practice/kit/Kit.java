@@ -43,4 +43,8 @@ public interface Kit {
     void setDescription(String description);
 
     int getPlayingSize();
+
+    boolean isNaturalRegen();
+
+    void setNaturalRegen(boolean naturalRegen);
 }

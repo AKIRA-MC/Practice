@@ -1,0 +1,91 @@
+package fr.akiramc.practice.party;
+
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.profile.PracticeProfile;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.entity.Player;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+@RequiredArgsConstructor
+public class EngineParty implements Party {
+    private final EnginePartyHandler partyHandler;
+
+    private final Map<UUID, PartyMember> members = new HashMap<>();
+    private final Map<UUID, Long> invites = new HashMap<>();
+
+    @Override
+    public Collection<PartyMember> getMembers() {
+        return this.members.values();
+    }
+
+    @Override
+    public void addPlayer(PartyMember member) {
+        this.members.put(member.getUniqueId(), member);
+    }
+
+    @Override
+    public void removePlayer(PartyMember member) {
+        this.members.remove(member.getUniqueId());
+    }
+
+    @Override
+    public PartyMember getPartyMember(UUID uuid) {
+        return this.members.get(uuid);
+    }
+
+    @Override
+    public PartyMember getLeader() {
+        return this.members.values().stream().filter(PartyMember::isLeader).findFirst().orElse(null);
+    }
+
+    public void refreshInvites() {
+        this.invites.entrySet().removeIf(entry -> entry.getValue() + 30000 < System.currentTimeMillis());
+    }
+
+    @Override
+    public Map<UUID, Long> getInvites() {
+        return Map.copyOf(this.invites);
+    }
+
+    @Override
+    public void addInvite(UUID uuid) {
+        this.invites.put(uuid, System.currentTimeMillis());
+    }
+
+    @Override
+    public void removeInvite(UUID uuid) {
+        this.invites.remove(uuid);
+    }
+
+    @Override
+    public void disband() {
+        this.partyHandler.removeParty(this);
+
+        this.sendMessage(CC.error("La partie a été supprimée."));
+
+        this.members.forEach((uuid, partyMember) -> {
+            Player player = partyMember.getPlayer();
+            PracticeProfile practiceProfile = player == null ? null : partyHandler.getPracticeEngine().getProfileHandler().getProfile(player);
+            if (practiceProfile != null) {
+                practiceProfile.setParty(null);
+                if (practiceProfile.isInLobby()) {
+                    practiceProfile.refreshInventory();
+                }
+            }
+        });
+    }
+
+    @Override
+    public void sendMessage(String message) {
+        this.members.values().forEach(partyMember -> {
+            Player player = partyMember.getPlayer();
+            if (player != null) {
+                player.sendMessage(message);
+            }
+        });
+    }
+}

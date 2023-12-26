@@ -6,6 +6,10 @@ import org.bukkit.event.entity.EntityDamageEvent;
 public class DeathUtils {
 
     public static String getDeathMessage(Player player) {
+        if (player == null) {
+            return "a été tué";
+        }
+
         EntityDamageEvent.DamageCause lastDamageCause = player.getLastDamageCause().getCause();
 
         if (lastDamageCause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {

@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
@@ -18,6 +19,7 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
+    protected final PracticeEngine practiceEngine;
     private final Menu oldMenu;
 
     @Override
@@ -29,7 +31,7 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player p0) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (Kit kit : Practice.getKitHandler().getKits()) {
+        for (Kit kit : practiceEngine.getKitHandler().getKits()) {
             if (this.isValid(kit)) {
                 buttons.put(buttons.size(), new KitButton(kit));
             }
@@ -75,7 +77,8 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
             }
             lore.add("§6§l» §eSélectionner ce kit");
 
-            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setAmount(isShowKitPlayers() ? playingSize : 1).setLore(lore).toItemStack();
+            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setAmount(isShowKitPlayers() ? playingSize : 1)
+                    .setLore(lore).toItemStack();
         }
 
         @Override

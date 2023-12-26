@@ -3,6 +3,7 @@ package fr.akiramc.practice.match;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -15,16 +16,20 @@ import java.util.List;
 @Getter
 @Setter
 public class EngineMatchTeam implements MatchTeam, DataSerializable {
+    private transient final PracticeEngine practiceEngine;
+
     private transient final EngineMatch match;
 
     private String name;
     private List<EngineMatchPlayer> matchPlayers;
 
-    public EngineMatchTeam(EngineMatch match) {
+    public EngineMatchTeam(PracticeEngine practiceEngine, EngineMatch match) {
+        this.practiceEngine = practiceEngine;
         this.match = match;
     }
 
-    public EngineMatchTeam(EngineMatch match, String name) {
+    public EngineMatchTeam(PracticeEngine practiceEngine, EngineMatch match, String name) {
+        this.practiceEngine = practiceEngine;
         this.match = match;
         this.name = name;
         this.matchPlayers = new ArrayList<>();
@@ -46,7 +51,7 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
         int size = input.readInt();
         this.matchPlayers = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            EngineMatchPlayer matchPlayer = new EngineMatchPlayer(this.match, this);
+            EngineMatchPlayer matchPlayer = new EngineMatchPlayer(practiceEngine, this.match, this);
             matchPlayer.readData(input);
 
             this.matchPlayers.add(matchPlayer);

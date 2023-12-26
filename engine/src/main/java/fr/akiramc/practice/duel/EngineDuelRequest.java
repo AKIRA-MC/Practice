@@ -1,7 +1,7 @@
 package fr.akiramc.practice.duel;
 
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -16,6 +16,8 @@ import java.util.UUID;
 
 @Getter
 public class EngineDuelRequest implements DuelRequest {
+    private final PracticeEngine practiceEngine;
+
     private final UUID senderId;
     private final UUID receiverId;
     private final EngineArena arena;
@@ -23,7 +25,8 @@ public class EngineDuelRequest implements DuelRequest {
 
     private final long sentTime = System.currentTimeMillis();
 
-    public EngineDuelRequest(UUID senderId, UUID receiverId, EngineArena arena, EngineKit kit) {
+    public EngineDuelRequest(PracticeEngine practiceEngine, UUID senderId, UUID receiverId, EngineArena arena, EngineKit kit) {
+        this.practiceEngine = practiceEngine;
         this.senderId = senderId;
         this.receiverId = receiverId;
         this.arena = arena;
@@ -40,16 +43,24 @@ public class EngineDuelRequest implements DuelRequest {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         Profile targetProfile = API.getProfileHandler().getProfile(target.getUniqueId());
 
-        PracticeProfile targetPracticeProfile = Practice.getProfileHandler().getProfile(target);
+        PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target);
         targetPracticeProfile.addDuelRequest(this);
 
-        player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " + targetProfile.getRanks().getColor() + targetProfile.getName() +
+        player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
+                (targetPracticeProfile.isInParty() ? "la party de " : "") +
+                targetProfile.getRanks().getColor() + targetProfile.getName() +
                 " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getName() + "§f."));
-        String mainMessage = CC.prefix(profile.getRanks().getColor() + profile.getName() + " §fvous a envoyé un duel avec le kit §e" +
-                kit.getName() + " §fsur l'arène §e" + arena.getName() + "§f.");
-        TextComponent clickMe = new TextComponent(" §a[§2§l✔ §aAccepter]");
-        clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
+        TextComponent clickMe = this.getClickableComponent(player, targetPracticeProfile, profile);
 
-        target.spigot().sendMessage(new TextComponent(mainMessage), clickMe);
+        target.spigot().sendMessage(clickMe);
+    }
+
+    private TextComponent getClickableComponent(Player player, PracticeProfile targetPracticeProfile, Profile profile) {
+        TextComponent clickMe = new TextComponent(CC.prefix((targetPracticeProfile.isInParty() ? "La party de " : "") +
+                profile.getRanks().getColor() + profile.getName() +
+                (targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "") +
+                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getName() + "§f. §a[§2§l✔ §aAccepter]"));
+        clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
+        return clickMe;
     }
 }

@@ -4,6 +4,7 @@ import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.utils.Base64Inventory;
@@ -25,6 +26,8 @@ import java.util.*;
 @Getter
 @Setter
 public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
+    private transient final PracticeEngine practiceEngine;
+
     private final transient EngineMatch match;
     private final transient EngineMatchTeam team;
 
@@ -60,12 +63,14 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private ItemStack[] deathArmor = new ItemStack[4]; // done
     private List<PotionEffect> potionEffects = new ArrayList<>(); // done
 
-    public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team) {
+    public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team) {
+        this.practiceEngine = practiceEngine;
         this.match = match;
         this.team = team;
     }
 
-    public EngineMatchPlayer(EngineMatch match, EngineMatchTeam team, String name, UUID uniqueId) {
+    public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team, String name, UUID uniqueId) {
+        this.practiceEngine = practiceEngine;
         this.match = match;
         this.team = team;
         this.name = name;
@@ -165,7 +170,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
     @Override
     public void handleDeath(Player player, Player killer) {
-        PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(uniqueId);
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(uniqueId);
         Location deathLocation;
 
         this.isDead = true;
@@ -175,7 +180,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
         if (player == null || !player.isOnline()) {
             deathArmor = offlinePlayerData.getArmor();
-            deathInventory = offlinePlayerData.getInventory();
+            setDeathInventory(offlinePlayerData.getInventory());
             deathLocation = offlinePlayerData.getLocation();
             foodLevel = 20;
             potionEffects = offlinePlayerData.getPotionEffects();
@@ -183,7 +188,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             offlinePlayerData.reset();
         } else {
             deathArmor = player.getInventory().getArmorContents();
-            deathInventory = player.getInventory().getContents();
+            setDeathInventory(player.getInventory().getContents());
             deathLocation = player.getLocation();
             foodLevel = player.getFoodLevel();
             potionEffects = new ArrayList<>(player.getActivePotionEffects());
@@ -214,7 +219,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
             practiceProfile.setMatch(null);
 
-            Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
                 player.spigot().respawn();
                 practiceProfile.teleportToSpawn();
                 practiceProfile.refreshInventory();
@@ -239,6 +244,6 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
     @Override
     public PracticeProfile getProfile() {
-        return Practice.getProfileHandler().getProfile(uniqueId);
+        return practiceEngine.getProfileHandler().getProfile(uniqueId);
     }
 }

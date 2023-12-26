@@ -11,6 +11,7 @@ import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
@@ -126,5 +127,11 @@ public class EngineMatchHandler implements MatchHandler {
     public void saveMatch(Match match) {
         this.matchesMap.putAsync(match.getUniqueId(), (EngineMatch) match);
         this.matchCollection.saveMatch((EngineMatch) match).doOnError(Throwable::printStackTrace).subscribe();
+    }
+
+    @Override
+    public EngineMatch getMatch(Location location) {
+        return this.matches.stream().filter(match -> match.getArena().getPositions().stream()
+                .anyMatch(position -> position.getCenter().distance(location) <= 150)).findFirst().orElse(null);
     }
 }

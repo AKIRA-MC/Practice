@@ -33,7 +33,7 @@ public class KitEditorItem implements Item {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        BukkitAPI.getMenuHandler().openMenu(player, new AbstractKitMenu(null) {
+        BukkitAPI.getMenuHandler().openMenu(player, new AbstractKitMenu(practiceEngine, null) {
             @Override
             public boolean isShowKitPlayers() {
                 return false;
@@ -46,7 +46,7 @@ public class KitEditorItem implements Item {
 
             @Override
             public void onClick(Player player, Kit kit) {
-                BukkitAPI.getMenuHandler().openMenu(player, new EditKitMenu(this, kit));
+                BukkitAPI.getMenuHandler().openMenu(player, new EditKitMenu(practiceEngine, this, kit));
             }
         });
     }

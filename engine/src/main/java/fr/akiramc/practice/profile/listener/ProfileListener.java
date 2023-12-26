@@ -1,12 +1,15 @@
 package fr.akiramc.practice.profile.listener;
 
 import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
+import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.party.PartyMember;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +29,7 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 public class ProfileListener implements Listener {
+    private final PracticeEngine practiceEngine;
     private final EngineProfileHandler profileHandler;
 
     @EventHandler
@@ -34,7 +38,7 @@ public class ProfileListener implements Listener {
         String name = event.getName();
 
         EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
-        EnginePracticeProfile profile = new EnginePracticeProfile(profileData, uniqueId, name);
+        EnginePracticeProfile profile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
 
         if (profileData == null) {
             profileData = new EngineProfileData(uniqueId, name);
@@ -58,7 +62,7 @@ public class ProfileListener implements Listener {
             return;
         }
 
-        for (Match match : Practice.getMatchHandler().getMatches()) {
+        for (Match match : practiceEngine.getMatchHandler().getMatches()) {
             if (match.getMatchPlayer(player.getUniqueId()) == null) {
                 continue;
             }
@@ -69,7 +73,7 @@ public class ProfileListener implements Listener {
 
             BukkitAPI.getPlayerHandler().getPlayer(player).clearInventory();
 
-            player.teleport(offlinePlayerData.getLocation());
+            player.teleport(offlinePlayerData.getZombie().getLocation());
             player.getInventory().setContents(offlinePlayerData.getInventory());
             player.getInventory().setArmorContents(offlinePlayerData.getArmor());
             player.addPotionEffects(offlinePlayerData.getPotionEffects());
@@ -82,7 +86,7 @@ public class ProfileListener implements Listener {
 
             offlinePlayerData.getZombie().remove();
 
-            Bukkit.getScheduler().runTaskLater(Practice.getPlugin(), () -> {
+            Bukkit.getScheduler().runTaskLater(practiceEngine.getPlugin(), () -> {
                 for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
                     Player target = matchPlayer.getPlayer();
                     if (target == null) {
@@ -103,6 +107,17 @@ public class ProfileListener implements Listener {
         Player player = event.getPlayer();
 
         event.setQuitMessage(null);
+
+        PracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+        if (practiceProfile.getParty() != null) {
+            Party party = practiceProfile.getParty();
+            PartyMember partyMember = party.getPartyMember(player.getUniqueId());
+            if (partyMember.isLeader()) {
+                party.disband();
+            } else {
+                party.removePlayer(partyMember);
+            }
+        }
 
         profileHandler.getProfiles().remove(player.getUniqueId());
         profileHandler.savePersistentProfileData(profileHandler.getProfileData(player.getUniqueId()));
@@ -190,12 +205,6 @@ public class ProfileListener implements Listener {
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         if (profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
-        } else if (profile.isPlaying()) {
-            Match match = profile.getMatch();
-
-            if (!match.getArena().isCanBreakBlocks()) {
-                event.setCancelled(true);
-            }
         }
     }
 }

@@ -1,4 +1,4 @@
-package fr.akiramc.practice.listeners;
+package fr.akiramc.practice.world.listeners;
 
 import fr.akiramc.practice.PracticeEngine;
 import lombok.RequiredArgsConstructor;

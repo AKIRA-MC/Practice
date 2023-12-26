@@ -4,7 +4,6 @@ import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
-import fr.akiramc.practice.profile.data.ProfileData;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -17,8 +16,6 @@ public interface PracticeProfile {
     Player getPlayer();
 
     BukkitPlayer getBukkitPlayer();
-
-    ProfileData getData();
 
     void refreshInventory();
 
@@ -49,4 +46,6 @@ public interface PracticeProfile {
     boolean isSpectating();
 
     void teleportToSpawn();
+
+    boolean isInLobby();
 }

@@ -3,19 +3,18 @@ package fr.akiramc.practice.duel.menu;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.AbstractKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
-import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
 public class DuelKitMenu extends AbstractKitMenu {
-    private final Player target;
+    private final PracticeProfile targetProfile;
 
-    public DuelKitMenu(Menu oldMenu, Player target) {
-        super(oldMenu);
-        this.target = target;
+    public DuelKitMenu(PracticeEngine practiceEngine, Menu oldMenu, PracticeProfile targetProfile) {
+        super(practiceEngine, oldMenu);
+        this.targetProfile = targetProfile;
     }
 
     @Override
@@ -30,17 +29,16 @@ public class DuelKitMenu extends AbstractKitMenu {
 
     @Override
     public void onClick(Player player, Kit kit) {
-        if (!target.isOnline()) {
+        if (targetProfile.getPlayer() == null) {
             player.sendMessage(CC.error("Ce joueur n'est plus en ligne."));
             return;
         }
 
-        PracticeProfile profile = Practice.getProfileHandler().getProfile(target);
-        if (profile.getMatch() != null || profile.getSpectatingMatch() != null) {
+        if (targetProfile.getMatch() != null || targetProfile.getSpectatingMatch() != null) {
             player.sendMessage(CC.error("Ce joueur est déjà en match."));
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, new DuelArenaMenu(target, kit, DuelKitMenu.this));
+        BukkitAPI.getMenuHandler().openMenu(player, new DuelArenaMenu(practiceEngine, targetProfile, kit, DuelKitMenu.this));
     }
 }

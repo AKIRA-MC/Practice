@@ -28,7 +28,7 @@ public class EngineKitHandler implements KitHandler {
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new KitType(this), Kit.class);
-        commandHandler.registerCommandWithSubCommands(new KitCommand(this));
+        commandHandler.registerCommandWithSubCommands(new KitCommand(practiceEngine, this));
     }
 
     @Override

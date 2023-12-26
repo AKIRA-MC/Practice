@@ -22,11 +22,11 @@ public class EngineArenaHandler implements ArenaHandler {
     public EngineArenaHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
-        this.arenaCollection = new ArenaCollection();
+        this.arenaCollection = new ArenaCollection(practiceEngine);
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new ArenaType(this), Arena.class);
-        commandHandler.registerCommandWithSubCommands(new ArenaCommand(this));
+        commandHandler.registerCommandWithSubCommands(new ArenaCommand(practiceEngine, this));
     }
 
     @Override
@@ -35,8 +35,8 @@ public class EngineArenaHandler implements ArenaHandler {
     }
 
     @Override
-    public Arena getArena(String name) {
-        return this.arenas.get(name);
+    public EngineArena getArena(String name) {
+        return (EngineArena) this.arenas.get(name);
     }
 
     @Override

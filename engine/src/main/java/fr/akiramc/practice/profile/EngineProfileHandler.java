@@ -22,7 +22,7 @@ public class EngineProfileHandler implements ProfileHandler {
     private final PracticeEngine practiceEngine;
 
     private final IMap<UUID, EngineProfileData> profileDataMap;
-    private final ProfileDataCollection profileDataCollection = new ProfileDataCollection();
+    private final ProfileDataCollection profileDataCollection;
 
     private final Map<UUID, EngineProfileData> onlineProfilesData = new HashMap<>();
 
@@ -31,11 +31,13 @@ public class EngineProfileHandler implements ProfileHandler {
     public EngineProfileHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
+        this.profileDataCollection = new ProfileDataCollection(practiceEngine);
+
         HazelcastInstance hazelcastInstance = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance();
         this.profileDataMap = hazelcastInstance.getMap(HazelcastHandler.PRACTICE_PROFILES);
 
         PluginManager pluginManager = Bukkit.getPluginManager();
-        pluginManager.registerEvents(new ProfileListener(this), practiceEngine);
+        pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
     }
 
     @Override

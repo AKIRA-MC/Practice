@@ -1,19 +1,21 @@
 package fr.akiramc.practice.duel.menu;
 
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.menu.AbstractArenaMenu;
 import fr.akiramc.practice.duel.DuelHandler;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 
 public class DuelArenaMenu extends AbstractArenaMenu {
-    private final Player target;
+    private final PracticeProfile targetProfile;
 
-    public DuelArenaMenu(Player target, Kit kit, Menu oldMenu) {
-        super(kit, oldMenu);
-        this.target = target;
+    public DuelArenaMenu(PracticeEngine practiceEngine, PracticeProfile targetProfile, Kit kit, Menu oldMenu) {
+        super(practiceEngine, kit, oldMenu);
+        this.targetProfile = targetProfile;
     }
 
     @Override
@@ -23,7 +25,13 @@ public class DuelArenaMenu extends AbstractArenaMenu {
 
     @Override
     public void onClick(Player player, Arena arena) {
-        DuelHandler duelHandler = Practice.getDuelHandler();
+        DuelHandler duelHandler = practiceEngine.getDuelHandler();
+        Player target = targetProfile.getPlayer();
+
+        if (target == null) {
+            player.sendMessage(CC.error("Ce joueur n'est plus en ligne."));
+            return;
+        }
 
         if (!duelHandler.isValid(player, target, true)) {
             return;

@@ -39,4 +39,8 @@ public interface Arena {
     boolean isCanBreakBlocks();
 
     void setCanBreakBlocks(boolean canBreakBlocks);
+
+    String getSchematicName();
+
+    void setSchematicName(String schematicName);
 }

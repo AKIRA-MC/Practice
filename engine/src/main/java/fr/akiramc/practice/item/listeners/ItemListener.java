@@ -1,6 +1,6 @@
 package fr.akiramc.practice.item.listeners;
 
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.EngineItemHandler;
 import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -16,6 +16,7 @@ import org.bukkit.inventory.ItemStack;
 
 @RequiredArgsConstructor
 public class ItemListener implements Listener {
+    private final PracticeEngine practiceEngine;
     private final EngineItemHandler itemHandler;
 
     @EventHandler
@@ -33,7 +34,7 @@ public class ItemListener implements Listener {
     }
 
     private void handleClickOrInteraction(Player player, ItemStack itemStack, Cancellable cancellable) {
-        PracticeProfile profile = Practice.getProfileHandler().getProfile(player);
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
         if (itemStack == null || itemStack.getType() == Material.AIR) {
             return;

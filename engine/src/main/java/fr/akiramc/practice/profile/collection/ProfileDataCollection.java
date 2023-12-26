@@ -1,24 +1,40 @@
 package fr.akiramc.practice.profile.collection;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.result.UpdateResult;
+import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.EngineKit;
+import fr.akiramc.practice.kit.adapter.ReducedKitTypeAdapter;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
+import org.bson.Document;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
 
 public class ProfileDataCollection extends MongoCollection {
-    public ProfileDataCollection() {
+    private final Gson gson;
+
+    public ProfileDataCollection(PracticeEngine practiceEngine) {
         super("practice_profiles", ClientAPI.getInstance().getMongoHandler());
+
+        this.gson = new GsonBuilder()
+                .registerTypeAdapter(EngineKit.class, new ReducedKitTypeAdapter(practiceEngine.getKitHandler()))
+                .create();
     }
 
     public Mono<EngineProfileData> loadProfileData(UUID uniqueId) {
-        return findOne(EngineProfileData.class, Filters.eq("_id", uniqueId.toString()));
+        return Mono.from(collection.find(Filters.eq("_id", uniqueId.toString())))
+                .map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineProfileData.class));
     }
 
     public Mono<UpdateResult> saveProfileData(EngineProfileData profileData) {
-        return replace(Filters.eq("_id", profileData.getUniqueId().toString()), profileData, true);
+        return Mono.from(collection.replaceOne(Filters.eq("_id", profileData.getUniqueId().toString()),
+                Document.parse(GSON.toJson(profileData)), new ReplaceOptions().upsert(true)));
     }
 }

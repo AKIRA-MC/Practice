@@ -3,13 +3,13 @@ package fr.akiramc.practice.profile;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.duel.EngineDuelRequest;
 import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.item.ItemHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
-import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -22,10 +22,10 @@ import java.util.UUID;
 @Getter
 @Setter
 public class EnginePracticeProfile implements PracticeProfile {
+    private final PracticeEngine practiceEngine;
+
     private final UUID uniqueId;
     private final String name;
-
-    private final ProfileData data;
 
     private Match match = null;
     private Party party = null;
@@ -33,8 +33,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private Map<UUID, EngineDuelRequest> duelRequests = new HashMap<>();
 
-    public EnginePracticeProfile(ProfileData data, UUID uniqueId, String name) {
-        this.data = data;
+    public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
+        this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
     }
@@ -62,7 +62,7 @@ public class EnginePracticeProfile implements PracticeProfile {
 
         bukkitPlayer.clearInventory();
 
-        ItemHandler itemHandler = Practice.getItemHandler();
+        ItemHandler itemHandler = practiceEngine.getItemHandler();
         for (Item item : itemHandler.getItems()) {
             if (itemHandler.isApplicable(item, this)) {
                 player.getInventory().setItem(item.getSlot(this, player), item.getItemStack());
@@ -119,6 +119,11 @@ public class EnginePracticeProfile implements PracticeProfile {
             return;
         }
 
-        player.teleport(Practice.getServerHandler().getSpawnLocation());
+        player.teleport(practiceEngine.getServerHandler().getSpawnLocation());
+    }
+
+    @Override
+    public boolean isInLobby() {
+        return match == null && spectatingMatch == null;
     }
 }

@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match;
 
+import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
@@ -20,4 +21,6 @@ public interface MatchHandler {
     Collection<Match> loadMatches(Collection<UUID> uuids);
 
     void saveMatch(Match match);
+
+    Match getMatch(Location location);
 }

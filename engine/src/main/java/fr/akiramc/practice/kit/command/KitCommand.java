@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
@@ -18,6 +19,7 @@ import java.util.Collection;
 @RequiredArgsConstructor
 @MainCommand(names = "kit", description = "Manage kits", helpCommand = "help", weight = RankWeight.ADMIN, displayName = "Kits")
 public class KitCommand {
+    private final PracticeEngine practiceEngine;
     private final EngineKitHandler kitHandler;
 
     @SubCommand(names = "list", description = "Liste des kits", weight = RankWeight.ADMIN)
@@ -41,7 +43,7 @@ public class KitCommand {
             return;
         }
 
-        EngineKit engineKit = new EngineKit(name, icon);
+        EngineKit engineKit = new EngineKit(practiceEngine, name, icon);
         engineKit.setData((short) data);
         kitHandler.addKit(engineKit);
         kitHandler.saveKit(engineKit);
@@ -122,6 +124,15 @@ public class KitCommand {
         player.getInventory().setArmorContents(kit.getArmor());
 
         player.sendMessage(CC.prefix("Vous avez reçu l'inventaire du kit §e" + kit.getName() + "§f."));
+    }
+
+    @SubCommand(names = "togglenaturalregen", description = "Mettre un kit en naturalregen", weight = RankWeight.ADMIN)
+    public void toggleNaturalRegen(Player player, @Param(name = "name") Kit kit) {
+        kit.setNaturalRegen(!kit.isNaturalRegen());
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isNaturalRegen() ? "naturalregen" : "nohealth") + "§f."));
     }
 
     @SubCommand(names = "info", description = "Informations sur un kit", weight = RankWeight.ADMIN)

@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,8 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 public class MatchHistoryMenu extends PaginatedMenu {
+    private final PracticeEngine practiceEngine;
+
     private final String name;
     private final Collection<UUID> playedMatches;
     private final Map<UUID, EngineMatch> loadedMatches = new HashMap<>();
@@ -45,7 +48,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
             }
 
             requesting = true;
-            Practice.getMatchHandler().loadMatch(id, match -> {
+            practiceEngine.getMatchHandler().loadMatch(id, match -> {
                 loadedMatches.put(id, (EngineMatch) match);
                 requesting = false;
                 autoUpdate(player);
@@ -69,7 +72,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
             }
 
             requesting = true;
-            Practice.getMatchHandler().loadMatch(id, match -> {
+            practiceEngine.getMatchHandler().loadMatch(id, match -> {
                 loadedMatches.put(id, (EngineMatch) match);
                 requesting = false;
                 autoUpdate(player);
@@ -117,7 +120,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 return new ItemBuilder(Material.AIR).toItemStack();
 
             Match match = loadedMatches.get(id);
-            return Practice.getMatchHandler().getMatchOverviewItem(match);
+            return practiceEngine.getMatchHandler().getMatchOverviewItem(match);
         }
 
         @Override
@@ -125,7 +128,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
             if (!loadedMatches.containsKey(id))
                 return;
 
-            BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewMenu(loadedMatches.get(id), MatchHistoryMenu.this));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewMenu(practiceEngine, loadedMatches.get(id), MatchHistoryMenu.this));
         }
     }
 }

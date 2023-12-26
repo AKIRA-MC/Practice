@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.duel.EngineDuelHandler;
 import fr.akiramc.practice.duel.EngineDuelRequest;
@@ -18,6 +19,7 @@ import org.bukkit.entity.Player;
 
 @RequiredArgsConstructor
 public class DuelCommand {
+    private final PracticeEngine practiceEngine;
     private final EngineDuelHandler duelHandler;
 
     @Command(names = "duel", description = "Duel un joueur")
@@ -35,14 +37,15 @@ public class DuelCommand {
         }
 
         if (targetProfile.isInParty()) {
-            // todo set the target profile to the party leader
+            targetProfile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(targetProfile.getParty().getLeader().getUniqueId());
         }
 
-        if (profile.isInParty()) {
-            // todo if the profile is in a party but not the leader he can't duel
+        if (profile.isInParty() && !profile.getParty().getPartyMember(sender.getUniqueId()).isLeader()) {
+            sender.sendMessage(CC.error("Vous devez être le leader de votre party pour défier un joueur."));
+            return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new DuelKitMenu(null, target));
+        BukkitAPI.getMenuHandler().openMenu(sender, new DuelKitMenu(practiceEngine, null, targetProfile));
     }
 
     @Command(names = "accept", description = "Accepte une demande de duel")
@@ -67,15 +70,43 @@ public class DuelCommand {
             return;
         }
 
-        EngineMatch match = new EngineMatch(duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false);
+        if (targetProfile.isInParty() && !targetProfile.getParty().getPartyMember(targetProfile.getUniqueId()).isLeader()) {
+            sender.sendMessage(CC.error("Vous devez être le leader de votre party pour accepter un duel."));
+            return;
+        }
 
-        EngineMatchTeam teamA = new EngineMatchTeam(match, profile.getName());
-        teamA.addMatchPlayer(new EngineMatchPlayer(match, teamA, profile.getName(), profile.getUniqueId()));
+        if (targetProfile.equals(profile)) {
+            sender.sendMessage(CC.error("Vous ne pouvez pas vous défier vous même."));
+            return;
+        }
+
+        if (!duelHandler.isValid(sender, target, false)) {
+            return;
+        }
+
+        boolean party = profile.isInParty() && targetProfile.isInParty();
+        EngineMatch match = new EngineMatch(practiceEngine, duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false);
+
+        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profile.getName());
+        if (party) {
+            profile.getParty().getMembers().forEach(partyMember ->
+                    teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, partyMember.getName(), partyMember.getUniqueId())));
+        } else {
+            teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profile.getName(), profile.getUniqueId()));
+        }
         match.setTeamA(teamA);
 
-        EngineMatchTeam teamB = new EngineMatchTeam(match, targetProfile.getName());
-        teamB.addMatchPlayer(new EngineMatchPlayer(match, teamB, targetProfile.getName(), targetProfile.getUniqueId()));
+        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, targetProfile.getName());
+        if (party) {
+            targetProfile.getParty().getMembers().forEach(partyMember ->
+                    teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, partyMember.getName(), partyMember.getUniqueId())));
+        } else {
+            teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, targetProfile.getName(), targetProfile.getUniqueId()));
+        }
         match.setTeamB(teamB);
+
+        profile.removeDuelRequest(targetProfile.getUniqueId());
+        targetProfile.removeDuelRequest(profile.getUniqueId());
 
         match.createStartTask();
     }

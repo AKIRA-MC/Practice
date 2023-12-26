@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.schematics.Schematic;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.*;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.shared.rank.RankWeight;
@@ -21,6 +22,7 @@ import java.util.Collection;
 @RequiredArgsConstructor
 @MainCommand(names = "arena", helpCommand = "help", weight = RankWeight.ADMIN, description = "Gestion des arènes", displayName = "Arènes")
 public class ArenaCommand {
+    private final PracticeEngine practiceEngine;
     private final EngineArenaHandler arenaHandler;
 
     @SubCommand(names = "list", description = "Liste des arènes", weight = RankWeight.ADMIN)
@@ -120,7 +122,7 @@ public class ArenaCommand {
 
     @SubCommand(names = "addposition", description = "Ajouter une position à une arène", weight = RankWeight.ADMIN)
     public void addPositionToArena(Player player, @Param(name = "name") Arena arena) {
-        EngineArenaPosition position = new EngineArenaPosition(player.getLocation());
+        EngineArenaPosition position = new EngineArenaPosition(practiceEngine, player.getLocation());
 
         arena.addPosition(position);
         arenaHandler.saveArena(arena);
@@ -382,6 +384,14 @@ public class ArenaCommand {
                 "§f §8(§e" + position + "§8)."));
     }
 
+    @SubCommand(names = "setschematic", description = "Changer le schéma d'une arène", weight = RankWeight.ADMIN)
+    public void setSchematicOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
+        arena.setSchematicName(schematicName);
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez changé le schéma de l'arène §e" + arena.getName() + "§f."));
+    }
+
     @SubCommand(names = "duplicate", description = "Dupliquer une arène", weight = RankWeight.ADMIN)
     public void duplicateArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
         Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + schematicName + ".schematic"));
@@ -392,7 +402,7 @@ public class ArenaCommand {
         double zDiff = player.getLocation().getZ() - position0.getPasteLocation().getZ();
         double yDiff = player.getLocation().getY() - position0.getPasteLocation().getY();
 
-        EngineArenaPosition newPosition = new EngineArenaPosition(player.getLocation());
+        EngineArenaPosition newPosition = new EngineArenaPosition(practiceEngine, player.getLocation());
         // set the values of the new position by comparing the distance between the first position and the player's location
         newPosition.setCorner1(position0.getCorner1().clone().add(xDiff, yDiff, zDiff));
         newPosition.setCorner2(position0.getCorner2().clone().add(xDiff, yDiff, zDiff));

@@ -10,14 +10,17 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Projectile;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockFromToEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
 @RequiredArgsConstructor
@@ -47,8 +50,10 @@ public class MatchDataListener implements Listener {
     }
 
     @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
+    public void onLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player player)) {
+            return;
+        }
         EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
@@ -57,12 +62,13 @@ public class MatchDataListener implements Listener {
         }
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
-        if (player.getItemInHand() != null && player.getItemInHand().getType() == Material.ENDER_PEARL) {
+        if (event.getEntity() instanceof EnderPearl) {
             if (matchPlayer.getLastPearl() + 15000 > System.currentTimeMillis()) {
                 int remainingSeconds = (int) ((matchPlayer.getLastPearl() + 15000 - System.currentTimeMillis()) / 1000);
 
                 event.setCancelled(true);
-                player.sendMessage(CC.error("Vous êtes en cooldown de " + remainingSeconds + " secondes."));
+                player.getInventory().addItem(new ItemStack(Material.ENDER_PEARL));
+                player.sendMessage(CC.error("Vous êtes en cooldown de " + (remainingSeconds + 1) + " secondes."));
                 return;
             }
 
@@ -73,6 +79,10 @@ public class MatchDataListener implements Listener {
     @EventHandler
     public void onProjectileHit(ProjectileHitEvent event) {
         Projectile projectile = event.getEntity();
+        if (event.getEntity() instanceof FishHook) {
+            return;
+        }
+
         if (!(projectile.getShooter() instanceof Player player)) {
             return;
         }
@@ -143,8 +153,8 @@ public class MatchDataListener implements Listener {
         if (criticalHit) {
             matchDamager.setCriticalHits(matchDamager.getCriticalHits() + 1);
         }
-        if (damager.isBlocking()) {
-            matchDamager.setBlockedHits(matchDamager.getBlockedHits() + 1);
+        if (player.isBlocking()) {
+            matchPlayer.setBlockedHits(matchPlayer.getBlockedHits() + 1);
         }
     }
 
@@ -170,7 +180,7 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        if (!match.isStarted() || matchPlayer.getTeam().equals(matchShooter.getTeam())) {
+        if (!match.isStarted() || (!playerProfile.equals(shooterProfile) && matchPlayer.getTeam().equals(matchShooter.getTeam()))) {
             event.setCancelled(true);
             return;
         }
@@ -251,5 +261,97 @@ public class MatchDataListener implements Listener {
         if (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN) {
             matchPlayer.setRegeneratedHealth(matchPlayer.getRegeneratedHealth() + 1);
         }
+    }
+
+    @EventHandler
+    public void onPlace(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+        }
+    }
+
+    @EventHandler
+    public void onBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+                return;
+            }
+
+            if (match.getInteractionData().getPlacedBlocks().contains(event.getBlock().getLocation())) {
+                return;
+            }
+
+            if (!match.getArena().isCanBreakBlocks() && !isValidBlock(event.getBlock().getType())) {
+                event.setCancelled(true);
+                return;
+            }
+            match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+        }
+    }
+
+    @EventHandler
+    public void onFromTo(BlockFromToEvent event) {
+        EngineMatch match = matchHandler.getMatch(event.getBlock().getLocation());
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+        } else {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation());
+        }
+    }
+
+    @EventHandler
+    public void onBucketFill(PlayerBucketFillEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation());
+        }
+    }
+
+    private boolean isValidBlock(Material material) {
+        return material == Material.YELLOW_FLOWER || material == Material.DOUBLE_PLANT || material == Material.LONG_GRASS ||
+                material == Material.RED_ROSE || material == Material.SAPLING || material == Material.DEAD_BUSH ||
+                material == Material.BROWN_MUSHROOM || material == Material.RED_MUSHROOM;
     }
 }

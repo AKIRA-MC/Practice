@@ -22,6 +22,7 @@ public class EngineArena implements Arena {
     private short data;
     private transient ItemStack iconStack;
     private boolean canBreakBlocks = false;
+    private String schematicName;
 
     public EngineArena(String name, Material icon) {
         this.name = name;

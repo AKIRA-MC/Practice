@@ -2,7 +2,7 @@ package fr.akiramc.practice.world.nametag;
 
 import fr.akiramc.bukkit.nametag.BufferedNametag;
 import fr.akiramc.bukkit.nametag.NametagAdapter;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -15,9 +15,13 @@ import org.bukkit.entity.Player;
 import java.util.*;
 
 public class PracticeNametagAdapter implements NametagAdapter {
+    private final PracticeEngine practiceEngine;
+
     private final Map<Rank, String> alphabetRank = new HashMap<>();
 
-    public PracticeNametagAdapter() {
+    public PracticeNametagAdapter(PracticeEngine practiceEngine) {
+        this.practiceEngine = practiceEngine;
+
         List<Rank> allRanks = new ArrayList<>(API.getRankHandler().getRanks());
         allRanks.sort(Comparator.comparingInt(Rank::getWeight).reversed());
 
@@ -31,7 +35,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
     @Override
     public List<BufferedNametag> getPlate(Player player) {
         List<BufferedNametag> nametags = new ArrayList<>();
-        PracticeProfile practiceProfile = Practice.getProfileHandler().getProfile(player);
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
 
         Match match = practiceProfile.getMatch();
         MatchPlayer matchPlayer = match == null ? null : match.getMatchPlayer(player.getUniqueId());
@@ -42,7 +46,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 continue;
             }
 
-            PracticeProfile onlinePracticeProfile = Practice.getProfileHandler().getProfile(onlinePlayer);
+            PracticeProfile onlinePracticeProfile = practiceEngine.getProfileHandler().getProfile(onlinePlayer);
             if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(match)) {
                 MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
                 String color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? "§a" : "§c";
@@ -63,6 +67,11 @@ public class PracticeNametagAdapter implements NametagAdapter {
 
     @Override
     public boolean showHealthBelowName(Player player) {
-        return false;
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+        if (practiceProfile.getMatch() == null) {
+            return false;
+        }
+
+        return practiceProfile.getMatch().getKit().isShowHealth();
     }
 }

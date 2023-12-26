@@ -7,7 +7,7 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
@@ -25,6 +25,8 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 public class EditKitMenu extends Menu {
+    private final PracticeEngine practiceEngine;
+
     private final Menu oldMenu;
     private final Kit kit;
 
@@ -45,10 +47,10 @@ public class EditKitMenu extends Menu {
 
     @Override
     public void onOpen(Player player) {
-        ProfileData profileData = Practice.getProfileHandler().getProfileData(player.getUniqueId());
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
 
         List<ItemStack> enchantedItems = Arrays.stream(kit.getItems())
-                .filter(itemStack -> itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
+                .filter(itemStack -> itemStack != null && itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
                 .toList();
         Map<Integer, ItemStack> savedInventory = profileData.getSavedInventory(kit);
         if (savedInventory.isEmpty()) {
@@ -67,7 +69,7 @@ public class EditKitMenu extends Menu {
 
     @Override
     public void onClose(Player player) {
-        PracticeProfile profile = Practice.getProfileHandler().getProfile(player);
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         profile.refreshInventory();
     }
 
@@ -98,7 +100,7 @@ public class EditKitMenu extends Menu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            ProfileData profileData = Practice.getProfileHandler().getProfileData(player.getUniqueId());
+            ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
             profileData.saveInventory(kit, player.getInventory().getContents());
             player.sendMessage(CC.prefix("§aVotre inventaire a été sauvegardé."));
             BukkitAPI.getMenuHandler().openMenu(player, oldMenu);

@@ -40,7 +40,7 @@ public class MatchCommand {
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(sender, new MatchOverviewMenu(match, null));
+            BukkitAPI.getMenuHandler().openMenu(sender, new MatchOverviewMenu(practiceEngine, match, null));
         });
     }
 
@@ -56,7 +56,7 @@ public class MatchCommand {
             return;
         }
 
-        ProfileData profileData = Practice.getProfileHandler().loadProfileData(id);
+        ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(id);
         if (profileData == null) {
             sender.sendMessage(CC.error("Ce joueur n'existe pas."));
             return;
@@ -64,6 +64,6 @@ public class MatchCommand {
 
         List<UUID> playedMatches = new ArrayList<>(profileData.getPlayedMatches());
         Collections.reverse(playedMatches);
-        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(profileData.getName(), playedMatches));
+        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(practiceEngine, profileData.getName(), playedMatches));
     }
 }

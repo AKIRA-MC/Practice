@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.kit.Kit;
 import lombok.RequiredArgsConstructor;
@@ -17,6 +18,8 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
+    protected final PracticeEngine practiceEngine;
+
     protected final Kit kit;
     private final Menu oldMenu;
 
@@ -29,7 +32,7 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player p0) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (Arena arena : Practice.getArenaHandler().getArenas()) {
+        for (Arena arena : practiceEngine.getArenaHandler().getArenas()) {
             if (this.isValid(arena) && arena.getKits().contains(kit)) {
                 buttons.put(buttons.size(), new ArenaButton(arena));
             }
