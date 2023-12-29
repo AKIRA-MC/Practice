@@ -7,7 +7,6 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -53,8 +52,7 @@ public class MatchOverviewMenu extends Menu {
         buttons.put(2, new DisplayButton(new ItemBuilder(Material.INK_SACK).setDurability(10).setName("§aGagnant").toItemStack()));
         buttons.put(6, new DisplayButton(new ItemBuilder(Material.INK_SACK).setDurability(8).setName("§cPerdant").toItemStack()));
 
-        int size = buttons.size() + 9;
-        for (int i = 0; i < size; i++) {
+        for (int i = 0; i < size(buttons); i++) {
             if (!buttons.containsKey(i)) {
                 buttons.put(i, new GlassButton(7));
             }
@@ -69,7 +67,7 @@ public class MatchOverviewMenu extends Menu {
 
     private int createSemiPaginated(Map<Integer, Button> buttons, MatchTeam winningTeam, int i, int j) {
         if (i != 0 && i % 3 == 0) {
-            j += 7;
+            j += 6;
             buttons.put(j + 1, new GlassButton(8));
             buttons.put(j + 2, new GlassButton(8));
         } else if (winningTeam.getMatchPlayers().size() == 1) {

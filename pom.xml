@@ -23,7 +23,7 @@
         <dependency>
             <groupId>fr.akiramc</groupId>
             <artifactId>bukkit-api</artifactId>
-            <version>1.0.3</version>
+            <version>1.0.4</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
