@@ -1,8 +1,10 @@
 package fr.akiramc.practice.item.list.party;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.item.ItemState;
+import fr.akiramc.practice.party.menu.PartyInformationMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -27,7 +29,7 @@ public class PartyInfoItem implements Item {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        player.performCommand("party info");
+        BukkitAPI.getMenuHandler().openMenu(player, new PartyInformationMenu(profile.getParty()));
     }
 
     @Override

@@ -1,0 +1,59 @@
+package fr.akiramc.practice.party.menu;
+
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.party.PartyMember;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.HashMap;
+import java.util.Map;
+
+@RequiredArgsConstructor
+public class PartyInformationMenu extends ReducedPaginatedMenu {
+    private final Party party;
+
+    @Override
+    public String getPrePaginatedTitle(Player p0) {
+        return "Informations sur la party";
+    }
+
+    @Override
+    public boolean hasHeader() {
+        return false;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (PartyMember member : party.getMembers()) {
+            Player player = member.getPlayer();
+            if (player != null) {
+                buttons.put(buttons.size(), new PartyMemberButton(member, player));
+            }
+        }
+
+        return buttons;
+    }
+
+    @RequiredArgsConstructor
+    private class PartyMemberButton extends Button {
+        private final PartyMember member;
+        private final Player player;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + player.getName()).setDurability(3).setSkullOwner(player.getName()).setLore(
+                    " ",
+                    "§8┃ §7Informations :",
+                    " §8» §7Rôle : §e" + (member.isLeader() ? "§cLeader" : "§7Membre"),
+                    " "
+            ).toItemStack();
+        }
+    }
+}
