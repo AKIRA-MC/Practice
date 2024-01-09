@@ -4,8 +4,12 @@ import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
+import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
+import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
+import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,15 +27,15 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     private UUID uniqueId;
     private String name;
 
-    private List<UUID> playedMatches;
-    private Map<String, List<ItemData>> savedInventories;
+    private final EngineProfileSettings settings = new EngineProfileSettings();
+
+    private final List<UUID> playedMatches = new ArrayList<>();
+    private final Map<String, List<ItemData>> savedInventories = new HashMap<>();
+    private final Map<EngineKit, EngineRankedStatisticData> rankedStatistics = new HashMap<>();
 
     public EngineProfileData(UUID uniqueId, String name) {
         this.uniqueId = uniqueId;
         this.name = name;
-
-        this.playedMatches = new ArrayList<>();
-        this.savedInventories = new HashMap<>();
     }
 
     @Override
@@ -83,6 +87,16 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     }
 
     @Override
+    public int getElo(Kit kit) {
+        return this.getStatistics(kit).getElo();
+    }
+
+    @Override
+    public RankedStatisticData getStatistics(Kit kit) {
+        return rankedStatistics.getOrDefault((EngineKit) kit, new EngineRankedStatisticData());
+    }
+
+    @Override
     public void writeData(ObjectDataOutput output) throws IOException {
         output.writeLong(uniqueId.getMostSignificantBits());
         output.writeLong(uniqueId.getLeastSignificantBits());
@@ -107,6 +121,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
                 data.writeData(output);
             }
         }
+
+        settings.writeData(output);
     }
 
     @Override
@@ -115,13 +131,11 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         this.name = ObjectDataHelper.readString(input);
 
         int playedMatchesSize = input.readInt();
-        playedMatches = new ArrayList<>();
         for (int i = 0; i < playedMatchesSize; i++) {
             playedMatches.add(new UUID(input.readLong(), input.readLong()));
         }
 
         int savedInventoriesSize = input.readInt();
-        savedInventories = new HashMap<>();
         for (int i = 0; i < savedInventoriesSize; i++) {
             String name = ObjectDataHelper.readString(input);
 
@@ -136,5 +150,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
             savedInventories.put(name, itemDataList);
         }
+
+        settings.readData(input);
     }
 }

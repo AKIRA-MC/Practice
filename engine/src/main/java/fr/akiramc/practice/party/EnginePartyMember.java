@@ -1,5 +1,6 @@
 package fr.akiramc.practice.party;
 
+import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -25,5 +26,10 @@ public class EnginePartyMember implements PartyMember {
     @Override
     public Player getPlayer() {
         return Bukkit.getPlayer(uniqueId);
+    }
+
+    @Override
+    public PracticeProfile getProfile() {
+        return party.getPartyHandler().getPracticeEngine().getProfileHandler().getProfile(uniqueId);
     }
 }

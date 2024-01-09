@@ -40,7 +40,7 @@ public class KitEditorItem implements Item {
             }
 
             @Override
-            public boolean isValid(Kit kit) {
+            public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
                 return kit.getItems().length > 0;
             }
 

@@ -2,14 +2,14 @@ package fr.akiramc.practice.party;
 
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.profile.PracticeProfile;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
+@Getter
 @RequiredArgsConstructor
 public class EngineParty implements Party {
     private final EnginePartyHandler partyHandler;
@@ -42,8 +42,14 @@ public class EngineParty implements Party {
         return this.members.values().stream().filter(PartyMember::isLeader).findFirst().orElse(null);
     }
 
+    @Override
     public void refreshInvites() {
         this.invites.entrySet().removeIf(entry -> entry.getValue() + 30000 < System.currentTimeMillis());
+    }
+
+    @Override
+    public List<PracticeProfile> getValidPlayers() {
+        return this.members.values().stream().map(PartyMember::getProfile).filter(PracticeProfile::isInLobby).collect(Collectors.toList());
     }
 
     @Override

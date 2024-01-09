@@ -5,13 +5,22 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.EngineArena;
+import fr.akiramc.practice.arena.EngineArenaPosition;
+import fr.akiramc.practice.kit.EngineKit;
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.match.command.MatchCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
+import fr.akiramc.practice.match.queue.QueueGlobalTask;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
+import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
@@ -26,12 +35,16 @@ public class EngineMatchHandler implements MatchHandler {
 
     private final List<EngineMatch> matches = new ArrayList<>();
 
+    private final QueueGlobalTask queueGlobalTask;
+
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
         this.matchCollection = new MatchCollection(practiceEngine);
         this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap("practice_matches");
         this.matchesMap.clear();
+
+        this.queueGlobalTask = new QueueGlobalTask(practiceEngine, this);
 
         PluginManager pluginManager = practiceEngine.getServer().getPluginManager();
         pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);
@@ -125,13 +138,62 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public void saveMatch(Match match) {
-        this.matchesMap.putAsync(match.getUniqueId(), (EngineMatch) match);
-        this.matchCollection.saveMatch((EngineMatch) match).doOnError(Throwable::printStackTrace).subscribe();
+        EngineMatch engineMatch = (EngineMatch) match;
+        this.matchesMap.putAsync(match.getUniqueId(), engineMatch);
+        this.matchCollection.saveMatch(engineMatch).doOnError(Throwable::printStackTrace).subscribe();
     }
 
     @Override
     public EngineMatch getMatch(Location location) {
         return this.matches.stream().filter(match -> match.getArena().getPositions().stream()
                 .anyMatch(position -> position.getCenter().distance(location) <= 150)).findFirst().orElse(null);
+    }
+
+    @Override
+    public List<PracticeProfile> getQueueingProfiles(Kit kit) {
+        List<PracticeProfile> profiles = new ArrayList<>();
+
+        for (PracticeProfile onlineProfile : practiceEngine.getProfileHandler().getOnlineProfiles()) {
+            ProfileQueue queue = onlineProfile.getQueue(kit);
+            if (queue != null) {
+                profiles.add(onlineProfile);
+            }
+        }
+
+        return profiles;
+    }
+
+    @Override
+    public void createMatch(ProfileQueue queueA, ProfileQueue queueB) {
+        EnginePracticeProfile profileA = (EnginePracticeProfile) queueA.getPracticeProfile();
+        EnginePracticeProfile profileB = (EnginePracticeProfile) queueB.getPracticeProfile();
+        EngineKit kit = (EngineKit) queueA.getKit();
+        Player playerA = profileA.getPlayer();
+        Player playerB = profileB.getPlayer();
+
+        if (playerB == null || playerA == null) {
+            return;
+        }
+
+        EngineArena arena = practiceEngine.getArenaHandler().getRandomArena(kit);
+        EngineArenaPosition position = arena.getFreePosition();
+        if (position == null) {
+            return;
+        }
+
+        profileA.removeQueue(queueA);
+        profileB.removeQueue(queueB);
+
+        EngineMatch match = new EngineMatch(practiceEngine, kit, arena, position, queueA.isRanked(), false);
+
+        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profileA.getName());
+        teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profileA.getName(), profileA.getUniqueId()));
+
+        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, profileB.getName());
+        teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, profileB.getName(), profileB.getUniqueId()));
+
+        match.setTeamA(teamA);
+        match.setTeamB(teamB);
+        match.createStartTask();
     }
 }

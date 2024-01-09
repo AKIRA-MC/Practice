@@ -2,6 +2,8 @@ package fr.akiramc.practice.profile.data;
 
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.profile.data.settings.ProfileSettings;
+import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
@@ -24,4 +26,10 @@ public interface ProfileData {
     Map<Integer, ItemStack> getSavedInventory(Kit kit);
 
     void saveInventory(Kit kit, ItemStack[] content);
+
+    ProfileSettings getSettings();
+
+    int getElo(Kit kit);
+
+    RankedStatisticData getStatistics(Kit kit);
 }

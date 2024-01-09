@@ -50,6 +50,9 @@ public class PracticeNametagAdapter implements NametagAdapter {
             if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(match)) {
                 MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
                 String color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? "§a" : "§c";
+                if (match.isFFA() && !otherMatchPlayer.equals(matchPlayer)) {
+                    color = "§c";
+                }
                 nametags.add(new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
                         otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
                 continue;

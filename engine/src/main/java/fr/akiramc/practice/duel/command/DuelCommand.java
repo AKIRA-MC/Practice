@@ -64,7 +64,6 @@ public class DuelCommand {
         }
 
         EngineArenaPosition arenaPosition = duelRequest.getArena().getFreePosition();
-
         if (arenaPosition == null) {
             sender.sendMessage(CC.error("Il n'y a plus de place dans cette arène."));
             return;

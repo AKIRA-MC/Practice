@@ -4,10 +4,10 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -58,7 +58,7 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
 
     public abstract boolean isValid(Arena arena);
 
-    public abstract void onClick(Player player, Arena arena);
+    public abstract void onClick(PracticeProfile profile, Player player, Arena arena);
 
     @RequiredArgsConstructor
     private class ArenaButton extends Button {
@@ -72,7 +72,8 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            onClick(player, arena);
+            PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+            onClick(profile, player, arena);
         }
     }
 }

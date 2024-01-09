@@ -21,7 +21,7 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
     private transient final EngineMatch match;
 
     private String name;
-    private List<EngineMatchPlayer> matchPlayers;
+    private List<EngineMatchPlayer> matchPlayers = new ArrayList<>();
 
     public EngineMatchTeam(PracticeEngine practiceEngine, EngineMatch match) {
         this.practiceEngine = practiceEngine;
@@ -65,6 +65,10 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
 
     @Override
     public MatchPlayer getLeader() {
+        if (this.matchPlayers.isEmpty()) {
+            return null;
+        }
+
         return this.matchPlayers.get(0);
     }
 

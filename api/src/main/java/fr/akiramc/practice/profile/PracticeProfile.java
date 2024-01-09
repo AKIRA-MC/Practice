@@ -2,10 +2,14 @@ package fr.akiramc.practice.profile;
 
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.duel.DuelRequest;
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.shared.profile.Profile;
 import org.bukkit.entity.Player;
 
+import java.util.Collection;
 import java.util.UUID;
 
 public interface PracticeProfile {
@@ -48,4 +52,14 @@ public interface PracticeProfile {
     void teleportToSpawn();
 
     boolean isInLobby();
+
+    Collection<ProfileQueue> getQueues();
+
+    ProfileQueue getQueue(Kit kit);
+
+    void addQueue(ProfileQueue queue);
+
+    void removeQueue(ProfileQueue queue);
+
+    void clearQueues();
 }

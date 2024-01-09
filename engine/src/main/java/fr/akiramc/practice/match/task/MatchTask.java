@@ -65,6 +65,7 @@ public class MatchTask extends BukkitRunnable {
         BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
 
         bukkitPlayer.clearInventory();
+        profile.clearQueues();
 
         Map<Integer, ItemStack> savedInventory = profileData.getSavedInventory(match.getKit());
         if (savedInventory.isEmpty()) {

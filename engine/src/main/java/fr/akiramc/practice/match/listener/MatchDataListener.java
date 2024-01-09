@@ -134,7 +134,7 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        if (!match.isStarted() || matchPlayer.getTeam().equals(matchDamager.getTeam())) {
+        if (!match.isStarted() || (!match.isFFA() && matchPlayer.getTeam().equals(matchDamager.getTeam()))) {
             event.setCancelled(true);
             return;
         }
@@ -180,7 +180,8 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        if (!match.isStarted() || (!playerProfile.equals(shooterProfile) && matchPlayer.getTeam().equals(matchShooter.getTeam()))) {
+        if (!match.isStarted() || ((!match.isFFA() && !playerProfile.equals(shooterProfile) &&
+                matchPlayer.getTeam().equals(matchShooter.getTeam())))) {
             event.setCancelled(true);
             return;
         }

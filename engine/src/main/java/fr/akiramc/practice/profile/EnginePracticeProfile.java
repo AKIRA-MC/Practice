@@ -2,22 +2,22 @@ package fr.akiramc.practice.profile;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.player.BukkitPlayer;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.duel.EngineDuelRequest;
 import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.item.ItemHandler;
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.queue.EngineProfileQueue;
+import fr.akiramc.practice.profile.queue.ProfileQueue;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @Getter
 @Setter
@@ -31,12 +31,38 @@ public class EnginePracticeProfile implements PracticeProfile {
     private Party party = null;
     private Match spectatingMatch = null;
 
-    private Map<UUID, EngineDuelRequest> duelRequests = new HashMap<>();
+    private final List<EngineProfileQueue> queues = new ArrayList<>();
+    private final Map<UUID, EngineDuelRequest> duelRequests = new HashMap<>();
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
+    }
+
+    @Override
+    public Collection<ProfileQueue> getQueues() {
+        return Collections.unmodifiableCollection(queues);
+    }
+
+    @Override
+    public ProfileQueue getQueue(Kit kit) {
+        return queues.stream().filter(queue -> queue.getKit().equals(kit)).findFirst().orElse(null);
+    }
+
+    @Override
+    public void addQueue(ProfileQueue queue) {
+        this.queues.add((EngineProfileQueue) queue);
+    }
+
+    @Override
+    public void removeQueue(ProfileQueue queue) {
+        this.queues.remove((EngineProfileQueue) queue);
+    }
+
+    @Override
+    public void clearQueues() {
+        this.queues.clear();
     }
 
     @Override

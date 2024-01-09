@@ -20,7 +20,11 @@ public class EngineKit implements Kit {
     private transient ItemStack iconStack;
 
     private boolean naturalRegen = false;
+
     private boolean ranked = false;
+    private boolean queue = false;
+
+    private boolean canBeFFA = true;
     private boolean noHunger = false;
     private boolean showHealth = false;
     private ItemStack[] items = new ItemStack[36];

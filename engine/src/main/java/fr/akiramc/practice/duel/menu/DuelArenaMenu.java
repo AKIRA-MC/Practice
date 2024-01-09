@@ -24,7 +24,7 @@ public class DuelArenaMenu extends AbstractArenaMenu {
     }
 
     @Override
-    public void onClick(Player player, Arena arena) {
+    public void onClick(PracticeProfile profile, Player player, Arena arena) {
         DuelHandler duelHandler = practiceEngine.getDuelHandler();
         Player target = targetProfile.getPlayer();
 

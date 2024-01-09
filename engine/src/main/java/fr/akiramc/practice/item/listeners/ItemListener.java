@@ -30,6 +30,10 @@ public class ItemListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemStack = event.getItem();
+        if (!event.getAction().name().contains("RIGHT")) {
+            return;
+        }
+
         handleClickOrInteraction(player, itemStack, event);
     }
 

@@ -1,0 +1,42 @@
+package fr.akiramc.practice.profile.data.statistics;
+
+import com.hazelcast.nio.ObjectDataInput;
+import com.hazelcast.nio.ObjectDataOutput;
+import com.hazelcast.nio.serialization.DataSerializable;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.io.IOException;
+
+@Getter
+@Setter
+@NoArgsConstructor
+public class EngineRankedStatisticData implements RankedStatisticData, DataSerializable {
+    private int elo = 1400;
+    private int highestElo = 1400;
+    private int wins = 0;
+    private int matches = 0;
+    private long winStreak = 0;
+    private long highestWinStreak = 0;
+
+    @Override
+    public void writeData(ObjectDataOutput output) throws IOException {
+        output.writeInt(elo);
+        output.writeInt(highestElo);
+        output.writeInt(wins);
+        output.writeInt(matches);
+        output.writeLong(winStreak);
+        output.writeLong(highestWinStreak);
+    }
+
+    @Override
+    public void readData(ObjectDataInput input) throws IOException {
+        elo = input.readInt();
+        highestElo = input.readInt();
+        wins = input.readInt();
+        matches = input.readInt();
+        winStreak = input.readLong();
+        highestWinStreak = input.readLong();
+    }
+}

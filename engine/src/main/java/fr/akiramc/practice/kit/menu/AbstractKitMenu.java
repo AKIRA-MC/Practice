@@ -4,10 +4,11 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -28,11 +29,12 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         for (Kit kit : practiceEngine.getKitHandler().getKits()) {
-            if (this.isValid(kit)) {
+            if (this.isValid(profile, player, kit)) {
                 buttons.put(buttons.size(), new KitButton(kit));
             }
         }
@@ -57,9 +59,13 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
 
     public abstract boolean isShowKitPlayers();
 
-    public abstract boolean isValid(Kit kit);
+    public abstract boolean isValid(PracticeProfile profile, Player player, Kit kit);
 
     public abstract void onClick(Player player, Kit kit);
+
+    public boolean shouldUpdateAfterClick() {
+        return false;
+    }
 
     @RequiredArgsConstructor
     private class KitButton extends Button {
@@ -67,18 +73,25 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
             int playingSize = kit.getPlayingSize();
+            int queueingSize = practiceEngine.getMatchHandler().getQueueingProfiles(kit).size();
+            boolean isInQueue = practiceProfile.getQueue(kit) != null;
 
-            List<String> lore = new ArrayList<>(/*formatLineList(kit.getDescription())*/);
+            List<String> lore = new ArrayList<>();
             if (isShowKitPlayers()) {
                 lore.add(" §8» §7En Fight : §e" + playingSize);
-                lore.add(" §8» §7En Queue  : §e" + 0);
+                lore.add(" §8» §7En Queue : §e" + queueingSize);
                 lore.add(" ");
             }
-            lore.add("§6§l» §eSélectionner ce kit");
+            lore.add(isInQueue ? "§4§l» §cVous êtes déjà en queue" : "§6§l» §eSélectionner ce kit");
 
-            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setAmount(isShowKitPlayers() ? playingSize : 1)
-                    .setLore(lore).toItemStack();
+            ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack()).setAmount(isShowKitPlayers() ? playingSize + queueingSize : 1)
+                    .setName("§6§l" + kit.getName()).setLore(lore);
+            if (isInQueue) {
+                itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
+            }
+            return itemBuilder.toItemStack();
         }
 
         @Override
@@ -86,26 +99,9 @@ public abstract class AbstractKitMenu extends ReducedPaginatedMenu {
             onClick(player, kit);
         }
 
-        public List<String> formatLineList(String line) {
-            List<String> formattedLine = new ArrayList<>();
-            String[] words = line.split(" ");
-            int currentChar = 0;
-
-            StringBuilder currentLine = new StringBuilder();
-            for (String word : words) {
-                int length = word.replaceAll("§.", "").length();
-
-                if (currentChar + length > 35) {
-                    formattedLine.add(currentLine.toString());
-                    currentLine = new StringBuilder();
-                    currentChar = 0;
-                }
-                currentLine.append(word).append(" ");
-                currentChar += length + 1;
-            }
-
-            formattedLine.add(currentLine.toString());
-            return formattedLine;
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return shouldUpdateAfterClick();
         }
     }
 }

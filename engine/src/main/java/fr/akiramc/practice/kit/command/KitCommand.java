@@ -84,6 +84,15 @@ public class KitCommand {
                 (kit.isRanked() ? "ranked" : "unranked") + "§f."));
     }
 
+    @SubCommand(names = "togglequeue", description = "Mettre un kit en quue", weight = RankWeight.ADMIN)
+    public void toggleQueue(Player player, @Param(name = "name") Kit kit) {
+        kit.setQueue(!kit.isQueue());
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isQueue() ? "queue" : "non queue") + "§f."));
+    }
+
     @SubCommand(names = "togglenohunger", description = "Mettre un kit en nohunger", weight = RankWeight.ADMIN)
     public void toggleNoHunger(Player player, @Param(name = "name") Kit kit) {
         kit.setNoHunger(!kit.isNoHunger());

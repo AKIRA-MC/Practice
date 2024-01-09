@@ -23,6 +23,11 @@ public class PartyInformationMenu extends ReducedPaginatedMenu {
     }
 
     @Override
+    public int getGlassColor() {
+        return 4;
+    }
+
+    @Override
     public boolean hasHeader() {
         return false;
     }
@@ -44,11 +49,11 @@ public class PartyInformationMenu extends ReducedPaginatedMenu {
     @RequiredArgsConstructor
     private class PartyMemberButton extends Button {
         private final PartyMember member;
-        private final Player player;
+        private final Player target;
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + player.getName()).setDurability(3).setSkullOwner(player.getName()).setLore(
+            return new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + target.getName()).setDurability(3).setSkullOwner(target.getName()).setLore(
                     " ",
                     "§8┃ §7Informations :",
                     " §8» §7Rôle : §e" + (member.isLeader() ? "§cLeader" : "§7Membre"),

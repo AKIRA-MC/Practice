@@ -129,7 +129,7 @@ public class PartyCommand {
             practiceProfile.refreshInventory();
         }
 
-        sender.sendMessage(CC.prefix("Vous venez de quitter la party."));
+        sender.sendMessage(CC.error("Vous venez de quitter la party."));
         party.sendMessage(CC.prefix("§c" + sender.getName() + " §fa quitté la party."));
     }
 

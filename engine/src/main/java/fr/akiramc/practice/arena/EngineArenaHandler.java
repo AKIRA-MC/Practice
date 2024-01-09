@@ -6,11 +6,9 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.collection.ArenaCollection;
 import fr.akiramc.practice.arena.command.ArenaCommand;
 import fr.akiramc.practice.arena.command.type.ArenaType;
+import fr.akiramc.practice.kit.Kit;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class EngineArenaHandler implements ArenaHandler {
     private final PracticeEngine practiceEngine;
@@ -58,5 +56,17 @@ public class EngineArenaHandler implements ArenaHandler {
 
     public void loadArenas() {
         this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
+    }
+
+    @Override
+    public EngineArena getRandomArena(Kit kit) {
+        List<Arena> arenas = new ArrayList<>(this.arenas.values());
+        arenas.removeIf(arena -> !arena.getKits().contains(kit) || arena.getFreePosition() == null);
+        if (arenas.isEmpty()) {
+            return null;
+        }
+
+        Collections.shuffle(arenas);
+        return (EngineArena) arenas.get(0);
     }
 }

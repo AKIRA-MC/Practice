@@ -1,9 +1,13 @@
 package fr.akiramc.practice.match;
 
+import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.queue.ProfileQueue;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -23,4 +27,8 @@ public interface MatchHandler {
     void saveMatch(Match match);
 
     Match getMatch(Location location);
+
+    List<PracticeProfile> getQueueingProfiles(Kit kit);
+
+    void createMatch(ProfileQueue queueA, ProfileQueue queueB);
 }

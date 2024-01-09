@@ -47,4 +47,8 @@ public interface Kit {
     boolean isNaturalRegen();
 
     void setNaturalRegen(boolean naturalRegen);
+
+    boolean isQueue();
+
+    void setQueue(boolean queue);
 }

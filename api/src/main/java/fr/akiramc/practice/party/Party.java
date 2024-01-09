@@ -1,6 +1,9 @@
 package fr.akiramc.practice.party;
 
+import fr.akiramc.practice.profile.PracticeProfile;
+
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -26,4 +29,6 @@ public interface Party {
     void sendMessage(String message);
 
     void refreshInvites();
+
+    List<PracticeProfile> getValidPlayers();
 }

@@ -139,28 +139,35 @@ public class EngineMatch implements Match, DataSerializable {
         EngineMatchTeam teamA = getTeamA();
         EngineMatchTeam teamB = getTeamB();
 
-        MatchPlayer leaderAPlayer = teamA.getLeader();
-        MatchPlayer leaderBPlayer = teamB.getLeader();
-        Profile leaderA = API.getProfileHandler().getProfile(leaderAPlayer.getUniqueId());
-        Profile leaderB = API.getProfileHandler().getProfile(leaderBPlayer.getUniqueId());
+        String teamAMessage;
+        String teamBMessage;
+        if (isFFA) {
+            teamAMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
+            teamBMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
+        } else {
+            MatchPlayer leaderAPlayer = teamA.getLeader();
+            MatchPlayer leaderBPlayer = teamB.getLeader();
+            Profile leaderA = API.getProfileHandler().getProfile(leaderAPlayer.getUniqueId());
+            Profile leaderB = API.getProfileHandler().getProfile(leaderBPlayer.getUniqueId());
 
-        String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
+            String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
 
-        String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer : leaderB.getRanks().getColor() + leaderB.getName();
-        String teamAMessage = String.format(
-                base,
-                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
-                        leaderBFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
-                arena.getName()
-        );
+            String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer : leaderB.getRanks().getColor() + leaderB.getName();
+            teamAMessage = String.format(
+                    base,
+                    teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
+                            leaderBFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                    arena.getName()
+            );
 
-        String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer : leaderA.getRanks().getColor() + leaderA.getName();
-        String teamBMessage = String.format(
-                base,
-                teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
-                        leaderAFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
-                arena.getName()
-        );
+            String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer : leaderA.getRanks().getColor() + leaderA.getName();
+            teamBMessage = String.format(
+                    base,
+                    teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
+                            leaderAFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                    arena.getName()
+            );
+        }
 
         for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();

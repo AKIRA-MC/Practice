@@ -3,9 +3,8 @@ package fr.akiramc.practice.item;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.list.CreatePartyItem;
 import fr.akiramc.practice.item.list.KitEditorItem;
-import fr.akiramc.practice.item.list.party.PartyDuelItem;
-import fr.akiramc.practice.item.list.party.PartyInfoItem;
-import fr.akiramc.practice.item.list.party.PartyLeaveItem;
+import fr.akiramc.practice.item.list.QueueItem;
+import fr.akiramc.practice.item.list.party.*;
 import fr.akiramc.practice.item.listeners.ItemListener;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.inventory.ItemStack;
@@ -33,7 +32,10 @@ public class EngineItemHandler implements ItemHandler {
                 new CreatePartyItem(practiceEngine),
                 new PartyInfoItem(practiceEngine),
                 new PartyLeaveItem(practiceEngine),
-                new PartyDuelItem(practiceEngine)
+                new PartyDuelItem(practiceEngine),
+                new PartySplitItem(practiceEngine),
+                new PartyFFAItem(practiceEngine),
+                new QueueItem(practiceEngine)
         ));
     }
 
