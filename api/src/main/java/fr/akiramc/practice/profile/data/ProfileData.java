@@ -21,8 +21,6 @@ public interface ProfileData {
 
     void addPlayedMatch(UUID matchId);
 
-    void loadMatches(Set<UUID> matches, Consumer<Collection<Match>> callback);
-
     Map<Integer, ItemStack> getSavedInventory(Kit kit);
 
     void saveInventory(Kit kit, ItemStack[] content);
@@ -32,4 +30,10 @@ public interface ProfileData {
     int getElo(Kit kit);
 
     RankedStatisticData getStatistics(Kit kit);
+
+    String getEloFormat(Kit kit);
+
+    void onWin(Kit kit, int eloChanges);
+
+    void onLose(Kit kit, int eloChanges);
 }

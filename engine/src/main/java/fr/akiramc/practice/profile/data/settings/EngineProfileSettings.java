@@ -14,7 +14,7 @@ import java.io.IOException;
 @NoArgsConstructor
 public class EngineProfileSettings implements ProfileSettings, DataSerializable {
     private boolean duelRequests = true;
-    private boolean onlyRanked = false;
+    private boolean onlyRanked = true;
     private int pingRange = -1;
 
     @Override

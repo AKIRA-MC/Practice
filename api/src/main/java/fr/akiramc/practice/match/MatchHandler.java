@@ -31,4 +31,6 @@ public interface MatchHandler {
     List<PracticeProfile> getQueueingProfiles(Kit kit);
 
     void createMatch(ProfileQueue queueA, ProfileQueue queueB);
+
+    int getEloChanges(int winnerElo, int loserElo);
 }

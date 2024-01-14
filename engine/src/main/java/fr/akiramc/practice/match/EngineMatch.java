@@ -14,6 +14,8 @@ import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.ProfileHandler;
+import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -149,6 +151,8 @@ public class EngineMatch implements Match, DataSerializable {
             MatchPlayer leaderBPlayer = teamB.getLeader();
             Profile leaderA = API.getProfileHandler().getProfile(leaderAPlayer.getUniqueId());
             Profile leaderB = API.getProfileHandler().getProfile(leaderBPlayer.getUniqueId());
+            ProfileData leaderAData = practiceEngine.getProfileHandler().loadProfileData(leaderAPlayer.getUniqueId());
+            ProfileData leaderBData = practiceEngine.getProfileHandler().loadProfileData(leaderBPlayer.getUniqueId());
 
             String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
 
@@ -156,7 +160,7 @@ public class EngineMatch implements Match, DataSerializable {
             teamAMessage = String.format(
                     base,
                     teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
-                            leaderBFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                            leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderBData.getEloFormat(kit) : ""),
                     arena.getName()
             );
 
@@ -164,7 +168,7 @@ public class EngineMatch implements Match, DataSerializable {
             teamBMessage = String.format(
                     base,
                     teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
-                            leaderAFormat + (this.ranked ? " §favec un ranking de " /*todo get ranking*/ : ""),
+                            leaderAFormat + (this.ranked ? " §favec un ranking de " + leaderAData.getEloFormat(kit) : ""),
                     arena.getName()
             );
         }
@@ -258,34 +262,54 @@ public class EngineMatch implements Match, DataSerializable {
             return;
         }
 
-        if (isFFA) {
-            MatchPlayer winner = winningTeam.getAlivePlayers().get(0);
-            this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match."));
+        API.getExecutorService().execute(() -> {
+            ProfileHandler profileHandler = practiceEngine.getProfileHandler();
+            ProfileData winnerData = profileHandler.loadProfileData(winningTeam.getLeader().getUniqueId());
+            ProfileData loserData = profileHandler.loadProfileData(winningTeam.equals(this.teamA) ?
+                    this.teamB.getLeader().getUniqueId() : this.teamA.getLeader().getUniqueId());
 
-            this.getTeamA().removeMatchPlayer(winner);
-            this.getTeamB().addMatchPlayer(winner);
-        } else if (party) {
-            this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
-                    (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
-        } else {
-            this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + " §fa gagné le match contre §c" +
-                    (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + "§f."));
-        }
-        practiceEngine.getMatchHandler().saveMatch(this);
-        ProfileHandler profileHandler = practiceEngine.getProfileHandler();
+            int eloChanges = practiceEngine.getMatchHandler().getEloChanges(winnerData.getElo(kit), loserData.getElo(kit));
+            if (this.ranked) {
+                winnerData.onWin(kit, eloChanges);
+                loserData.onLose(kit, eloChanges);
+                profileHandler.saveProfileData(winnerData);
+                profileHandler.saveProfileData(loserData);
+            }
 
-        for (MatchPlayer matchPlayer : matchPlayers) {
-            profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
-                profileData.addPlayedMatch(this.uniqueId);
-                profileHandler.saveProfileData(profileData);
-            });
-        }
+            if (isFFA) {
+                MatchPlayer winner = winningTeam.getAlivePlayers().get(0);
+                this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match."));
 
-        TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
-        textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
-        this.broadcast(textComponent);
+                this.getTeamA().removeMatchPlayer(winner);
+                this.getTeamB().addMatchPlayer(winner);
+            } else if (party) {
+                this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
+                        (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
+            } else {
+                RankedStatisticData winnerStats = winnerData.getStatistics(kit);
+                RankedStatisticData loserStats = loserData.getStatistics(kit);
+                String winnerEloString = this.ranked ? " (" + winnerStats.getElo() + (winnerStats.isUpRankMatch() ? "*" : "") + ") " +
+                        "(+" + eloChanges + ")" : "";
+                String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
+                        "(-" + eloChanges + ")" : "";
+                this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + winnerEloString + " §fa gagné le match contre §c" +
+                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f."));
+            }
 
-        this.interactionData.endMatch();
+            practiceEngine.getMatchHandler().saveMatch(this);
+            for (MatchPlayer matchPlayer : matchPlayers) {
+                profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                    profileData.addPlayedMatch(this.uniqueId);
+                    profileHandler.saveProfileData(profileData);
+                });
+            }
+
+            TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
+            textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
+            this.broadcast(textComponent);
+
+            this.interactionData.endMatch();
+        });
     }
 
     @Override

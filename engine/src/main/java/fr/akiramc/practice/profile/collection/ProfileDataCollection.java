@@ -5,7 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.mongodb.client.model.Filters;
 import com.mongodb.client.model.ReplaceOptions;
 import com.mongodb.client.result.UpdateResult;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.adapter.ReducedKitTypeAdapter;
@@ -30,11 +29,11 @@ public class ProfileDataCollection extends MongoCollection {
 
     public Mono<EngineProfileData> loadProfileData(UUID uniqueId) {
         return Mono.from(collection.find(Filters.eq("_id", uniqueId.toString())))
-                .map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineProfileData.class));
+                .map(document -> this.gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineProfileData.class));
     }
 
     public Mono<UpdateResult> saveProfileData(EngineProfileData profileData) {
         return Mono.from(collection.replaceOne(Filters.eq("_id", profileData.getUniqueId().toString()),
-                Document.parse(GSON.toJson(profileData)), new ReplaceOptions().upsert(true)));
+                Document.parse(this.gson.toJson(profileData)), new ReplaceOptions().upsert(true)));
     }
 }

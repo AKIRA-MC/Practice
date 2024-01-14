@@ -196,4 +196,13 @@ public class EngineMatchHandler implements MatchHandler {
         match.setTeamB(teamB);
         match.createStartTask();
     }
+
+    @Override
+    public int getEloChanges(int winnerElo, int loserElo) {
+        int k = 31;
+        double expectedOutcome = 1.0 / (1 + Math.pow(10, (double) (loserElo - winnerElo) / 400));
+        int changes = (int) Math.round(k * (1 - expectedOutcome));
+
+        return changes == 0 ? 1 : changes;
+    }
 }

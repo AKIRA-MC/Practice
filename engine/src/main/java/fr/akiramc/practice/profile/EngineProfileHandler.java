@@ -35,6 +35,7 @@ public class EngineProfileHandler implements ProfileHandler {
 
         HazelcastInstance hazelcastInstance = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance();
         this.profileDataMap = hazelcastInstance.getMap(HazelcastHandler.PRACTICE_PROFILES);
+        this.profileDataMap.clear();
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
@@ -70,28 +71,34 @@ public class EngineProfileHandler implements ProfileHandler {
     @Override
     public ProfileData loadProfileData(UUID uniqueId) {
         if (onlineProfilesData.containsKey(uniqueId)) {
+            System.out.println("Loading profile from java cache");
             return onlineProfilesData.get(uniqueId);
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
+            System.out.println("Loading profile from HZC");
             return profileDataMap.get(uniqueId);
         }
 
+        System.out.println("Loading profile from Mongo");
         return profileDataCollection.loadProfileData(uniqueId).block();
     }
 
     @Override
     public void loadProfileData(UUID uniqueId, Consumer<ProfileData> callback) {
         if (onlineProfilesData.containsKey(uniqueId)) {
+            System.out.println("Loading profile from java cache");
             callback.accept(onlineProfilesData.get(uniqueId));
             return;
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            callback.accept(profileDataMap.get(uniqueId));
+            System.out.println("Loading profile from HZC");
+            profileDataMap.getAsync(uniqueId).thenAccept(callback);
             return;
         }
 
+        System.out.println("Loading profile from Mongo");
         profileDataCollection.loadProfileData(uniqueId).subscribe(engineProfileData -> {
             callback.accept(engineProfileData);
             profileDataMap.putAsync(uniqueId, engineProfileData);
@@ -100,10 +107,12 @@ public class EngineProfileHandler implements ProfileHandler {
 
     @Override
     public void saveProfileData(ProfileData profileData) {
+        System.out.println("Loading profile from Mongo");
         profileDataMap.putAsync(profileData.getUniqueId(), (EngineProfileData) profileData);
     }
 
     public void savePersistentProfileData(ProfileData profileData) {
+        System.out.println("Successfully saved profile to Mongo");
         this.saveProfileData(profileData);
         profileDataCollection.saveProfileData((EngineProfileData) profileData).subscribe();
     }

@@ -19,6 +19,10 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
     private int matches = 0;
     private long winStreak = 0;
     private long highestWinStreak = 0;
+    private int upRankElo = 0;
+    private int downRankElo = 0;
+    private boolean upRankMatch = false;
+    private boolean downRankMatch = false;
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
@@ -28,6 +32,10 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         output.writeInt(matches);
         output.writeLong(winStreak);
         output.writeLong(highestWinStreak);
+        output.writeInt(upRankElo);
+        output.writeInt(downRankElo);
+        output.writeBoolean(upRankMatch);
+        output.writeBoolean(downRankMatch);
     }
 
     @Override
@@ -38,5 +46,9 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         matches = input.readInt();
         winStreak = input.readLong();
         highestWinStreak = input.readLong();
+        upRankElo = input.readInt();
+        downRankElo = input.readInt();
+        upRankMatch = input.readBoolean();
+        downRankMatch = input.readBoolean();
     }
 }

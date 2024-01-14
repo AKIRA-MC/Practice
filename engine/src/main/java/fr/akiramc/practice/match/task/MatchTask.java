@@ -12,6 +12,7 @@ import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.shared.API;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
@@ -107,7 +108,7 @@ public class MatchTask extends BukkitRunnable {
             }
 
             if (match.getStartTimer() == 0) {
-                match.start();
+                API.getExecutorService().execute(match::start);
                 return;
             }
 

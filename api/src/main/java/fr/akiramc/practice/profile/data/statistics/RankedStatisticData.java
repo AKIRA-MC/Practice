@@ -24,4 +24,20 @@ public interface RankedStatisticData {
     long getHighestWinStreak();
 
     void setHighestWinStreak(long highestWinStreak);
+
+    int getUpRankElo();
+
+    void setUpRankElo(int upRankElo);
+
+    int getDownRankElo();
+
+    void setDownRankElo(int downRankElo);
+
+    boolean isUpRankMatch();
+
+    void setUpRankMatch(boolean upRankMatch);
+
+    boolean isDownRankMatch();
+
+    void setDownRankMatch(boolean downRankMatch);
 }

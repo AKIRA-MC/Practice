@@ -4,10 +4,9 @@ import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
-import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
-import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.shared.util.ObjectDataHelper;
@@ -18,7 +17,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.function.Consumer;
 
 @Getter
 @NoArgsConstructor
@@ -31,7 +29,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     private final List<UUID> playedMatches = new ArrayList<>();
     private final Map<String, List<ItemData>> savedInventories = new HashMap<>();
-    private final Map<EngineKit, EngineRankedStatisticData> rankedStatistics = new HashMap<>();
+    private final Map<String, EngineRankedStatisticData> rankedStatistics = new HashMap<>();
 
     public EngineProfileData(UUID uniqueId, String name) {
         this.uniqueId = uniqueId;
@@ -46,11 +44,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     @Override
     public void addPlayedMatch(UUID matchId) {
         playedMatches.add(matchId);
-    }
-
-    @Override
-    public void loadMatches(Set<UUID> matches, Consumer<Collection<Match>> callback) {
-        // todo
     }
 
     @Override
@@ -93,7 +86,71 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     @Override
     public RankedStatisticData getStatistics(Kit kit) {
-        return rankedStatistics.getOrDefault((EngineKit) kit, new EngineRankedStatisticData());
+        if (!this.rankedStatistics.containsKey(kit.getName())) {
+            this.rankedStatistics.put(kit.getName(), new EngineRankedStatisticData());
+        }
+        return this.rankedStatistics.get(kit.getName());
+    }
+
+    @Override
+    public String getEloFormat(Kit kit) {
+        int elo = this.getElo(kit);
+        EloRank eloRank = EloRank.getRank(elo);
+
+        return eloRank == null ? "Unranked" : eloRank.getColor().toString() + elo;
+    }
+
+    @Override
+    public void onWin(Kit kit, int eloChanges) {
+        RankedStatisticData stats = this.getStatistics(kit);
+        if (stats.isDownRankMatch()) {
+            stats.setDownRankMatch(false);
+            stats.setElo(stats.getElo() + eloChanges);
+        } else if (stats.isUpRankMatch()) {
+            stats.setUpRankMatch(false);
+            stats.setElo(stats.getElo() + eloChanges + stats.getUpRankElo());
+            stats.setUpRankElo(0);
+        } else {
+            int oldElo = stats.getElo();
+            int newElo = stats.getElo() + eloChanges;
+            EloRank oldRank = EloRank.getRank(oldElo);
+            EloRank newRank = EloRank.getRank(newElo);
+
+            if (oldRank != newRank) {
+                stats.setElo(oldRank.getMaxElo());
+                stats.setUpRankMatch(true);
+                stats.setUpRankElo(newElo - oldRank.getMaxElo());
+            } else {
+                stats.setElo(newElo);
+            }
+        }
+    }
+
+    @Override
+    public void onLose(Kit kit, int eloChanges) {
+        RankedStatisticData stats = this.getStatistics(kit);
+        if (stats.isUpRankMatch()) {
+            stats.setUpRankMatch(false);
+            stats.setElo(stats.getElo() - eloChanges);
+            stats.setUpRankElo(0);
+        } else if (stats.isDownRankMatch()) {
+            stats.setDownRankMatch(false);
+            stats.setElo(stats.getElo() - eloChanges - stats.getDownRankElo());
+            stats.setDownRankElo(0);
+        } else {
+            int oldElo = stats.getElo();
+            int newElo = stats.getElo() - eloChanges;
+            EloRank oldRank = EloRank.getRank(oldElo);
+            EloRank newRank = EloRank.getRank(newElo);
+
+            if (oldRank != newRank) {
+                stats.setElo(oldRank.getMinElo());
+                stats.setDownRankMatch(true);
+                stats.setDownRankElo(oldRank.getMinElo() - newElo);
+            } else {
+                stats.setElo(newElo);
+            }
+        }
     }
 
     @Override
@@ -123,6 +180,15 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         settings.writeData(output);
+
+        output.writeInt(rankedStatistics.size());
+        for (Map.Entry<String, EngineRankedStatisticData> entry : rankedStatistics.entrySet()) {
+            String name = entry.getKey();
+            EngineRankedStatisticData data = entry.getValue();
+
+            ObjectDataHelper.writeString(output, name);
+            data.writeData(output);
+        }
     }
 
     @Override
@@ -152,5 +218,14 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         settings.readData(input);
+
+        int rankedStatisticsSize = input.readInt();
+        for (int i = 0; i < rankedStatisticsSize; i++) {
+            String name = ObjectDataHelper.readString(input);
+            EngineRankedStatisticData data = new EngineRankedStatisticData();
+            data.readData(input);
+
+            rankedStatistics.put(name, data);
+        }
     }
 }
