@@ -5,21 +5,16 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
-import fr.akiramc.practice.kit.menu.AbstractKitMenu;
+import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 
-public class DuelKitMenu extends AbstractKitMenu {
+public class DuelKitMenu extends SimpleKitMenu {
     private final PracticeProfile targetProfile;
 
     public DuelKitMenu(PracticeEngine practiceEngine, Menu oldMenu, PracticeProfile targetProfile) {
         super(practiceEngine, oldMenu);
         this.targetProfile = targetProfile;
-    }
-
-    @Override
-    public boolean isShowKitPlayers() {
-        return false;
     }
 
     @Override
@@ -40,5 +35,10 @@ public class DuelKitMenu extends AbstractKitMenu {
         }
 
         BukkitAPI.getMenuHandler().openMenu(player, new DuelArenaMenu(practiceEngine, targetProfile, kit, DuelKitMenu.this));
+    }
+
+    @Override
+    public String getTitle(Player player) {
+        return "Duel " + targetProfile.getName();
     }
 }

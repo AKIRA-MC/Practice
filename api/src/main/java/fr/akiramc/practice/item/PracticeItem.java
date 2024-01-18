@@ -9,7 +9,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 
-public interface Item {
+public interface PracticeItem {
     default ItemStack getItemStack() {
         ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(getData()).setCoolName(getName());
 

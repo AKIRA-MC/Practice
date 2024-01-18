@@ -7,6 +7,7 @@ import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.season.EngineSeasonHandler;
 import fr.akiramc.practice.world.EngineServerHandler;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -17,9 +18,10 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     private static PracticeEngine instance;
 
     private EngineServerHandler serverHandler;
-    private EngineProfileHandler profileHandler;
     private EngineArenaHandler arenaHandler;
     private EngineKitHandler kitHandler;
+    private EngineSeasonHandler seasonHandler;
+    private EngineProfileHandler profileHandler;
     private EngineMatchHandler matchHandler;
     private EnginePartyHandler partyHandler;
     private EngineDuelHandler duelHandler;
@@ -30,9 +32,10 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         Practice.setImplementation(instance = this);
 
         this.serverHandler = new EngineServerHandler(this);
-        this.profileHandler = new EngineProfileHandler(this);
         this.kitHandler = new EngineKitHandler(this);
         this.arenaHandler = new EngineArenaHandler(this);
+        this.seasonHandler = new EngineSeasonHandler(this);
+        this.profileHandler = new EngineProfileHandler(this);
         this.matchHandler = new EngineMatchHandler(this);
         this.partyHandler = new EnginePartyHandler(this);
         this.duelHandler = new EngineDuelHandler(this);

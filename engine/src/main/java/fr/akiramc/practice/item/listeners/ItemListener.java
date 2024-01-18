@@ -2,7 +2,7 @@ package fr.akiramc.practice.item.listeners;
 
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.EngineItemHandler;
-import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -44,7 +44,7 @@ public class ItemListener implements Listener {
             return;
         }
 
-        Item item = itemHandler.getItemByItemStack(itemStack);
+        PracticeItem item = itemHandler.getItemByItemStack(itemStack);
         if (item == null) {
             return;
         }

@@ -4,7 +4,6 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
-import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -69,6 +68,11 @@ public class EditKitMenu extends Menu {
 
     @Override
     public void onClose(Player player) {
+        player.setItemOnCursor(null);
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+        profileData.saveInventory(kit, player.getInventory().getContents());
+        player.sendMessage(CC.prefix("§aVotre inventaire a été sauvegardé."));
+
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         profile.refreshInventory();
     }
@@ -78,10 +82,8 @@ public class EditKitMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new BackButton(oldMenu));
-        buttons.put(1, new SaveInventoryButton());
-        buttons.put(2, new ResetInventoryButton());
-        buttons.put(3, new QuitEditorButton());
-        buttons.put(4, new GlassButton(7));
+        buttons.put(1, new ResetInventoryButton());
+        buttons.put(2, new QuitEditorButton());
 
         return buttons;
     }
@@ -89,22 +91,6 @@ public class EditKitMenu extends Menu {
     @Override
     public InventoryType getInventoryType() {
         return InventoryType.HOPPER;
-    }
-
-    private class SaveInventoryButton extends Button {
-        @Override
-        public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(10).setName("§a§lSauvegarder").setLore("§6§l» §eSauvegarder l'inventaire")
-                    .toItemStack();
-        }
-
-        @Override
-        public void clicked(Player player, ClickType clickType) {
-            ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            profileData.saveInventory(kit, player.getInventory().getContents());
-            player.sendMessage(CC.prefix("§aVotre inventaire a été sauvegardé."));
-            BukkitAPI.getMenuHandler().openMenu(player, oldMenu);
-        }
     }
 
     private class ResetInventoryButton extends Button {
@@ -116,6 +102,7 @@ public class EditKitMenu extends Menu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            player.setItemOnCursor(null);
             player.getInventory().setContents(kit.getItems());
         }
     }
@@ -129,6 +116,7 @@ public class EditKitMenu extends Menu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            player.setItemOnCursor(null);
             player.closeInventory();
         }
     }

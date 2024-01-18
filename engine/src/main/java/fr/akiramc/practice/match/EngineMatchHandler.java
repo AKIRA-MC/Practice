@@ -20,6 +20,7 @@ import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
 import org.bukkit.Location;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
@@ -71,14 +72,21 @@ public class EngineMatchHandler implements MatchHandler {
                 " ",
                 "§8┃ §aGagnant :"
         ));
-        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName()));
+        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
+                (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
 
         lore.add(" ");
         lore.add("§8┃ §cPerdant :");
-        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName()));
+        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
+                (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");
 
-        return new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§e§lMatch " + match.getId()).setLore(lore).toItemStack();
+        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§e§lMatch " + match.getId()).setLore(lore);
+        if (match.isRanked()) {
+            builder.addEnchant(Enchantment.DURABILITY, 1);
+        }
+
+        return builder.toItemStack();
     }
 
     @Override

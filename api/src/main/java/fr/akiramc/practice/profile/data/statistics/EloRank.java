@@ -56,7 +56,7 @@ public enum EloRank {
     }
 
     public ItemStack getItemStack() {
-        return itemStack;
+        return itemStack == null ? null : itemStack.clone();
     }
 
     public String getFullName() {

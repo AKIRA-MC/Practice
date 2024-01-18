@@ -12,6 +12,8 @@ import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
+import fr.akiramc.practice.utils.Metadata;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -41,7 +43,7 @@ public class ProfileListener implements Listener {
         EnginePracticeProfile profile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
 
         if (profileData == null) {
-            profileData = new EngineProfileData(uniqueId, name);
+            profileData = new EngineProfileData(practiceEngine, uniqueId, name);
             profileHandler.saveProfileData(profileData);
         }
 
@@ -161,7 +163,8 @@ public class ProfileListener implements Listener {
     public void onPickup(PlayerPickupItemEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile == null || !profile.isPlaying()) {
+
+        if (event.getItem().hasMetadata(Metadata.NO_PICKUP) || profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
         }
     }
@@ -172,6 +175,20 @@ public class ProfileListener implements Listener {
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         if (profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onDebugCommand(PlayerCommandPreprocessEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+        if (event.getMessage().equalsIgnoreCase("/debug")) {
+            event.setCancelled(true);
+            player.sendMessage("§CDEBUG STARTED");
+            profile.createUpRankAnimation(EloRank.GOLD, player);
         }
     }
 

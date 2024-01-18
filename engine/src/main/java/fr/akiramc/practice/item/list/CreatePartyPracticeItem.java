@@ -1,9 +1,9 @@
-package fr.akiramc.practice.item.list.party;
+package fr.akiramc.practice.item.list;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
-import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -13,46 +13,37 @@ import java.util.Collection;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class PartyLeaveItem implements Item {
+public class CreatePartyPracticeItem implements PracticeItem {
     private final PracticeEngine practiceEngine;
 
     @Override
     public Material getMaterial() {
-        return Material.INK_SACK;
-    }
-
-    @Override
-    public int getData() {
-        return 1;
+        return Material.NAME_TAG    ;
     }
 
     @Override
     public String getName() {
-        return "§c§lQuitter la Party";
+        return "§a§lCréer une Party";
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        Party party = profile.getParty();
-        if (party == null) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        if (practiceProfile.getParty() != null) {
+            player.sendMessage(CC.error("Vous êtes déjà dans une party."));
             return;
         }
 
-        if (party.getPartyMember(player.getUniqueId()).isLeader()) {
-            party.disband();
-        } else {
-            player.performCommand("party leave");
-        }
-
+        practiceEngine.getPartyHandler().createParty(player);
     }
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 8;
+        return 4;
     }
 
     @Override
     public Collection<ItemState> getStates() {
-        return List.of(ItemState.PARTY);
+        return List.of(ItemState.NORMAL);
     }
 }

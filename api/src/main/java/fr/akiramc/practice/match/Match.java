@@ -63,4 +63,6 @@ public interface Match {
     void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer);
 
     String getId();
+
+    int getEloChanges();
 }

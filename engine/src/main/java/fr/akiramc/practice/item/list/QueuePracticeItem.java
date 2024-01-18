@@ -3,11 +3,11 @@ package fr.akiramc.practice.item.list;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.item.ItemState;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
-import fr.akiramc.practice.kit.menu.AbstractKitMenu;
+import fr.akiramc.practice.kit.menu.RankedKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.settings.ProfileSettings;
@@ -21,7 +21,7 @@ import java.util.Collection;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class QueueItem implements Item {
+public class QueuePracticeItem implements PracticeItem {
     private final PracticeEngine practiceEngine;
 
     @Override
@@ -36,26 +36,20 @@ public class QueueItem implements Item {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        BukkitAPI.getMenuHandler().openMenu(player, new AbstractKitMenu(practiceEngine, null) {
+        BukkitAPI.getMenuHandler().openMenu(player, new RankedKitMenu(practiceEngine) {
+            @Override
+            public String getTitle(Player player) {
+                return "Queue";
+            }
+
+            @Override
+            public boolean isQueueMenu() {
+                return true;
+            }
+
             @Override
             public boolean isShowKitPlayers() {
                 return true;
-            }
-
-            @Override
-            public boolean shouldUpdateAfterClick() {
-                return true;
-            }
-
-            @Override
-            public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
-                ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-                ProfileSettings profileSettings = profileData.getSettings();
-                if (!kit.isQueue()) {
-                    return false;
-                }
-
-                return !profileSettings.isOnlyRanked() || kit.isRanked();
             }
 
             @Override

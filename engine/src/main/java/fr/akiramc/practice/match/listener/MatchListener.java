@@ -7,6 +7,7 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -20,6 +21,7 @@ import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -57,6 +59,18 @@ public class MatchListener implements Listener {
     }
 
     @EventHandler
+    public void unChunkUnload(ChunkUnloadEvent event) {
+        Chunk chunk = event.getChunk();
+
+        for (Zombie zombie : chunk.getWorld().getEntitiesByClass(Zombie.class)) {
+            if (zombie.getLocation().getChunk().equals(chunk)) {
+                event.setCancelled(true);
+                break;
+            }
+        }
+    }
+
+    @EventHandler
     public void onHunger(FoodLevelChangeEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
             return;
@@ -82,7 +96,8 @@ public class MatchListener implements Listener {
             return;
         }
 
-        if (!match.getKit().isNaturalRegen() && event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN) {
+        if (!match.getKit().isNaturalRegen() && (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN ||
+                event.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED)) {
             event.setCancelled(true);
         }
     }

@@ -15,6 +15,7 @@ import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.ProfileHandler;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
@@ -55,6 +56,7 @@ public class EngineMatch implements Match, DataSerializable {
     private EngineMatchTeam teamB;
 
     private boolean ranked;
+    private int eloChanges = -1;
     private boolean isFFA;
 
     private transient boolean started = false;
@@ -270,8 +272,20 @@ public class EngineMatch implements Match, DataSerializable {
 
             int eloChanges = practiceEngine.getMatchHandler().getEloChanges(winnerData.getElo(kit), loserData.getElo(kit));
             if (this.ranked) {
-                winnerData.onWin(kit, eloChanges);
-                loserData.onLose(kit, eloChanges);
+                this.eloChanges = eloChanges;
+                int elo = winnerData.getElo(kit);
+                int highestElo = winnerData.getStatistics(kit).getHighestElo();
+                if (winnerData.getStatistics(kit).isUpRankMatch() && elo >= highestElo) {
+                    Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                        Player winner = Bukkit.getPlayer(winnerData.getUniqueId());
+                        if (winner != null) {
+                            EloRank eloRank = EloRank.getRank(winnerData.getElo(kit) + 1);
+                            practiceEngine.getProfileHandler().getProfile(winner).createUpRankAnimation(eloRank, winner);
+                        }
+                    }, 4 * 20);
+                }
+                winnerData.onWin(this, eloChanges);
+                loserData.onLose(this, eloChanges);
                 profileHandler.saveProfileData(winnerData);
                 profileHandler.saveProfileData(loserData);
             }

@@ -2,7 +2,7 @@ package fr.akiramc.practice.item.list.party;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.party.menu.PartyInformationMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -14,7 +14,7 @@ import java.util.Collection;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class PartyInfoItem implements Item {
+public class PartyInfoPracticeItem implements PracticeItem {
     private final PracticeEngine practiceEngine;
 
     @Override

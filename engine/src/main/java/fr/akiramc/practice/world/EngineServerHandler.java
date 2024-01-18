@@ -36,7 +36,7 @@ public class EngineServerHandler implements ServerHandler {
 
         this.arenasWorld = new WorldCreator("arenas").createWorld();
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 64.0, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 174.0, 0.5, 0, 0);
 
         this.loadWorldSettings();
         this.registerAddons();

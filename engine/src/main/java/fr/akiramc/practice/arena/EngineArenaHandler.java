@@ -22,6 +22,8 @@ public class EngineArenaHandler implements ArenaHandler {
 
         this.arenaCollection = new ArenaCollection(practiceEngine);
 
+        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
+
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new ArenaType(this), Arena.class);
         commandHandler.registerCommandWithSubCommands(new ArenaCommand(practiceEngine, this));
@@ -52,10 +54,6 @@ public class EngineArenaHandler implements ArenaHandler {
     @Override
     public void saveArena(Arena arena) {
         this.arenaCollection.updateArena((EngineArena) arena).subscribe();
-    }
-
-    public void loadArenas() {
-        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
     }
 
     @Override

@@ -12,6 +12,7 @@ import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import org.bson.Document;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -25,6 +26,11 @@ public class ProfileDataCollection extends MongoCollection {
         this.gson = new GsonBuilder()
                 .registerTypeAdapter(EngineKit.class, new ReducedKitTypeAdapter(practiceEngine.getKitHandler()))
                 .create();
+    }
+
+    @Override
+    public <T> Flux<T> findAll(Class<T> clazz) {
+        return Flux.from(collection.find()).map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), clazz));
     }
 
     public Mono<EngineProfileData> loadProfileData(UUID uniqueId) {

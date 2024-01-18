@@ -6,9 +6,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Collection;
 
 public interface ItemHandler {
-    Collection<Item> getItems();
+    Collection<PracticeItem> getItems();
 
-    Item getItemByItemStack(ItemStack itemStack);
+    PracticeItem getItemByItemStack(ItemStack itemStack);
 
-    boolean isApplicable(Item item, PracticeProfile profile);
+    boolean isApplicable(PracticeItem item, PracticeProfile profile);
 }

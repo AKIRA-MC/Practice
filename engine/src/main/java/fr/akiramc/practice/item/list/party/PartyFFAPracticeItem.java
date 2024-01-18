@@ -1,14 +1,15 @@
-package fr.akiramc.practice.item.list;
+package fr.akiramc.practice.item.list.party;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.Item;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.AbstractKitMenu;
-import fr.akiramc.practice.kit.menu.EditKitMenu;
+import fr.akiramc.practice.kit.menu.SimpleKitMenu;
+import fr.akiramc.practice.party.menu.PartyEventArenaMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -16,48 +17,53 @@ import org.bukkit.entity.Player;
 import java.util.Collection;
 import java.util.List;
 
-@Getter
 @RequiredArgsConstructor
-public class KitEditorItem implements Item {
+public class PartyFFAPracticeItem implements PracticeItem {
     private final PracticeEngine practiceEngine;
 
     @Override
     public Material getMaterial() {
-        return Material.BOOK;
+        return Material.IRON_HOE;
     }
 
     @Override
     public String getName() {
-        return "§f§lÉditeur de Kits";
+        return "§f§lParty FFA";
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        BukkitAPI.getMenuHandler().openMenu(player, new AbstractKitMenu(practiceEngine, null) {
+        if (profile.getParty().getValidPlayers().size() < 2) {
+            player.sendMessage(CC.error("Il faut au moins 2 joueurs dans votre groupe."));
+            return;
+        }
+
+        BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
-            public boolean isShowKitPlayers() {
-                return false;
+            public String getTitle(Player player) {
+                return "Party FFA";
             }
 
             @Override
             public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
-                return kit.getItems().length > 0;
+                return true;
             }
 
             @Override
             public void onClick(Player player, Kit kit) {
-                BukkitAPI.getMenuHandler().openMenu(player, new EditKitMenu(practiceEngine, this, kit));
+                // old menu is the kit menu anonymous class
+                BukkitAPI.getMenuHandler().openMenu(player, new PartyEventArenaMenu(practiceEngine, kit, this, false));
             }
         });
     }
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 7;
+        return 2;
     }
 
     @Override
     public Collection<ItemState> getStates() {
-        return List.of(ItemState.NORMAL, ItemState.PARTY);
+        return List.of(ItemState.PARTY, ItemState.PARTY_LEADER);
     }
 }

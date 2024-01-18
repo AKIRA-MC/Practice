@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile;
 
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.data.ProfileData;
 import org.bukkit.entity.Player;
 
@@ -8,6 +9,14 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public interface ProfileHandler {
+    int getGlobalRanking(UUID uniqueId);
+
+    void onGlobalEloChange(UUID uniqueId, int oldElo, int newElo);
+
+    int getRanking(Kit kit, UUID uniqueId);
+
+    void onEloChange(Kit kit, UUID uniqueId, int oldElo, int newElo);
+
     // online cache profiles
     Collection<PracticeProfile> getOnlineProfiles();
 

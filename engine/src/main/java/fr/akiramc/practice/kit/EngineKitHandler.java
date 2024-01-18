@@ -7,10 +7,7 @@ import fr.akiramc.practice.kit.collection.KitCollection;
 import fr.akiramc.practice.kit.command.KitCommand;
 import fr.akiramc.practice.kit.command.types.KitType;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 public class EngineKitHandler implements KitHandler {
     private final PracticeEngine practiceEngine;
@@ -23,8 +20,12 @@ public class EngineKitHandler implements KitHandler {
         this.practiceEngine = practiceEngine;
 
         this.kitCollection = new KitCollection();
-        this.kitCollection.findAll(EngineKit.class).subscribe(kit -> this.kits.put(kit.getName(), kit), Throwable::printStackTrace,
-                () -> this.practiceEngine.getArenaHandler().loadArenas());
+        List<EngineKit> kits = this.kitCollection.findAll(EngineKit.class).collectList().block();
+        if (kits == null) {
+            return;
+        }
+
+        kits.forEach(kit -> this.kits.put(kit.getName(), kit));
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new KitType(this), Kit.class);

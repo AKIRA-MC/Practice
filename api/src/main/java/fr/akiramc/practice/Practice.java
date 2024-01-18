@@ -7,6 +7,7 @@ import fr.akiramc.practice.kit.KitHandler;
 import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.party.PartyHandler;
 import fr.akiramc.practice.profile.ProfileHandler;
+import fr.akiramc.practice.season.SeasonHandler;
 import fr.akiramc.practice.world.ServerHandler;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -57,6 +58,10 @@ public class Practice {
         return implementation.getItemHandler();
     }
 
+    public static SeasonHandler getSeasonHandler() {
+        return implementation.getSeasonHandler();
+    }
+
     public interface Implementation {
         JavaPlugin getPlugin();
 
@@ -75,5 +80,7 @@ public class Practice {
         DuelHandler getDuelHandler();
 
         ItemHandler getItemHandler();
+
+        SeasonHandler getSeasonHandler();
     }
 }

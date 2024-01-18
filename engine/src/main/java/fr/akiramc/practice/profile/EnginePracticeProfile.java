@@ -2,20 +2,29 @@ package fr.akiramc.practice.profile;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.player.BukkitPlayer;
+import fr.akiramc.bukkit.scheduler.ActionRunnable;
+import fr.akiramc.bukkit.scheduler.Scheduler;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.duel.EngineDuelRequest;
-import fr.akiramc.practice.item.Item;
 import fr.akiramc.practice.item.ItemHandler;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.practice.utils.Metadata;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.Sound;
+import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.util.Vector;
 
 import java.util.*;
 
@@ -89,7 +98,7 @@ public class EnginePracticeProfile implements PracticeProfile {
         bukkitPlayer.clearInventory();
 
         ItemHandler itemHandler = practiceEngine.getItemHandler();
-        for (Item item : itemHandler.getItems()) {
+        for (PracticeItem item : itemHandler.getItems()) {
             if (itemHandler.isApplicable(item, this)) {
                 player.getInventory().setItem(item.getSlot(this, player), item.getItemStack());
             }
@@ -151,5 +160,40 @@ public class EnginePracticeProfile implements PracticeProfile {
     @Override
     public boolean isInLobby() {
         return match == null && spectatingMatch == null;
+    }
+
+    @Override
+    public void createUpRankAnimation(EloRank eloRank, Player player) {
+        ItemStack itemStack = eloRank.getItemStack();
+        if (itemStack == null) {
+            return;
+        }
+        itemStack.setAmount(32);
+
+        new Scheduler.Builder()
+                .asTimerTask(10)
+                .addSupplierCanceller(() -> !player.isOnline())
+                .asTask(new ActionRunnable() {
+                    private int i = 15;
+
+                    @Override
+                    public void run() {
+                        if (i == 0) {
+                            this.cancel();
+                            return;
+                        }
+
+                        Item item = player.getWorld().dropItem(player.getLocation(), itemStack);
+                        item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
+                        Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
+                        item.setVelocity(randomVector);
+                        item.getNearbyEntities(20, 20, 20).stream()
+                                .filter(entity -> entity instanceof Player)
+                                .map(entity -> (Player) entity)
+                                .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
+                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 80);
+                        i--;
+                    }
+                }).run();
     }
 }

@@ -33,7 +33,35 @@ public interface ProfileData {
 
     String getEloFormat(Kit kit);
 
-    void onWin(Kit kit, int eloChanges);
+    int getGlobalWinStreak();
 
-    void onLose(Kit kit, int eloChanges);
+    void setGlobalWinStreak(int globalWinStreak);
+
+    int getGlobalHighestWinStreak();
+
+    void setGlobalHighestWinStreak(int globalHighestWinStreak);
+
+    int getHighestGlobalElo();
+
+    void setHighestGlobalElo(int highestGlobalElo);
+
+    long getPlayTime();
+
+    void setPlayTime(long playTime);
+
+    int getGlobalElo();
+
+    int getGlobalMatches();
+
+    int getGlobalWins();
+
+    int getGlobalRanking();
+
+    void setGlobalRanking(int place);
+
+    void onWin(Match match, int eloChanges);
+
+    void onLose(Match match, int eloChanges);
+
+    void announceUpRank(Kit kit, int elo);
 }
