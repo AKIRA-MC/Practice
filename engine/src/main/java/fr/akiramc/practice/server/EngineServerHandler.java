@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world;
+package fr.akiramc.practice.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
@@ -7,12 +7,12 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.world.listeners.CancelListener;
-import fr.akiramc.practice.world.addons.ProfileInformationAddon;
-import fr.akiramc.practice.world.command.WorldCommand;
-import fr.akiramc.practice.world.listeners.FixListener;
-import fr.akiramc.practice.world.nametag.PracticeNametagAdapter;
-import fr.akiramc.practice.world.updater.PracticeUpdater;
+import fr.akiramc.practice.server.listeners.CancelListener;
+import fr.akiramc.practice.server.addons.ProfileInformationAddon;
+import fr.akiramc.practice.server.command.WorldCommand;
+import fr.akiramc.practice.server.listeners.FixListener;
+import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
+import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
 import lombok.Getter;
 import org.bukkit.Bukkit;

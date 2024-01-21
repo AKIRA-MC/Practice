@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world.updater;
+package fr.akiramc.practice.server.updater;
 
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.shared.API;

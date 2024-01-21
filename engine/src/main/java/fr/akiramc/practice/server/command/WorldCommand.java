@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world.command;
+package fr.akiramc.practice.server.command;
 
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;

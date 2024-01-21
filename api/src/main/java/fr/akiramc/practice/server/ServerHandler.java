@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world;
+package fr.akiramc.practice.server;
 
 import org.bukkit.Location;
 import org.bukkit.World;

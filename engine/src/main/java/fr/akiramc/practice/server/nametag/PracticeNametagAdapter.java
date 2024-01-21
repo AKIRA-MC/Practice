@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world.nametag;
+package fr.akiramc.practice.server.nametag;
 
 import fr.akiramc.bukkit.nametag.BufferedNametag;
 import fr.akiramc.bukkit.nametag.NametagAdapter;

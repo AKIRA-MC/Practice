@@ -8,7 +8,7 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.season.EngineSeasonHandler;
-import fr.akiramc.practice.world.EngineServerHandler;
+import fr.akiramc.practice.server.EngineServerHandler;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 

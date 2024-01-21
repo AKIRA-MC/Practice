@@ -1,4 +1,4 @@
-package fr.akiramc.practice.world.addons;
+package fr.akiramc.practice.server.addons;
 
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;

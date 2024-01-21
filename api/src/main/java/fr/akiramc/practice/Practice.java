@@ -8,7 +8,7 @@ import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.party.PartyHandler;
 import fr.akiramc.practice.profile.ProfileHandler;
 import fr.akiramc.practice.season.SeasonHandler;
-import fr.akiramc.practice.world.ServerHandler;
+import fr.akiramc.practice.server.ServerHandler;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public class Practice {
