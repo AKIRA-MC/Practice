@@ -20,6 +20,7 @@ public class PracticeUpdater implements ServerUpdater {
         return API.getServerHandler().createPracticeServerData(
                 getServerId(Bukkit.getPort()),
                 "Practice",
+                SERVER_ID,
                 ServerType.BUKKIT,
                 Bukkit.getPort(),
                 Bukkit.getOnlinePlayers().size(),

@@ -1,6 +1,7 @@
 package fr.akiramc.practice.match.data;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
@@ -9,7 +10,6 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
-import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -177,7 +177,7 @@ public class MatchSchematic {
                             b.setTypeIdAndData(finalM.getId(), finalD, false);
                         });
                     } else {
-                        setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
+                        BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
                     }
 
                     if (tileEntitiesMap.containsKey(pt)) {
@@ -213,25 +213,6 @@ public class MatchSchematic {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
 
         defEvent.onPasteEnd(width, length);
-    }
-
-    public void setBlockInNativeDataPalette(org.bukkit.World world, int x, int y, int z, int blockId, byte data) {
-        net.minecraft.server.v1_8_R3.World nmsWorld = ((CraftWorld) world).getHandle();
-        net.minecraft.server.v1_8_R3.Chunk nmsChunk = nmsWorld.getChunkAt(x >> 4, z >> 4);
-        IBlockData ibd = net.minecraft.server.v1_8_R3.Block.getByCombinedId(blockId + (data << 12));
-
-        ChunkSection cs = nmsChunk.getSections()[y >> 4];
-        if (cs == null) {
-            cs = new ChunkSection(y >> 4 << 4, !nmsWorld.worldProvider.o());
-            nmsChunk.getSections()[y >> 4] = cs;
-        }
-
-        cs.setType(x & 15, y & 15, z & 15, ibd);
-        world.getNearbyEntities(new Location(world, x, y, z), 128, 128, 128).forEach(entity -> {
-            if (entity instanceof Player player) {
-                player.sendBlockChange(new Location(world, x, y, z), Material.getMaterial(blockId), data);
-            }
-        });
     }
 
     private <T extends Tag> T getChildTag(Map<String, Tag> items, String key, Class<T> expected) throws IllegalArgumentException {

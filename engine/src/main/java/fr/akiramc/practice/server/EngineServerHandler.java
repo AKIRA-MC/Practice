@@ -2,14 +2,13 @@ package fr.akiramc.practice.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.addons.ProfileInformationAddon;
 import fr.akiramc.practice.server.command.WorldCommand;
+import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.listeners.FixListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
@@ -20,7 +19,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
 import org.bukkit.plugin.PluginManager;
-import spg.lgdev.knockback.KnockbackCommand;
 
 @Getter
 public class EngineServerHandler implements ServerHandler {
@@ -36,7 +34,7 @@ public class EngineServerHandler implements ServerHandler {
 
         this.arenasWorld = new WorldCreator("arenas").createWorld();
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 174.0, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 100.0, 0.5, 0, 0);
 
         this.loadWorldSettings();
         this.registerAddons();
@@ -47,11 +45,11 @@ public class EngineServerHandler implements ServerHandler {
 
         PacketEvents.getAPI().getEventManager().registerListener(new FixListener(practiceEngine));
 
-        // todo remove (it restores the imanity spigot knockback command)
-        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-            KnockbackCommand knockbackCommand = new KnockbackCommand();
-            BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
-        }, 4 * 20);
+        // remove (it restores the imanity spigot knockback command)
+//        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+//            KnockbackCommand knockbackCommand = new KnockbackCommand();
+//            BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
+//        }, 4 * 20);
     }
 
     private void registerCommands() {

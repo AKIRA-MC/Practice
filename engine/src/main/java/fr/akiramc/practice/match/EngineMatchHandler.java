@@ -42,7 +42,7 @@ public class EngineMatchHandler implements MatchHandler {
         this.practiceEngine = practiceEngine;
 
         this.matchCollection = new MatchCollection(practiceEngine);
-        this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance().getMap("practice_matches");
+        this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getMap("practice_matches");
         this.matchesMap.clear();
 
         this.queueGlobalTask = new QueueGlobalTask(practiceEngine, this);

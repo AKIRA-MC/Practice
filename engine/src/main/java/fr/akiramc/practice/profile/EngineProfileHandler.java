@@ -1,6 +1,5 @@
 package fr.akiramc.practice.profile;
 
-import com.hazelcast.core.HazelcastInstance;
 import com.hazelcast.map.IMap;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
@@ -41,258 +40,20 @@ public class EngineProfileHandler implements ProfileHandler {
 
     private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
 
-    // ranking
-    private final Map<Kit, IMap<Integer, RankingData>> rankingLeaderboards = new HashMap<>();
-    private final Map<Kit, IMap<UUID, Integer>> rankingUniqueIdToPlaces = new HashMap<>();
-
-    private final IMap<Integer, RankingData> globalLeaderboard;
-    private final IMap<UUID, Integer> globalUniqueIdToPlace;
-
     public EngineProfileHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
         this.profileDataCollection = new ProfileDataCollection(practiceEngine);
 
-        HazelcastInstance hazelcastInstance = ClientAPI.getInstance().getHazelcastHandler().getHzcInstance();
-        this.profileDataMap = hazelcastInstance.getMap(HazelcastHandler.PRACTICE_PROFILES);
+        HazelcastHandler hazelcastHandler = ClientAPI.getInstance().getHazelcastHandler();
+        this.profileDataMap = hazelcastHandler.getMap(HazelcastHandler.PRACTICE_PROFILES);
         this.profileDataMap.clear();
-
-        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
-        for (Kit kit : currentSeason.getKits()) {
-            IMap<Integer, RankingData> rankingLeaderboard = hazelcastInstance.getMap("RANKING_LEADERBOARD_" + kit.getName().toUpperCase());
-            IMap<UUID, Integer> rankingUniqueIdToPlace = hazelcastInstance.getMap("RANKING_UNIQUEID_TO_PLACE_" + kit.getName().toUpperCase());
-
-            rankingLeaderboard.clear();
-            rankingUniqueIdToPlace.clear();
-            rankingLeaderboards.put(kit, rankingLeaderboard);
-            rankingUniqueIdToPlaces.put(kit, rankingUniqueIdToPlace);
-
-            this.loadRankingLeaderboard(kit, rankingLeaderboard, rankingUniqueIdToPlace);
-        }
-
-        globalLeaderboard = hazelcastInstance.getMap("RANKING_LEADERBOARD_GLOBAL");
-        globalUniqueIdToPlace = hazelcastInstance.getMap("RANKING_UNIQUEID_TO_PLACE_GLOBAL");
-        this.loadGlobalRankingLeaderboard();
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new StatsCommand(practiceEngine, this));
-    }
-
-    private void loadGlobalRankingLeaderboard() {
-        AtomicInteger i = new AtomicInteger(1);
-        profileDataCollection.findAll(EngineProfileData.class).sort((o1, o2) -> {
-            int elo1 = o1.getGlobalElo();
-            int elo2 = o2.getGlobalElo();
-
-            return Integer.compare(elo2, elo1);
-        }).filter(data -> {
-            int globalMatches = data.getGlobalMatches();
-            return globalMatches > 0;
-        }).subscribe(engineProfileData -> {
-            int elo = engineProfileData.getGlobalElo();
-
-            globalLeaderboard.putAsync(i.get(), new RankingData(engineProfileData.getUniqueId(), elo));
-            globalUniqueIdToPlace.putAsync(engineProfileData.getUniqueId(), i.get());
-
-            engineProfileData.setGlobalRanking(i.get());
-            this.saveProfileData(engineProfileData);
-
-            i.getAndIncrement();
-        });
-    }
-
-    private void loadRankingLeaderboard(Kit kit, IMap<Integer, RankingData> rankingLeaderboard, IMap<UUID, Integer> rankingUniqueIdToPlace) {
-        AtomicInteger i = new AtomicInteger(1);
-        profileDataCollection.findAll(EngineProfileData.class).sort((o1, o2) -> {
-            int elo1 = o1.getElo(kit);
-            int elo2 = o2.getElo(kit);
-
-            return Integer.compare(elo2, elo1);
-        }).filter(engineProfileData -> {
-            RankedStatisticData data = engineProfileData.getStatistics(kit);
-            return data.getMatches() > 0;
-        }).subscribe(engineProfileData -> {
-            int elo = engineProfileData.getElo(kit);
-
-            System.out.println("Found ranking #" + i.get() + " for " + engineProfileData.getUniqueId() + " with elo " + elo);
-
-            rankingLeaderboard.putAsync(i.get(), new RankingData(engineProfileData.getUniqueId(), elo));
-            rankingUniqueIdToPlace.putAsync(engineProfileData.getUniqueId(), i.get());
-
-            engineProfileData.getStatistics(kit).setRanking(i.get());
-            this.saveProfileData(engineProfileData);
-
-            i.getAndIncrement();
-        });
-    }
-
-    @Override
-    public int getGlobalRanking(UUID uniqueId) {
-        if (!globalUniqueIdToPlace.containsKey(uniqueId)) {
-            return 0;
-        }
-
-        return globalUniqueIdToPlace.get(uniqueId);
-    }
-
-    @Override
-    public void onGlobalEloChange(UUID uniqueId, int oldElo, int newElo) {
-        int place = globalUniqueIdToPlace.get(uniqueId);
-        if (place == 0) {
-//            this.calculateGlobalRanking(uniqueId, newElo);
-            return;
-        }
-
-        if (newElo > oldElo) {
-            while (true) {
-                int nextPlace = place - 1;
-                if (nextPlace < 1) {
-                    break;
-                }
-
-                RankingData rankingData = globalLeaderboard.get(nextPlace);
-                if (rankingData == null || rankingData.getElo() > newElo) {
-                    break;
-                }
-
-                globalLeaderboard.put(place, rankingData);
-                globalLeaderboard.put(nextPlace, new RankingData(uniqueId, newElo));
-                globalUniqueIdToPlace.put(rankingData.getUniqueId(), place);
-                globalUniqueIdToPlace.put(uniqueId, nextPlace);
-                this.updateGlobalRanking(uniqueId, nextPlace);
-                this.updateGlobalRanking(rankingData.getUniqueId(), place);
-
-                place--;
-            }
-        } else {
-            while (true) {
-                int nextPlace = place + 1;
-                if (nextPlace >= globalLeaderboard.size()) {
-                    break;
-                }
-
-                RankingData rankingData = globalLeaderboard.get(nextPlace);
-                if (rankingData == null || rankingData.getElo() < newElo) {
-                    break;
-                }
-
-                globalLeaderboard.put(place, rankingData);
-                globalLeaderboard.put(nextPlace, new RankingData(uniqueId, newElo));
-                globalUniqueIdToPlace.put(rankingData.getUniqueId(), place);
-                globalUniqueIdToPlace.put(uniqueId, nextPlace);
-                this.updateGlobalRanking(uniqueId, nextPlace);
-                this.updateGlobalRanking(rankingData.getUniqueId(), place);
-
-                place++;
-            }
-        }
-    }
-
-    @Override
-    public int getRanking(Kit kit, UUID uniqueId) {
-        if (!profileDataMap.containsKey(uniqueId)) {
-            return 0;
-        }
-
-        return rankingUniqueIdToPlaces.get(kit).get(uniqueId);
-    }
-
-    @Override
-    public void onEloChange(Kit kit, UUID uniqueId, int oldElo, int newElo) {
-        int place = rankingUniqueIdToPlaces.get(kit).get(uniqueId);
-        if (place == 0) {
-            this.calculateRanking(kit, uniqueId, newElo);
-            return;
-        }
-
-        if (newElo > oldElo) {
-            while (true) {
-                int nextPlace = place - 1;
-                if (nextPlace < 1) {
-                    break;
-                }
-
-                IMap<Integer, RankingData> rankingLeaderboard = rankingLeaderboards.get(kit);
-                IMap<UUID, Integer> rankingUniqueIdToPlace = rankingUniqueIdToPlaces.get(kit);
-                RankingData rankingData = rankingLeaderboard.get(nextPlace);
-                if (rankingData == null || rankingData.getElo() > newElo) {
-                    break;
-                }
-
-                rankingLeaderboard.put(place, rankingData);
-                rankingLeaderboard.put(nextPlace, new RankingData(uniqueId, newElo));
-                rankingUniqueIdToPlace.put(rankingData.getUniqueId(), place);
-                rankingUniqueIdToPlace.put(uniqueId, nextPlace);
-                this.updateRanking(kit, uniqueId, nextPlace);
-                this.updateRanking(kit, rankingData.getUniqueId(), place);
-
-                place--;
-            }
-        } else {
-            while (true) {
-                int nextPlace = place + 1;
-                IMap<Integer, RankingData> rankingLeaderboard = rankingLeaderboards.get(kit);
-                IMap<UUID, Integer> rankingUniqueIdToPlace = rankingUniqueIdToPlaces.get(kit);
-                if (nextPlace >= rankingLeaderboard.size()) {
-                    break;
-                }
-
-                RankingData rankingData = rankingLeaderboard.get(nextPlace);
-                if (rankingData == null || rankingData.getElo() < newElo) {
-                    break;
-                }
-
-                rankingLeaderboard.put(place, rankingData);
-                rankingLeaderboard.put(nextPlace, new RankingData(uniqueId, newElo));
-                rankingUniqueIdToPlace.put(rankingData.getUniqueId(), place);
-                rankingUniqueIdToPlace.put(uniqueId, nextPlace);
-                this.updateRanking(kit, uniqueId, nextPlace);
-                this.updateRanking(kit, rankingData.getUniqueId(), place);
-
-                place++;
-            }
-        }
-    }
-
-    private void calculateRanking(Kit kit, UUID uniqueId, int newElo) {
-        IMap<Integer, RankingData> rankingLeaderboard = rankingLeaderboards.get(kit);
-        int highestElo = rankingLeaderboard.size() - 1;
-        if (highestElo == 0) {
-            rankingLeaderboard.put(1, new RankingData(uniqueId, newElo));
-            rankingUniqueIdToPlaces.get(kit).put(uniqueId, 1);
-            this.updateRanking(kit, uniqueId, 1);
-            return;
-        }
-
-        RankingData rankingData = rankingLeaderboard.get(highestElo);
-        while (true) {
-            int elo = rankingData.getElo();
-            if (newElo > elo) {
-                rankingLeaderboard.put(highestElo + 1, new RankingData(uniqueId, newElo));
-                rankingUniqueIdToPlaces.get(kit).put(uniqueId, highestElo + 1);
-                this.updateRanking(kit, uniqueId, highestElo + 1);
-                break;
-            }
-        }
-    }
-
-    private void updateGlobalRanking(UUID uniqueId, int place) {
-        ProfileData profileData = this.loadProfileData(uniqueId);
-        if (profileData != null) {
-            profileData.setGlobalRanking(place);
-            this.saveProfileData(profileData);
-        }
-    }
-
-    private void updateRanking(Kit kit, UUID uniqueId, int place) {
-        ProfileData profileData = this.loadProfileData(uniqueId);
-        if (profileData != null) {
-            profileData.getStatistics(kit).setRanking(place);
-            this.saveProfileData(profileData);
-        }
     }
 
     @Override

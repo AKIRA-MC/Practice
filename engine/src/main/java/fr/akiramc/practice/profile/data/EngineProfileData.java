@@ -8,7 +8,6 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
-import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
@@ -220,15 +219,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
         this.highestGlobalElo = Math.max(this.highestGlobalElo, this.getGlobalElo());
         this.playTime += System.currentTimeMillis() - match.getStartTime();
-
-        int newElo = stats.getElo();
-        int newGlobalElo = this.getGlobalElo();
-
-        EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
-        API.getExecutorService().execute(() -> {
-            profileHandler.onEloChange(kit, uniqueId, oldElo, newElo);
-            profileHandler.onGlobalEloChange(uniqueId, oldGlobalElo, newGlobalElo);
-        });
     }
 
     @Override
@@ -265,15 +255,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         this.globalWinStreak = 0;
         this.playTime += System.currentTimeMillis() - match.getStartTime();
-
-        int newElo = stats.getElo();
-        int newGlobalElo = this.getGlobalElo();
-
-        EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
-        API.getExecutorService().execute(() -> {
-            profileHandler.onEloChange(kit, uniqueId, oldElo, newElo);
-            profileHandler.onGlobalEloChange(uniqueId, oldGlobalElo, newGlobalElo);
-        });
     }
 
     @Override
