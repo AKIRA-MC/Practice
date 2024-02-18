@@ -96,7 +96,7 @@ public class EditKitMenu extends Menu {
     private class ResetInventoryButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(14).setName("§6§lRéinitialiser").setLore("§6§l» §eRéinitialiser l'inventaire")
+            return new ItemBuilder(Material.INK_SACK).setDurability(14).setName("§6§lRéinitialiser").setLore("§f§l» §eRéinitialiser l'inventaire")
                     .toItemStack();
         }
 
@@ -110,7 +110,7 @@ public class EditKitMenu extends Menu {
     private class QuitEditorButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lQuitter").setLore("§6§l» §eQuitter l'édition du kit")
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lQuitter").setLore("§f§l» §eQuitter l'édition du kit")
                     .toItemStack();
         }
 

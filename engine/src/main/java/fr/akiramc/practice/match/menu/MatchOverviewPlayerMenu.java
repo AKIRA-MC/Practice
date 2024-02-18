@@ -58,9 +58,9 @@ public class MatchOverviewPlayerMenu extends Menu {
             public ItemStack getItem(Player player) {
                 return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
                         " ",
-                        "§8┃ §7Informations :",
-                        " §8» §7Health : §c" + matchPlayer.getDeathHealth() + "§4❤",
-                        " §8» §7Food : §a" + (matchPlayer.getFoodLevel() / 2) + "§8/§a10",
+                        "§8┃ §7Informations:",
+                        " §8» §7Health: §c" + matchPlayer.getDeathHealth() + "§4❤",
+                        " §8» §7Food: §a" + (matchPlayer.getFoodLevel() / 2) + "§8/§a10",
                         " "
                 ).setName("§e§l" + matchPlayer.getName()).setAmount(matchPlayer.getDeathHealth()).toItemStack();
             }
@@ -81,17 +81,17 @@ public class MatchOverviewPlayerMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Coups : §a" + matchPlayer.getHits(),
-                    " §8» §7Critical Hits : §a" + matchPlayer.getCriticalHits(),
-                    " §8» §7Blocked Hits : §a" + matchPlayer.getBlockedHits(),
-                    " §8» §7Combo : §a" + matchPlayer.getLongestCombo()
+                    "§8┃ §7Informations:",
+                    " §8» §7Coups: §a" + matchPlayer.getHits(),
+                    " §8» §7Critical Hits: §a" + matchPlayer.getCriticalHits(),
+                    " §8» §7Blocked Hits: §a" + matchPlayer.getBlockedHits(),
+                    " §8» §7Combo: §a" + matchPlayer.getLongestCombo()
             ));
             if (matchPlayer.getShotArrows() > 0 || matchPlayer.getTakenArrows() > 0) {
                 lore.add(" ");
-                lore.add("§8┃ §7Flèches :");
-                lore.add(" §8» §7Flèches tirées : §a" + matchPlayer.getShotArrows());
-                lore.add(" §8» §7Flèches reçues : §a" + matchPlayer.getTakenArrows());
+                lore.add("§8┃ §7Flèches:");
+                lore.add(" §8» §7Flèches tirées: §a" + matchPlayer.getShotArrows());
+                lore.add(" §8» §7Flèches reçues: §a" + matchPlayer.getTakenArrows());
             }
             lore.add(" ");
 
@@ -107,20 +107,20 @@ public class MatchOverviewPlayerMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Dégâts :",
-                    " §8» §7Dégâts infligés : §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
-                    " §8» §7Dégâts reçus : §c" + (int) matchPlayer.getDamageTaken() + "§4❤"
+                    "§8┃ §7Dégâts:",
+                    " §8» §7Dégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
+                    " §8» §7Dégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤"
             ));
             if (matchPlayer.getRegeneratedHealth() > 0) {
-                lore.add(" §8» §7Régénération : §c" + (matchPlayer.getRegeneratedHealth() / 2) + "§4❤");
+                lore.add(" §8» §7Régénération: §c" + (matchPlayer.getRegeneratedHealth() / 2) + "§4❤");
             }
 
             if (matchPlayer.getPotionAccuracy() != -1) {
                 lore.add(" ");
-                lore.add("§8┃ §7Potions :");
-                lore.add(" §8» §7Accuracy : §c" + (int) (matchPlayer.getPotionAccuracy() * 100) + "§4%");
-                lore.add(" §8» §7Overheal : §c" + matchPlayer.getOverHeal() + "§4❤");
-                lore.add(" §8» §7Potions : §c" + matchPlayer.getLeftPotions());
+                lore.add("§8┃ §7Potions:");
+                lore.add(" §8» §7Accuracy: §c" + (int) (matchPlayer.getPotionAccuracy() * 100) + "§4%");
+                lore.add(" §8» §7Overheal: §c" + matchPlayer.getOverHeal() + "§4❤");
+                lore.add(" §8» §7Potions: §c" + matchPlayer.getLeftPotions());
             }
             lore.add(" ");
 
@@ -134,7 +134,7 @@ public class MatchOverviewPlayerMenu extends Menu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
                     " ",
-                    "§8┃ §7Effets :"
+                    "§8┃ §7Effets:"
             ));
             for (PotionEffect potionEffect : matchPlayer.getPotionEffects()) {
                 String duration = potionEffect.getDuration() > 99999 * 20L ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);

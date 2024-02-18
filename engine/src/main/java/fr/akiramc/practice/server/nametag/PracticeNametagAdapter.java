@@ -1,6 +1,7 @@
 package fr.akiramc.practice.server.nametag;
 
 import fr.akiramc.bukkit.nametag.BufferedNametag;
+import fr.akiramc.bukkit.nametag.HealthView;
 import fr.akiramc.bukkit.nametag.NametagAdapter;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
@@ -69,12 +70,12 @@ public class PracticeNametagAdapter implements NametagAdapter {
     }
 
     @Override
-    public boolean showHealthBelowName(Player player) {
+    public HealthView showHealthBelowName(Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
         if (practiceProfile.getMatch() == null) {
-            return false;
+            return null;
         }
 
-        return practiceProfile.getMatch().getKit().isShowHealth();
+        return practiceProfile.getMatch().getKit().isShowHealth() ? HealthView.HEALTH : null;
     }
 }

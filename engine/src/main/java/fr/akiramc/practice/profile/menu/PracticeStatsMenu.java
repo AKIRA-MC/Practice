@@ -49,7 +49,7 @@ public class PracticeStatsMenu extends Menu {
 
         buttons.put(10, new GlobalButton());
 
-        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison : §e" + season.getName()).toItemStack()));
+        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
 
         int i = 11;
         int j = 19;

@@ -38,11 +38,11 @@ public abstract class AbstractKitMenu extends Menu {
 
             List<String> lore = new ArrayList<>();
             if (isShowKitPlayers()) {
-                lore.add(" §8» §7En Fight : §e" + playingSize);
-                lore.add(" §8» §7En Queue : §e" + queueingSize);
+                lore.add(" §8» §7En Fight: §e" + playingSize);
+                lore.add(" §8» §7En Queue: §e" + queueingSize);
                 lore.add(" ");
             }
-            lore.add(isInQueue && isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§6§l» §eSélectionner ce kit");
+            lore.add(isInQueue && isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§f§l» §eSélectionner ce kit");
 
             ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack()).setAmount(isShowKitPlayers() ? playingSize + queueingSize : 1)
                     .setName("§6§l" + kit.getName()).setLore(lore);

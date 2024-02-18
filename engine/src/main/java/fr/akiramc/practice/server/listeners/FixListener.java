@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import fr.akiramc.practice.PracticeEngine;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -23,6 +24,16 @@ public class FixListener extends PacketListenerAbstract {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION ||
+                event.getPacketType() == PacketType.Play.Client.PLAYER_FLYING ||
+                event.getPacketType() == PacketType.Play.Client.PLAYER_POSITION_AND_ROTATION ||
+                event.getPacketType() == PacketType.Play.Client.KEEP_ALIVE
+        ) {
+            return;
+        }
+
+        Bukkit.broadcastMessage("Debug event is " + event.getPacketType().getName());
+
         if (event.getPacketType() != PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             return;
         }
@@ -38,7 +49,7 @@ public class FixListener extends PacketListenerAbstract {
         CraftWorld craftWorld = (CraftWorld) player.getWorld();
         org.bukkit.World bukkitWorld = player.getWorld();
         WorldServer world = craftWorld.getHandle();
-        EntityHuman human = ((CraftPlayer) player).getHandle();
+        EntityPlayer human = ((CraftPlayer) player).getHandle();
         MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false);
         if (movingObjectPosition == null) {
             return;

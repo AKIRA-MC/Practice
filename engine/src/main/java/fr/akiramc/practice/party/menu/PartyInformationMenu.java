@@ -55,8 +55,8 @@ public class PartyInformationMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + target.getName()).setDurability(3).setSkullOwner(target.getName()).setLore(
                     " ",
-                    "§8┃ §7Informations :",
-                    " §8» §7Rôle : §e" + (member.isLeader() ? "§cLeader" : "§7Membre"),
+                    "§8┃ §7Informations:",
+                    " §8» §7Rôle: §e" + (member.isLeader() ? "§cLeader" : "§7Membre"),
                     " "
             ).toItemStack();
         }

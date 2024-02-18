@@ -78,10 +78,10 @@ public class ArenaCommand {
             player.spigot().sendMessage(textComponent);
         }
         player.sendMessage("§7§m-----------------------------------");
-        TextComponent kitsComponent = new TextComponent(CC.prefix("§7Kits : §f" + arena.getKits().size()));
+        TextComponent kitsComponent = new TextComponent(CC.prefix("§7Kits: §f" + arena.getKits().size()));
         kitsComponent.setHoverEvent(CC.hover("§a" + String.join("§7, §a", arena.getKits().stream().map(Kit::getName).toArray(String[]::new))));
         player.spigot().sendMessage(kitsComponent);
-        player.sendMessage(CC.prefix("§7Break Blocks : §f" + arena.isCanBreakBlocks()));
+        player.sendMessage(CC.prefix("§7Break Blocks: §f" + arena.isCanBreakBlocks()));
         player.sendMessage("§7§m-----------------------------------");
     }
 
@@ -274,31 +274,31 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("§e" + arena.getName() + " §8(§e" + position + "§8) " + (arenaPosition.isValid() ? "§a✔" : "§c✘")));
         player.sendMessage("§7§m-----------------------------------");
 
-        TextComponent corner1Component = new TextComponent(CC.prefix("§7Corner 1 : §f" + arenaPosition.getCorner1().getBlockX() +
+        TextComponent corner1Component = new TextComponent(CC.prefix("§7Corner 1: §f" + arenaPosition.getCorner1().getBlockX() +
                 " " + arenaPosition.getCorner1().getBlockY() + " " + arenaPosition.getCorner1().getBlockZ()));
         corner1Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         corner1Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcorner1 " + arena.getName() + " " + position));
         player.spigot().sendMessage(corner1Component);
 
-        TextComponent corner2Component = new TextComponent(CC.prefix("§7Corner 2 : §f" + arenaPosition.getCorner2().getBlockX() +
+        TextComponent corner2Component = new TextComponent(CC.prefix("§7Corner 2: §f" + arenaPosition.getCorner2().getBlockX() +
                 " " + arenaPosition.getCorner2().getBlockY() + " " + arenaPosition.getCorner2().getBlockZ()));
         corner2Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         corner2Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcorner2 " + arena.getName() + " " + position));
         player.spigot().sendMessage(corner2Component);
 
-        TextComponent centerComponent = new TextComponent(CC.prefix("§7Center : §f" + arenaPosition.getCenter().getBlockX() +
+        TextComponent centerComponent = new TextComponent(CC.prefix("§7Center: §f" + arenaPosition.getCenter().getBlockX() +
                 " " + arenaPosition.getCenter().getBlockY() + " " + arenaPosition.getCenter().getBlockZ()));
         centerComponent.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         centerComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpcenter " + arena.getName() + " " + position));
         player.spigot().sendMessage(centerComponent);
 
-        TextComponent spawn1Component = new TextComponent(CC.prefix("§7Spawn 1 : §f" + arenaPosition.getSpawn1().getBlockX() +
+        TextComponent spawn1Component = new TextComponent(CC.prefix("§7Spawn 1: §f" + arenaPosition.getSpawn1().getBlockX() +
                 " " + arenaPosition.getSpawn1().getBlockY() + " " + arenaPosition.getSpawn1().getBlockZ()));
         spawn1Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         spawn1Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpspawn1 " + arena.getName() + " " + position));
         player.spigot().sendMessage(spawn1Component);
 
-        TextComponent spawn2Component = new TextComponent(CC.prefix("§7Spawn 2 : §f" + arenaPosition.getSpawn2().getBlockX() +
+        TextComponent spawn2Component = new TextComponent(CC.prefix("§7Spawn 2: §f" + arenaPosition.getSpawn2().getBlockX() +
                 " " + arenaPosition.getSpawn2().getBlockY() + " " + arenaPosition.getSpawn2().getBlockZ()));
         spawn2Component.setHoverEvent(CC.hover("§aCliquez pour vous téléporter"));
         spawn2Component.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/arena tpspawn2 " + arena.getName() + " " + position));

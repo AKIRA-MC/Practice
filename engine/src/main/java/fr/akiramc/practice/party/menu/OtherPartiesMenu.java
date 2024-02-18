@@ -71,12 +71,12 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
             lore.add(" ");
-            lore.add("§8┃ §eMembres :");
+            lore.add("§8┃ §eMembres:");
             for (PartyMember member : otherParty.getMembers()) {
                 lore.add(" §8» §7" + member.getName());
             }
             lore.add(" ");
-            lore.add("§6§l» §eCliquez pour défier cette partie");
+            lore.add("§f§l» §eCliquez pour défier cette partie");
 
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(otherParty.getLeader().getName())
                     .setLore(lore).setName("§6§l" + otherParty.getLeader().getName() + " §8(§e" + otherParty.getMembers().size() + "§8)").toItemStack();

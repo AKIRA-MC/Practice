@@ -64,19 +64,19 @@ public class EngineMatchHandler implements MatchHandler {
     public ItemStack getMatchOverviewItem(Match match) {
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
-                "§8┃ §7Informations :",
-                " §8» §7Date : §e" + TimeUtil.formatDate(match.getStartTime()),
-                " §8» §7Kit : §e" + match.getKit().getName(),
-                " §8» §7Arène : §e" + match.getArena().getName(),
-                " §8» §7Durée : §e" + TimeUtil.niceTimeOM(match.getDuration()),
+                "§8┃ §7Informations:",
+                " §8» §7Date: §e" + TimeUtil.formatDate(match.getStartTime()),
+                " §8» §7Kit: §e" + match.getKit().getName(),
+                " §8» §7Arène: §e" + match.getArena().getName(),
+                " §8» §7Durée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
                 " ",
-                "§8┃ §aGagnant :"
+                "§8┃ §aGagnant:"
         ));
         match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
 
         lore.add(" ");
-        lore.add("§8┃ §cPerdant :");
+        lore.add("§8┃ §cPerdant:");
         match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");
