@@ -96,7 +96,7 @@ public class MatchOverviewMenu extends Menu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
                     " ",
-                    "§8┃ §7Dégâts:",
+                    "§8┃ Dégâts:",
                     " §8» §7Dégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
                     " §8» §7Dégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤",
                     " ",
