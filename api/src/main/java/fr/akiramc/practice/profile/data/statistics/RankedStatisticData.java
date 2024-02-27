@@ -40,8 +40,4 @@ public interface RankedStatisticData {
     boolean isDownRankMatch();
 
     void setDownRankMatch(boolean downRankMatch);
-
-    int getRanking();
-
-    void setRanking(int place);
 }

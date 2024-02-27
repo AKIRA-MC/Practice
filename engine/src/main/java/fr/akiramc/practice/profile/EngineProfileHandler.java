@@ -12,7 +12,9 @@ import fr.akiramc.practice.profile.collection.ProfileDataCollection;
 import fr.akiramc.practice.profile.command.StatsCommand;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
+import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.profile.listener.ProfileListener;
 import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.ClientAPI;
@@ -40,6 +42,9 @@ public class EngineProfileHandler implements ProfileHandler {
 
     private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
 
+    private final Map<Kit, EloRanking> eloRankings = new HashMap<>();
+    private final EloRanking globalRanking;
+
     public EngineProfileHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -48,6 +53,11 @@ public class EngineProfileHandler implements ProfileHandler {
         HazelcastHandler hazelcastHandler = ClientAPI.getInstance().getHazelcastHandler();
         this.profileDataMap = hazelcastHandler.getMap(HazelcastHandler.PRACTICE_PROFILES);
         this.profileDataMap.clear();
+
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
+            this.eloRankings.put(kit, new EloRanking(practiceEngine, this, profileDataCollection, "rankedStatistics." + kit.getName() + ".elo"));
+        }
+        this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection, "globalElo");
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
@@ -86,34 +96,28 @@ public class EngineProfileHandler implements ProfileHandler {
     @Override
     public ProfileData loadProfileData(UUID uniqueId) {
         if (onlineProfilesData.containsKey(uniqueId)) {
-            System.out.println("Loading profile from java cache");
             return onlineProfilesData.get(uniqueId);
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            System.out.println("Loading profile from HZC");
             return profileDataMap.get(uniqueId);
         }
 
-        System.out.println("Loading profile from Mongo");
         return profileDataCollection.loadProfileData(uniqueId).block();
     }
 
     @Override
     public void loadProfileData(UUID uniqueId, Consumer<ProfileData> callback) {
         if (onlineProfilesData.containsKey(uniqueId)) {
-            System.out.println("Loading profile from java cache");
             callback.accept(onlineProfilesData.get(uniqueId));
             return;
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            System.out.println("Loading profile from HZC");
             profileDataMap.getAsync(uniqueId).thenAccept(callback);
             return;
         }
 
-        System.out.println("Loading profile from Mongo");
         profileDataCollection.loadProfileData(uniqueId).subscribe(engineProfileData -> {
             callback.accept(engineProfileData);
             profileDataMap.putAsync(uniqueId, engineProfileData);
@@ -130,26 +134,5 @@ public class EngineProfileHandler implements ProfileHandler {
 
     public void savePersistentProfileData(ProfileData profileData) {
         profileDataCollection.saveProfileData((EngineProfileData) profileData).subscribe();
-    }
-
-    @Getter
-    @NoArgsConstructor
-    @AllArgsConstructor
-    private class RankingData implements DataSerializable {
-        private UUID uniqueId;
-        private int elo;
-
-        @Override
-        public void writeData(ObjectDataOutput output) throws IOException {
-            output.writeLong(uniqueId.getMostSignificantBits());
-            output.writeLong(uniqueId.getLeastSignificantBits());
-            output.writeInt(elo);
-        }
-
-        @Override
-        public void readData(ObjectDataInput objectDataInput) throws IOException {
-            uniqueId = new UUID(objectDataInput.readLong(), objectDataInput.readLong());
-            elo = objectDataInput.readInt();
-        }
     }
 }

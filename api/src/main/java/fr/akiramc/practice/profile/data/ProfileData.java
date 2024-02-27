@@ -8,9 +8,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 public interface ProfileData {
     UUID getUniqueId();
@@ -49,7 +47,7 @@ public interface ProfileData {
 
     void setPlayTime(long playTime);
 
-    int getGlobalElo();
+    int calculateGlobalElo();
 
     int getGlobalMatches();
 
@@ -57,11 +55,11 @@ public interface ProfileData {
 
     int getGlobalRanking();
 
-    void setGlobalRanking(int place);
-
     void onWin(Match match, int eloChanges);
 
     void onLose(Match match, int eloChanges);
 
     void announceUpRank(Kit kit, int elo);
+
+    int getRanking(Kit kit);
 }

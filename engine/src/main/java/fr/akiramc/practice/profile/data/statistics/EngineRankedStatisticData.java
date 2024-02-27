@@ -3,6 +3,8 @@ package fr.akiramc.practice.profile.data.statistics;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
+import fr.akiramc.practice.PracticeEngine;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -23,7 +25,6 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
     private int downRankElo = 0;
     private boolean upRankMatch = false;
     private boolean downRankMatch = false;
-    private int ranking = 0;
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
@@ -37,7 +38,6 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         output.writeInt(downRankElo);
         output.writeBoolean(upRankMatch);
         output.writeBoolean(downRankMatch);
-        output.writeInt(ranking);
     }
 
     @Override
@@ -52,6 +52,5 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         downRankElo = input.readInt();
         upRankMatch = input.readBoolean();
         downRankMatch = input.readBoolean();
-        ranking = input.readInt();
     }
 }

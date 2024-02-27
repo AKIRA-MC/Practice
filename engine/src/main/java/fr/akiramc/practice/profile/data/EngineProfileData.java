@@ -41,8 +41,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     private int globalWinStreak = 0;
     private int globalHighestWinStreak = 0;
-    private int highestGlobalElo = 0;
-    private int globalRanking = 0;
+    private int globalElo = 1400;
+    private int highestGlobalElo = 1400;
 
     private long playTime = 0L;
 
@@ -123,7 +123,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     }
 
     @Override
-    public int getGlobalElo() {
+    public int calculateGlobalElo() {
         int elo = 0;
         int size = 0;
 
@@ -177,7 +177,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
-        int oldGlobalElo = this.getGlobalElo();
 
         RankedStatisticData stats = this.getStatistics(kit);
         if (stats.isDownRankMatch()) {
@@ -217,7 +216,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         if (this.globalWinStreak > this.globalHighestWinStreak) {
             this.globalHighestWinStreak = this.globalWinStreak;
         }
-        this.highestGlobalElo = Math.max(this.highestGlobalElo, this.getGlobalElo());
+        this.globalElo = this.calculateGlobalElo();
+        this.highestGlobalElo = Math.max(this.highestGlobalElo, this.globalElo);
         this.playTime += System.currentTimeMillis() - match.getStartTime();
     }
 
@@ -226,7 +226,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
-        int oldGlobalElo = this.getGlobalElo();
 
         RankedStatisticData stats = this.getStatistics(kit);
         if (stats.isUpRankMatch()) {
@@ -254,6 +253,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         stats.setMatches(stats.getMatches() + 1);
 
         this.globalWinStreak = 0;
+        this.globalElo = this.calculateGlobalElo();
         this.playTime += System.currentTimeMillis() - match.getStartTime();
     }
 
@@ -264,6 +264,16 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " + eloRank.getFullName() + " §favec le " +
                     "kit §6" + kit.getName() + "§f."));
         });
+    }
+
+    @Override
+    public int getRanking(Kit kit) {
+        return practiceEngine.getProfileHandler().getEloRankings().get(kit).getRanking(this.uniqueId);
+    }
+
+    @Override
+    public int getGlobalRanking() {
+        return practiceEngine.getProfileHandler().getGlobalRanking().getRanking(this.uniqueId);
     }
 
     @Override
@@ -305,8 +315,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         output.writeInt(globalWinStreak);
         output.writeInt(globalHighestWinStreak);
+        output.writeInt(globalElo);
         output.writeInt(highestGlobalElo);
-        output.writeInt(globalRanking);
         output.writeLong(playTime);
     }
 
@@ -349,8 +359,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         this.globalWinStreak = input.readInt();
         this.globalHighestWinStreak = input.readInt();
+        this.globalElo = input.readInt();
         this.highestGlobalElo = input.readInt();
-        this.globalRanking = input.readInt();
         this.playTime = input.readLong();
     }
 }

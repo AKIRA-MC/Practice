@@ -69,7 +69,7 @@ public class PracticeStatsMenu extends Menu {
     private class GlobalButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            int globalElo = profileData.getGlobalElo();
+            int globalElo = profileData.calculateGlobalElo();
             EloRank globalRank = EloRank.getRank(globalElo);
 
             int highestElo = profileData.getHighestGlobalElo();
@@ -103,15 +103,16 @@ public class PracticeStatsMenu extends Menu {
             int highestElo = stats.getHighestElo();
             EloRank highestRank = EloRank.getRank(highestElo);
             return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setLore(
-                    "§8» §7Ranking §8: §f" + stats.getRanking(),
-                    "§8» §7ELO §8: " + rank.getColor() + elo,
-                    "§8» §7Highest ELO §8: " + highestRank.getColor() + highestElo,
+                    "§8» §7Ranking: §f" + profileData.getRanking(kit),
+                    "§8» §7ELO: " + rank.getColor() + elo,
+                    "§8» §7Highest ELO: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8» §7Matches §8: §f" + stats.getMatches(),
-                    "§8» §7Victoires §8: §f" + stats.getWins(),
+                    "§8» §7Matches: §f" + stats.getMatches(),
+                    "§8» §7Victoires: §f" + stats.getWins(),
                     " ",
-                    "§8» §7Winstreak §8: §f" + stats.getWinStreak(),
-                    "§8» §7Best Winstreak §8: §f" + stats.getHighestWinStreak()
+                    "§8» §7Winstreak: §f" + stats.getWinStreak(),
+                    "§8» §7Best Winstreak: §f" + stats.getHighestWinStreak(),
+                    " "
             ).hideItemFlags().toItemStack();
         }
     }
