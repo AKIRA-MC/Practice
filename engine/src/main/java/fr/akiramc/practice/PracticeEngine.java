@@ -4,6 +4,7 @@ import fr.akiramc.practice.arena.EngineArenaHandler;
 import fr.akiramc.practice.duel.EngineDuelHandler;
 import fr.akiramc.practice.item.EngineItemHandler;
 import fr.akiramc.practice.kit.EngineKitHandler;
+import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
@@ -26,6 +27,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     private EnginePartyHandler partyHandler;
     private EngineDuelHandler duelHandler;
     private EngineItemHandler itemHandler;
+    private EngineLeaderboardHandler leaderboardHandler;
 
     @Override
     public void onEnable() {
@@ -40,6 +42,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         this.partyHandler = new EnginePartyHandler(this);
         this.duelHandler = new EngineDuelHandler(this);
         this.itemHandler = new EngineItemHandler(this);
+        this.leaderboardHandler = new EngineLeaderboardHandler(this);
     }
 
     @Override

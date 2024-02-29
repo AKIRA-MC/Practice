@@ -41,6 +41,10 @@ public class EloRanking {
         this.loadRankings();
     }
 
+    public RankingData getRankingData(int ranking) {
+        return rankingToUniqueId.get(ranking);
+    }
+
     private void loadRankings() {
         this.collection.findAll().sort((o1, o2) -> {
             int a = o1.getInteger(this.field);
@@ -149,7 +153,7 @@ public class EloRanking {
     @Getter
     @AllArgsConstructor
     @NoArgsConstructor
-    private class RankingData implements DataSerializable {
+    public static class RankingData implements DataSerializable {
         private UUID uniqueId;
         private int elo;
 

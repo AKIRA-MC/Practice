@@ -7,6 +7,7 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
@@ -20,9 +21,12 @@ import org.bukkit.event.entity.EntityRegainHealthEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 
@@ -99,6 +103,22 @@ public class MatchListener implements Listener {
         if (!match.getKit().isNaturalRegen() && (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN ||
                 event.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED)) {
             event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onConsume(PlayerItemConsumeEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        Match match = practiceProfile.getMatch();
+        ItemStack itemStack = event.getItem();
+
+        if (match != null && itemStack.getType() == Material.GOLDEN_APPLE && itemStack.hasItemMeta() && itemStack.getItemMeta().hasDisplayName()
+                && itemStack.getItemMeta().getDisplayName().equals("§6Golden Head")) {
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                player.removePotionEffect(PotionEffectType.REGENERATION);
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 9 * 20, 1, false, true));
+            }, 1L);
         }
     }
 

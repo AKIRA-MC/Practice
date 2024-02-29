@@ -4,6 +4,7 @@ import fr.akiramc.practice.arena.ArenaHandler;
 import fr.akiramc.practice.duel.DuelHandler;
 import fr.akiramc.practice.item.ItemHandler;
 import fr.akiramc.practice.kit.KitHandler;
+import fr.akiramc.practice.leaderboard.LeaderboardHandler;
 import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.party.PartyHandler;
 import fr.akiramc.practice.profile.ProfileHandler;
@@ -62,6 +63,10 @@ public class Practice {
         return implementation.getSeasonHandler();
     }
 
+    public static LeaderboardHandler getLeaderboardHandler() {
+        return implementation.getLeaderboardHandler();
+    }
+
     public interface Implementation {
         JavaPlugin getPlugin();
 
@@ -82,5 +87,7 @@ public class Practice {
         ItemHandler getItemHandler();
 
         SeasonHandler getSeasonHandler();
+
+        LeaderboardHandler getLeaderboardHandler();
     }
 }
