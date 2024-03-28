@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import fr.akiramc.practice.PracticeEngine;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.*;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
@@ -36,7 +37,6 @@ public class FixListener extends PacketListenerAbstract {
         }
 
         CraftWorld craftWorld = (CraftWorld) player.getWorld();
-        org.bukkit.World bukkitWorld = player.getWorld();
         WorldServer world = craftWorld.getHandle();
         EntityPlayer human = ((CraftPlayer) player).getHandle();
         MovingObjectPosition movingObjectPosition = getBucketMovingObject(world, human, false);
@@ -52,17 +52,17 @@ public class FixListener extends PacketListenerAbstract {
             int y = facePosition.getY();
             int z = facePosition.getZ();
 
-            if (holdingItemType == Material.WATER_BUCKET) {
-                world.setTypeUpdate(new BlockPosition(x, y, z), Blocks.WATER.getBlockData());
-                player.setItemInHand(new ItemStack(Material.BUCKET));
-                event.setCancelled(true);
-            } else if (holdingItemType == Material.LAVA_BUCKET) {
-                world.setTypeUpdate(new BlockPosition(x, y, z), Blocks.LAVA.getBlockData());
-                player.setItemInHand(new ItemStack(Material.BUCKET));
-                event.setCancelled(true);
-            } else if (holdingItemType == Material.BUCKET) {
-
-            }
+            Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                if (holdingItemType == Material.WATER_BUCKET) {
+                    world.setTypeUpdate(new BlockPosition(x, y, z), Blocks.WATER.getBlockData());
+                    player.setItemInHand(new ItemStack(Material.BUCKET));
+                    event.setCancelled(true);
+                } else if (holdingItemType == Material.LAVA_BUCKET) {
+                    world.setTypeUpdate(new BlockPosition(x, y, z), Blocks.LAVA.getBlockData());
+                    player.setItemInHand(new ItemStack(Material.BUCKET));
+                    event.setCancelled(true);
+                }
+            });
         }
     }
 

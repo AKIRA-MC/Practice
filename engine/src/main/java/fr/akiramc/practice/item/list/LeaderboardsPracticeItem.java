@@ -1,10 +1,13 @@
 package fr.akiramc.practice.item.list;
 
-import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
+import fr.akiramc.practice.item.PracticeItem;
+import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
+import fr.akiramc.practice.leaderboard.menu.LeaderboardsMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.season.Season;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -13,33 +16,29 @@ import java.util.Collection;
 import java.util.List;
 
 @RequiredArgsConstructor
-public class CreatePartyPracticeItem implements PracticeItem {
+public class LeaderboardsPracticeItem implements PracticeItem {
     private final PracticeEngine practiceEngine;
 
     @Override
     public Material getMaterial() {
-        return Material.NAME_TAG    ;
+        return Material.ITEM_FRAME;
     }
 
     @Override
     public String getName() {
-        return "§a§lCréer une Party";
+        return "§c§lLeaderboards";
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-        if (practiceProfile.getParty() != null) {
-            player.sendMessage(CC.error("Vous êtes déjà dans une party."));
-            return;
-        }
-
-        practiceEngine.getPartyHandler().createParty(player);
+        EngineLeaderboardHandler leaderboardHandler = practiceEngine.getLeaderboardHandler();
+        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        BukkitAPI.getMenuHandler().openMenu(player, new LeaderboardsMenu(practiceEngine, currentSeason, leaderboardHandler, true));
     }
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 4;
+        return 8;
     }
 
     @Override

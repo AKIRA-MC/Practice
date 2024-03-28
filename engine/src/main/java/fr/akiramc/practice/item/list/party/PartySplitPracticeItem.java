@@ -28,7 +28,7 @@ public class PartySplitPracticeItem implements PracticeItem {
 
     @Override
     public String getName() {
-        return "§e§lParty Split";
+        return "§6§lParty Split";
     }
 
     @Override
@@ -40,7 +40,7 @@ public class PartySplitPracticeItem implements PracticeItem {
 
         BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
-            public String getTitle(Player player) {
+            public String getPrePaginatedTitle(Player player) {
                 return "Party Split";
             }
 

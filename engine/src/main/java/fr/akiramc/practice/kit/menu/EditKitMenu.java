@@ -55,15 +55,19 @@ public class EditKitMenu extends Menu {
         if (savedInventory.isEmpty()) {
             player.getInventory().setContents(kit.getItems());
         } else {
-            savedInventory.forEach((integer, itemStack) -> {
-                for (ItemStack enchantedItem : enchantedItems) {
-                    if (enchantedItem.getType() == itemStack.getType() && enchantedItem.getDurability() == itemStack.getDurability()) {
-                        itemStack = new ItemBuilder(itemStack).addEnchantments(enchantedItem.getEnchantments()).toItemStack();
-                    }
-                }
-                player.getInventory().setItem(integer, itemStack);
-            });
+            getSavedInventoryOrDefault(player, enchantedItems, savedInventory);
         }
+    }
+
+    public static void getSavedInventoryOrDefault(Player player, List<ItemStack> enchantedItems, Map<Integer, ItemStack> savedInventory) {
+        savedInventory.forEach((integer, itemStack) -> {
+            for (ItemStack enchantedItem : enchantedItems) {
+                if (enchantedItem.getType() == itemStack.getType() && enchantedItem.getDurability() == itemStack.getDurability()) {
+                    itemStack = new ItemBuilder(itemStack).addEnchantments(enchantedItem.getEnchantments()).toItemStack();
+                }
+            }
+            player.getInventory().setItem(integer, itemStack);
+        });
     }
 
     @Override

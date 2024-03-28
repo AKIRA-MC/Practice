@@ -19,8 +19,8 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
     private int highestElo = 1400;
     private int wins = 0;
     private int matches = 0;
-    private long winStreak = 0;
-    private long highestWinStreak = 0;
+    private int winStreak = 0;
+    private int highestWinStreak = 0;
     private int upRankElo = 0;
     private int downRankElo = 0;
     private boolean upRankMatch = false;
@@ -32,8 +32,8 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         output.writeInt(highestElo);
         output.writeInt(wins);
         output.writeInt(matches);
-        output.writeLong(winStreak);
-        output.writeLong(highestWinStreak);
+        output.writeInt(winStreak);
+        output.writeInt(highestWinStreak);
         output.writeInt(upRankElo);
         output.writeInt(downRankElo);
         output.writeBoolean(upRankMatch);
@@ -46,8 +46,8 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         highestElo = input.readInt();
         wins = input.readInt();
         matches = input.readInt();
-        winStreak = input.readLong();
-        highestWinStreak = input.readLong();
+        winStreak = input.readInt();
+        highestWinStreak = input.readInt();
         upRankElo = input.readInt();
         downRankElo = input.readInt();
         upRankMatch = input.readBoolean();

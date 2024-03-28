@@ -38,7 +38,7 @@ public class DuelKitMenu extends SimpleKitMenu {
     }
 
     @Override
-    public String getTitle(Player player) {
+    public String getPrePaginatedTitle(Player player) {
         return "Duel " + targetProfile.getName();
     }
 }

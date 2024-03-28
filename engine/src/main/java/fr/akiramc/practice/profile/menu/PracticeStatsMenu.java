@@ -2,6 +2,7 @@ package fr.akiramc.practice.profile.menu;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -22,6 +23,7 @@ import java.util.Map;
 
 @RequiredArgsConstructor
 public class PracticeStatsMenu extends Menu {
+    private final Menu oldMenu;
     private final PracticeEngine practiceEngine;
     private final ProfileData profileData;
     private final Season season;
@@ -63,6 +65,10 @@ public class PracticeStatsMenu extends Menu {
             }
         }
 
+        if (oldMenu != null) {
+            buttons.put(0, new BackButton(oldMenu));
+        }
+
         return buttons;
     }
 
@@ -75,16 +81,16 @@ public class PracticeStatsMenu extends Menu {
             int highestElo = profileData.getHighestGlobalElo();
             EloRank highestRank = EloRank.getRank(highestElo);
             return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lGlobal").setLore(
-                    "§8» §7Ranking §8: §f" + profileData.getGlobalRanking(),
-                    "§8» §7ELO §8: " + globalRank.getColor() + globalElo,
-                    "§8» §7Highest ELO §8: " + highestRank.getColor() + highestElo,
+                    "§8» §7Ranking: §f" + profileData.getGlobalRanking(),
+                    "§8» §7ELO: " + globalRank.getColor() + globalElo,
+                    "§8» §7Highest ELO: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8» §7Matches §8: §f" + profileData.getGlobalMatches(),
-                    "§8» §7Victoires §8: §f" + profileData.getGlobalWins(),
+                    "§8» §7Matches: §f" + profileData.getGlobalMatches(),
+                    "§8» §7Victoires: §f" + profileData.getGlobalWins(),
                     " ",
-                    "§8» §7Winstreak §8: §f" + profileData.getGlobalWinStreak(),
-                    "§8» §7Best Winstreak §8: §f" + profileData.getGlobalHighestWinStreak(),
-                    "§8» §7Playtime §8: §f" + TimeUtil.compactedDuration(profileData.getPlayTime())
+                    "§8» §7Winstreak: §f" + profileData.getGlobalWinStreak(),
+                    "§8» §7Best Winstreak: §f" + profileData.getGlobalHighestWinStreak(),
+                    "§8» §7Playtime: §f" + TimeUtil.compactedDuration(profileData.getPlayTime())
             ).toItemStack();
         }
     }
@@ -111,8 +117,7 @@ public class PracticeStatsMenu extends Menu {
                     "§8» §7Victoires: §f" + stats.getWins(),
                     " ",
                     "§8» §7Winstreak: §f" + stats.getWinStreak(),
-                    "§8» §7Best Winstreak: §f" + stats.getHighestWinStreak(),
-                    " "
+                    "§8» §7Best Winstreak: §f" + stats.getHighestWinStreak()
             ).hideItemFlags().toItemStack();
         }
     }

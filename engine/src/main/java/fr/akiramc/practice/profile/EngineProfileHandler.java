@@ -1,9 +1,6 @@
 package fr.akiramc.practice.profile;
 
 import com.hazelcast.map.IMap;
-import com.hazelcast.nio.ObjectDataInput;
-import com.hazelcast.nio.ObjectDataOutput;
-import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.PracticeEngine;
@@ -12,23 +9,16 @@ import fr.akiramc.practice.profile.collection.ProfileDataCollection;
 import fr.akiramc.practice.profile.command.StatsCommand;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.profile.listener.ProfileListener;
-import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.hazelcast.HazelcastHandler;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
 
-import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 @Getter
@@ -55,9 +45,13 @@ public class EngineProfileHandler implements ProfileHandler {
         this.profileDataMap.clear();
 
         for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
-            this.eloRankings.put(kit, new EloRanking(practiceEngine, this, profileDataCollection, "rankedStatistics." + kit.getName() + ".elo"));
+            this.eloRankings.put(kit, new EloRanking(practiceEngine, this, profileDataCollection,
+                    profileData -> profileData.getStatistics(kit).getElo(),
+                    profileData -> profileData.getStatistics(kit).getMatches() > 0));
         }
-        this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection, "globalElo");
+        this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection,
+                ProfileData::calculateGlobalElo,
+                profileData -> profileData.getGlobalMatches() > 0);
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);

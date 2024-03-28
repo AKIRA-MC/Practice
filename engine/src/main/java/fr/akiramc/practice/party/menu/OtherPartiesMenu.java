@@ -33,6 +33,25 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
     }
 
     @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        if (practiceEngine.getPartyHandler().getParties().isEmpty()) {
+            buttons.put(40, new Button() {
+                @Override
+                public ItemStack getItem(Player player) {
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Party").setLore(
+                            "§7Il n'y a aucune party",
+                            "§7à afficher"
+                    ).toItemStack();
+                }
+            });
+        }
+
+        return buttons;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 

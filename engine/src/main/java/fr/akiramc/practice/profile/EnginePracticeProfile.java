@@ -1,6 +1,7 @@
 package fr.akiramc.practice.profile;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.scheduler.ActionRunnable;
 import fr.akiramc.bukkit.scheduler.Scheduler;
@@ -19,7 +20,9 @@ import fr.akiramc.practice.utils.Metadata;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Sound;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -42,6 +45,9 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private final List<EngineProfileQueue> queues = new ArrayList<>();
     private final Map<UUID, EngineDuelRequest> duelRequests = new HashMap<>();
+
+    private Kit leaderboardKit = null;
+    private Hologram leaderboardHologram = null;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
@@ -96,6 +102,7 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         bukkitPlayer.clearInventory();
+        player.setGameMode(GameMode.ADVENTURE);
 
         ItemHandler itemHandler = practiceEngine.getItemHandler();
         for (PracticeItem item : itemHandler.getItems()) {
@@ -154,6 +161,7 @@ public class EnginePracticeProfile implements PracticeProfile {
             return;
         }
 
+        showLeaderboard();
         player.teleport(practiceEngine.getServerHandler().getSpawnLocation());
     }
 
@@ -168,10 +176,11 @@ public class EnginePracticeProfile implements PracticeProfile {
         if (itemStack == null) {
             return;
         }
-        itemStack.setAmount(32);
+        itemStack.setAmount(64);
+        itemStack.addEnchantment(Enchantment.DURABILITY, 1);
 
         new Scheduler.Builder()
-                .asTimerTask(10)
+                .asTimerTask(3)
                 .addSupplierCanceller(() -> !player.isOnline())
                 .asTask(new ActionRunnable() {
                     private int i = 15;
@@ -191,9 +200,19 @@ public class EnginePracticeProfile implements PracticeProfile {
                                 .filter(entity -> entity instanceof Player)
                                 .map(entity -> (Player) entity)
                                 .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
-                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 80);
+                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 100);
                         i--;
                     }
                 }).run();
+    }
+
+    @Override
+    public void showLeaderboard() {
+        Player player = this.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        practiceEngine.getLeaderboardHandler().showLeaderboard(this, player);
     }
 }

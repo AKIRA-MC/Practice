@@ -3,6 +3,7 @@ package fr.akiramc.practice.match;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.ArenaPosition;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.entity.Player;
 
@@ -33,6 +34,8 @@ public interface Match {
     MatchTeam getTeamB();
 
     void setTeamB(MatchTeam teamB);
+
+    Collection<PracticeProfile> getSpectators();
 
     boolean isRanked();
 
@@ -65,4 +68,8 @@ public interface Match {
     String getId();
 
     int getEloChanges();
+
+    void addSpectator(PracticeProfile spectator);
+
+    void removeSpectator(PracticeProfile spectator, boolean newMatch);
 }

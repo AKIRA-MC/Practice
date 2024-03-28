@@ -10,15 +10,13 @@ import java.util.List;
 
 public enum Season {
     ONE(1, "I", List.of(
-            "AllStar",
-            "FinalUHC",
-            "HG",
-            "Diamond",
-            "NoDebuff",
+            "Légendes",
             "UHC",
-            "SkyWars",
-            "Towers",
-            "CaveUHC"
+            "NoDebuff",
+            "FinalUHC",
+            "Archer",
+            "CaveUHC",
+            "NetherUHC"
     ));
 
     private final int id;

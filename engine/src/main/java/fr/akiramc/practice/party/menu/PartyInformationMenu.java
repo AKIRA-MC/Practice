@@ -18,7 +18,7 @@ public class PartyInformationMenu extends ReducedPaginatedMenu {
     private final Party party;
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Informations sur la party";
     }
 
@@ -33,13 +33,13 @@ public class PartyInformationMenu extends ReducedPaginatedMenu {
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
         for (PartyMember member : party.getMembers()) {
-            Player player = member.getPlayer();
-            if (player != null) {
-                buttons.put(buttons.size(), new PartyMemberButton(member, player));
+            Player partyPlayer = member.getPlayer();
+            if (partyPlayer != null) {
+                buttons.put(buttons.size(), new PartyMemberButton(member, partyPlayer));
             }
         }
 

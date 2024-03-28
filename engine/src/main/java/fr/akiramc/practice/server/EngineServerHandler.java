@@ -2,9 +2,11 @@ package fr.akiramc.practice.server;
 
 import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.server.addons.ProfileInformationAddon;
 import fr.akiramc.practice.server.command.WorldCommand;
@@ -13,12 +15,20 @@ import fr.akiramc.practice.server.listeners.FixListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
+import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
+import fr.akiramc.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldCreator;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.PluginManager;
+import spg.lgdev.knockback.KnockbackCommand;
 
 @Getter
 public class EngineServerHandler implements ServerHandler {
@@ -43,13 +53,38 @@ public class EngineServerHandler implements ServerHandler {
         this.registerCommands();
         this.registerListeners();
 
-        PacketEvents.getAPI().getEventManager().registerListener(new FixListener(practiceEngine));
+        //PacketEvents.getAPI().getEventManager().registerListener(new FixListener(practiceEngine));
 
         // remove (it restores the imanity spigot knockback command)
-//        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-//            KnockbackCommand knockbackCommand = new KnockbackCommand();
-//            BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
-//        }, 4 * 20);
+        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+            KnockbackCommand knockbackCommand = new KnockbackCommand();
+            BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
+        }, 4 * 20);
+    }
+
+    public void attemptGameConnection(UHCServerData uhcServer, Player player) {
+        API.getExecutorService().execute(() -> {
+            Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
+            ProfileStaff staff = profile.getStaff();
+
+            if(staff.isStaff()) {
+                API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
+                return;
+            }
+
+            UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
+
+            if (blacklist != null) {
+                player.sendMessage("§8§m+------------------------------------+");
+                player.sendMessage(CC.error("Vous êtes actuellement blacklisté de ce serveur."));
+                player.sendMessage(" §8» §7Raison: §c" + blacklist.getReason());
+                player.sendMessage(" §8» §7Date: §c" + TimeUtil.formatDate(blacklist.getExecutedAt()));
+                player.sendMessage("§8§m+------------------------------------+");
+                return;
+            }
+
+            API.getProtocolHandler().sendPacket(new AddPlayerUHCQueuePacket(player.getUniqueId(), uhcServer.getId()));
+        });
     }
 
     private void registerCommands() {

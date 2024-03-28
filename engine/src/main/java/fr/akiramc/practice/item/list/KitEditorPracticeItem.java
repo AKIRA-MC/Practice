@@ -28,14 +28,14 @@ public class KitEditorPracticeItem implements PracticeItem {
 
     @Override
     public String getName() {
-        return "§f§lÉditeur de Kits";
+        return "§c§lÉditeur de Kits";
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
-            public String getTitle(Player player) {
+            public String getPrePaginatedTitle(Player player) {
                 return "Éditeur de Kits";
             }
 

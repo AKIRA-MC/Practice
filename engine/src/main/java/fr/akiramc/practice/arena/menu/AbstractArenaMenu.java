@@ -24,12 +24,12 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
     private final Menu oldMenu;
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Séléction de kit";
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
         for (Arena arena : practiceEngine.getArenaHandler().getArenas()) {

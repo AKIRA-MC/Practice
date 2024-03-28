@@ -1,6 +1,8 @@
 package fr.akiramc.practice.match.listener;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -10,16 +12,15 @@ import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Arrow;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.EntityRegainHealthEvent;
-import org.bukkit.event.entity.FoodLevelChangeEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -155,6 +156,11 @@ public class MatchListener implements Listener {
 
             offlinePlayerData.setZombie(zombie);
         }
+
+        if (practiceProfile.getSpectatingMatch() != null) {
+            Match match = practiceProfile.getSpectatingMatch();
+            match.removeSpectator(practiceProfile, false);
+        }
     }
 
     @EventHandler
@@ -166,11 +172,32 @@ public class MatchListener implements Listener {
             Match match = practiceProfile.getMatch();
             MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
 
+            event.setDroppedExp(0);
             event.setKeepInventory(true);
             event.setKeepLevel(true);
             event.setDeathMessage(null);
 
             matchPlayer.handleDeath(player, player.getKiller());
+        }
+    }
+
+    @EventHandler
+    public void onShoot(EntityDamageByEntityEvent event) {
+        if (!(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof Arrow arrow)
+                || !(arrow.getShooter() instanceof Player shooter)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        PracticeProfile shooterProfile = practiceEngine.getProfileHandler().getProfile(shooter.getUniqueId());
+        Match match = practiceProfile.getMatch();
+        if (match != null && match.equals(shooterProfile.getMatch())) {
+            double fullPlayerHealth = player.getHealth() + ((CraftPlayer) player).getHandle().getAbsorptionHearts();
+            fullPlayerHealth -= event.getFinalDamage();
+            if (fullPlayerHealth > 0) {
+                shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
+                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f."));
+            }
         }
     }
 

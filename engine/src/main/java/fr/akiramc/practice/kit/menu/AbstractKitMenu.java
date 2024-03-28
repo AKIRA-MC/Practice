@@ -1,7 +1,6 @@
 package fr.akiramc.practice.kit.menu;
 
 import fr.akiramc.bukkit.menu.Button;
-import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
@@ -15,18 +14,17 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-@RequiredArgsConstructor
-public abstract class AbstractKitMenu extends Menu {
-    protected final PracticeEngine practiceEngine;
+public interface AbstractKitMenu {
+    boolean isShowKitPlayers();
 
-    public abstract boolean isShowKitPlayers();
+    void onClick(Player player, Kit kit);
 
-    public abstract void onClick(Player player, Kit kit);
-
-    public abstract boolean isQueueMenu();
+    boolean isQueueMenu();
 
     @RequiredArgsConstructor
-    public class KitButton extends Button {
+    class KitButton extends Button {
+        private final PracticeEngine practiceEngine;
+        private final AbstractKitMenu abstractKitMenu;
         private final Kit kit;
 
         @Override
@@ -37,16 +35,16 @@ public abstract class AbstractKitMenu extends Menu {
             boolean isInQueue = practiceProfile.getQueue(kit) != null;
 
             List<String> lore = new ArrayList<>();
-            if (isShowKitPlayers()) {
+            if (abstractKitMenu.isShowKitPlayers()) {
                 lore.add(" §8» §7En Fight: §e" + playingSize);
                 lore.add(" §8» §7En Queue: §e" + queueingSize);
                 lore.add(" ");
             }
-            lore.add(isInQueue && isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§f§l» §eSélectionner ce kit");
+            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§f§l» §eSélectionner ce kit");
 
-            ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack()).setAmount(isShowKitPlayers() ? playingSize + queueingSize : 1)
+            ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack()).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
                     .setName("§6§l" + kit.getName()).setLore(lore);
-            if (isInQueue && isQueueMenu()) {
+            if (isInQueue && abstractKitMenu.isQueueMenu()) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
             }
             return itemBuilder.toItemStack();
@@ -54,7 +52,7 @@ public abstract class AbstractKitMenu extends Menu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            onClick(player, kit);
+            abstractKitMenu.onClick(player, kit);
         }
     }
 }

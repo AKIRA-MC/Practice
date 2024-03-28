@@ -10,4 +10,16 @@ public interface LeaderboardData {
     String getPrefix();
 
     int getElo();
+
+    int getHighestElo();
+
+    int getMatches();
+
+    int getWins();
+
+    int getWinStreak();
+
+    int getHighestWinStreak();
+
+    long getPlayedTime();
 }

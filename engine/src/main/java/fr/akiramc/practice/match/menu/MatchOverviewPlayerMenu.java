@@ -1,10 +1,10 @@
 package fr.akiramc.practice.match.menu;
 
-import fr.akiramc.bukkit.command.parameter.defaults.PotionType;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
+import fr.akiramc.bukkit.util.EffectUtils;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -138,7 +138,7 @@ public class MatchOverviewPlayerMenu extends Menu {
             ));
             for (PotionEffect potionEffect : matchPlayer.getPotionEffects()) {
                 String duration = potionEffect.getDuration() > 99999 * 20L ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);
-                lore.add(" §8» §6" + PotionType.TYPE_TO_NAME.get(potionEffect.getType()) + " " + (potionEffect.getAmplifier() + 1) +
+                lore.add(" §8» §6" + EffectUtils.TYPE_TO_NAME.get(potionEffect.getType()) + " " + (potionEffect.getAmplifier() + 1) +
                         " §8(§e" + duration + "§8)");
             }
             if (matchPlayer.getPotionEffects().isEmpty()) {

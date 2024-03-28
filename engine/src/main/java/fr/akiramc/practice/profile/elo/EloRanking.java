@@ -1,22 +1,21 @@
 package fr.akiramc.practice.profile.elo;
 
-import com.hazelcast.map.IMap;
-import com.hazelcast.nio.ObjectDataInput;
-import com.hazelcast.nio.ObjectDataOutput;
-import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.bson.Document;
+import lombok.Setter;
 
-import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.logging.Level;
 
 public class EloRanking {
@@ -24,19 +23,19 @@ public class EloRanking {
     private final EngineProfileHandler profileHandler;
 
     private final MongoCollection collection;
-    private final String field;
+    private final Function<EngineProfileData, Integer> function;
+    private final Predicate<EngineProfileData> validity;
 
-    private final IMap<Integer, RankingData> rankingToUniqueId;
-    private final IMap<UUID, Integer> uniqueIdToRanking;
+    private final Map<Integer, RankingData> rankingToUniqueId = new HashMap<>();
+    private final Map<UUID, Integer> uniqueIdToRanking = new HashMap<>();
 
-    public EloRanking(PracticeEngine practiceEngine, EngineProfileHandler profileHandler, MongoCollection collection, String field) {
+    public EloRanking(PracticeEngine practiceEngine, EngineProfileHandler profileHandler, MongoCollection collection,
+                      Function<EngineProfileData, Integer> function, Predicate<EngineProfileData> validity) {
         this.practiceEngine = practiceEngine;
         this.profileHandler = profileHandler;
         this.collection = collection;
-        this.field = field;
-
-        this.rankingToUniqueId = ClientAPI.getInstance().getHazelcastHandler().getMap("RANKING_TO_UNIQUE_ID_" + this.field.toUpperCase());
-        this.uniqueIdToRanking = ClientAPI.getInstance().getHazelcastHandler().getMap("UNIQUE_ID_TO_RANKING_" + this.field.toUpperCase());
+        this.function = function;
+        this.validity = validity;
 
         this.loadRankings();
     }
@@ -46,41 +45,42 @@ public class EloRanking {
     }
 
     private void loadRankings() {
-        this.collection.findAll().sort((o1, o2) -> {
-            int a = o1.getInteger(this.field);
-            int b = o2.getInteger(this.field);
+        List<EngineProfileData> sortedProfiles = this.collection.findAll(EngineProfileData.class).filter(this.validity).sort((profile1, profile2) -> {
+            int a = function.apply(profile1);
+            int b = function.apply(profile2);
             return Integer.compare(b, a);
-        }).subscribe(new Consumer<>() {
-            private int ranking = 1;
+        }).collectList().block();
 
-            @Override
-            public void accept(Document document) {
-                UUID uniqueId = UUID.fromString(document.getString("_id"));
-                int elo = document.getInteger(field);
+        if (sortedProfiles == null) {
+            return;
+        }
+        int ranking = 1;
+        for (EngineProfileData profileData : sortedProfiles) {
+            UUID uniqueId = profileData.getUniqueId();
+            int elo = function.apply(profileData);
 
-                rankingToUniqueId.put(ranking, new RankingData(uniqueId, elo));
-                uniqueIdToRanking.put(uniqueId, ranking);
-                ranking++;
-            }
-        });
+            rankingToUniqueId.put(ranking, new RankingData(uniqueId, elo));
+            uniqueIdToRanking.put(uniqueId, ranking);
+            ranking++;
+
+            System.out.println("loaded rank " + ranking + " for " + uniqueId + " with elo " + elo);
+        }
     }
 
     public int getRanking(UUID uniqueId) {
-        return uniqueIdToRanking.getOrDefault(uniqueId, -1);
+        return uniqueIdToRanking.getOrDefault(uniqueId, 0);
     }
 
     public void onEloChange(UUID uniqueId, int oldElo, int newElo) {
-        API.getExecutorService().execute(() -> {
-            try {
-                if (oldElo < newElo) {
-                    this.onEloWin(uniqueId, oldElo, newElo);
-                } else {
-                    this.onEloLoose(uniqueId, oldElo, newElo);
-                }
-            } catch (Exception e) {
-                API.getLogger().log(Level.SEVERE, e, () -> "An error occurred while updating the ranking");
+        try {
+            if (oldElo < newElo) {
+                this.onEloWin(uniqueId, oldElo, newElo);
+            } else {
+                this.onEloLoose(uniqueId, oldElo, newElo);
             }
-        });
+        } catch (Exception e) {
+            API.getLogger().log(Level.SEVERE, e, () -> "An error occurred while updating the ranking");
+        }
     }
 
     private void onEloWin(UUID uniqueId, int oldElo, int newElo) {
@@ -89,10 +89,12 @@ public class EloRanking {
         }
 
         int ranking = this.getRanking(uniqueId);
+        RankingData rankingData = rankingToUniqueId.get(ranking);
+        rankingData.setElo(newElo);
+
         if (ranking <= 1) {
             return;
         }
-        RankingData rankingData = rankingToUniqueId.get(ranking);
 
         int newRanking = ranking;
         while (true) {
@@ -102,12 +104,12 @@ public class EloRanking {
             }
 
             int otherRankingElo = otherRankingData.getElo();
-            if (newElo < otherRankingElo) {
+            if (newElo <= otherRankingElo) {
                 break;
             }
 
-            rankingToUniqueId.put(newRanking, rankingData);
-            uniqueIdToRanking.put(rankingData.getUniqueId(), newRanking);
+            rankingToUniqueId.put(newRanking - 1, rankingData);
+            uniqueIdToRanking.put(rankingData.getUniqueId(), newRanking - 1);
 
             rankingToUniqueId.put(newRanking, otherRankingData);
             uniqueIdToRanking.put(otherRankingData.getUniqueId(), newRanking);
@@ -123,10 +125,13 @@ public class EloRanking {
 
         int ranking = this.getRanking(uniqueId);
         int lastIndex = rankingToUniqueId.size();
+
+        RankingData rankingData = rankingToUniqueId.get(ranking);
+        rankingData.setElo(newElo);
+
         if (ranking >= lastIndex) {
             return;
         }
-        RankingData rankingData = rankingToUniqueId.get(ranking);
 
         int newRanking = ranking;
         while (true) {
@@ -136,12 +141,12 @@ public class EloRanking {
             }
 
             int otherRankingElo = otherRankingData.getElo();
-            if (newElo > otherRankingElo) {
+            if (newElo >= otherRankingElo) {
                 break;
             }
 
-            rankingToUniqueId.put(newRanking, rankingData);
-            uniqueIdToRanking.put(rankingData.getUniqueId(), newRanking);
+            rankingToUniqueId.put(newRanking + 1, rankingData);
+            uniqueIdToRanking.put(rankingData.getUniqueId(), newRanking + 1);
 
             rankingToUniqueId.put(newRanking, otherRankingData);
             uniqueIdToRanking.put(otherRankingData.getUniqueId(), newRanking);
@@ -151,23 +156,11 @@ public class EloRanking {
     }
 
     @Getter
+    @Setter
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class RankingData implements DataSerializable {
+    public static class RankingData {
         private UUID uniqueId;
         private int elo;
-
-        @Override
-        public void writeData(ObjectDataOutput output) throws IOException {
-            output.writeLong(uniqueId.getMostSignificantBits());
-            output.writeLong(uniqueId.getLeastSignificantBits());
-            output.writeInt(elo);
-        }
-
-        @Override
-        public void readData(ObjectDataInput objectDataInput) throws IOException {
-            this.uniqueId = new UUID(objectDataInput.readLong(), objectDataInput.readLong());
-            this.elo = objectDataInput.readInt();
-        }
     }
 }

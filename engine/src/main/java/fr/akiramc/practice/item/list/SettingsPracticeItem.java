@@ -1,0 +1,41 @@
+package fr.akiramc.practice.item.list;
+
+import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.item.ItemState;
+import fr.akiramc.practice.item.PracticeItem;
+import fr.akiramc.practice.profile.PracticeProfile;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+
+import java.util.Collection;
+import java.util.List;
+
+@RequiredArgsConstructor
+public class SettingsPracticeItem implements PracticeItem {
+    private final PracticeEngine practiceEngine;
+
+    @Override
+    public Material getMaterial() {
+        return Material.REDSTONE_COMPARATOR;
+    }
+
+    @Override
+    public String getName() {
+        return "§6§lParamètres";
+    }
+
+    @Override
+    public void onClick(PracticeProfile profile, Player player) {
+    }
+
+    @Override
+    public int getSlot(PracticeProfile profile, Player player) {
+        return 7;
+    }
+
+    @Override
+    public Collection<ItemState> getStates() {
+        return List.of(ItemState.NORMAL);
+    }
+}

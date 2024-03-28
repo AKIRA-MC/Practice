@@ -11,6 +11,7 @@ import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.match.command.MatchCommand;
+import fr.akiramc.practice.match.command.SpectatorCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
@@ -53,6 +54,7 @@ public class EngineMatchHandler implements MatchHandler {
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new MatchCommand(practiceEngine, this));
+        commandHandler.registerCommands(new SpectatorCommand(practiceEngine));
     }
 
     @Override
@@ -72,16 +74,16 @@ public class EngineMatchHandler implements MatchHandler {
                 " ",
                 "§8┃ §aGagnant:"
         ));
-        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName() +
+        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
 
         lore.add(" ");
         lore.add("§8┃ §cPerdant:");
-        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName() +
+        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");
 
-        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§e§lMatch " + match.getId()).setLore(lore);
+        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§6§lMatch " + match.getId()).setLore(lore);
         if (match.isRanked()) {
             builder.addEnchant(Enchantment.DURABILITY, 1);
         }
@@ -154,6 +156,7 @@ public class EngineMatchHandler implements MatchHandler {
     @Override
     public EngineMatch getMatch(Location location) {
         return this.matches.stream().filter(match -> match.getArena().getPositions().stream()
+                .filter(arenaPosition -> arenaPosition.getCenter().getWorld().equals(location.getWorld()))
                 .anyMatch(position -> position.getCenter().distance(location) <= 150)).findFirst().orElse(null);
     }
 
@@ -184,6 +187,9 @@ public class EngineMatchHandler implements MatchHandler {
         }
 
         EngineArena arena = practiceEngine.getArenaHandler().getRandomArena(kit);
+        if (arena == null) {
+            return;
+        }
         EngineArenaPosition position = arena.getFreePosition();
         if (position == null) {
             return;

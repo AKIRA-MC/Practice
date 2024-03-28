@@ -1,0 +1,102 @@
+package fr.akiramc.practice.leaderboard.menu;
+
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.Menu;
+import fr.akiramc.bukkit.menu.button.DisplayButton;
+import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
+import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.leaderboard.LeaderboardData;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
+import fr.akiramc.practice.profile.menu.PracticeStatsMenu;
+import fr.akiramc.practice.season.Season;
+import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
+import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+
+@RequiredArgsConstructor
+public class ListLeaderboardMenu extends PaginatedMenu {
+    private final PracticeEngine practiceEngine;
+    private final Season season;
+    private final Collection<LeaderboardData> globalLeaderboard;
+    private final String title;
+    private final Menu oldMenu;
+
+    @Override
+    public String getPrePaginatedTitle(Player player) {
+        return "Classement " + title;
+    }
+
+    @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        for (int i : new int[]{3, 5}) {
+            buttons.put(i, new GlassButton(0));
+        }
+
+        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
+
+        return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
+    }
+
+    @Override
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
+        Map<Integer, Button> buttons = new HashMap<>();
+
+        int i = 1;
+        for (LeaderboardData leaderboardData : globalLeaderboard) {
+            buttons.put(buttons.size(), new LeaderboardButton(leaderboardData, i));
+            i++;
+        }
+
+        return buttons;
+    }
+
+    @RequiredArgsConstructor
+    private class LeaderboardButton extends Button {
+        private final LeaderboardData leaderboardData;
+        private final int i;
+
+        @Override
+        public ItemStack getItem(Player player) {
+            EloRank eloRank = EloRank.getRank(leaderboardData.getElo());
+            EloRank highestRank = EloRank.getRank(leaderboardData.getHighestElo());
+            return new ItemBuilder(Material.SKULL_ITEM).setSkullOwner(leaderboardData.getUsername()).setDurability(SkullType.PLAYER.ordinal())
+                    .setName("§6§l" + leaderboardData.getUsername()).setLore(
+                            "§8» §7Ranking: §f" + i,
+                            "§8» §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
+                            "§8» §7Highest ELO: " + highestRank.getColor() + leaderboardData.getHighestElo(),
+                            " ",
+                            "§8» §7Matches: §f" + leaderboardData.getMatches(),
+                            "§8» §7Victoires: §f" + leaderboardData.getWins(),
+                            " ",
+                            "§8» §7Winstreak: §f" + leaderboardData.getWinStreak(),
+                            "§8» §7Best Winstreak: §f" + leaderboardData.getHighestWinStreak()
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            practiceEngine.getProfileHandler().loadProfileData(leaderboardData.getUniqueId(), profileData -> {
+                if (profileData != null) {
+                    BukkitAPI.getMenuHandler().openMenu(player, new PracticeStatsMenu(ListLeaderboardMenu.this, practiceEngine, profileData, season));
+                }
+            });
+        }
+    }
+}

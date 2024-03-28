@@ -30,7 +30,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private boolean requesting = false;
 
     @Override
-    public String getPrePaginatedTitle(Player p0) {
+    public String getPrePaginatedTitle(Player player) {
         return "Historique de " + name;
     }
 
@@ -88,9 +88,9 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 this.put(22, new Button() {
                     @Override
                     public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Material.BARRIER).setName("§c§lAucun Match").setLore(
-                                "§cIl semblerait qu'il n'y ait aucun",
-                                "§cmatch à afficher"
+                        return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Match").setLore(
+                                "§7Il n'y a aucun match",
+                                "§7à afficher"
                         ).toItemStack();
                     }
                 });
@@ -101,7 +101,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
     }
 
     @Override
-    public Map<Integer, Button> getAllPagesButtons(Player p0) {
+    public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
         for (UUID id : playedMatches) {

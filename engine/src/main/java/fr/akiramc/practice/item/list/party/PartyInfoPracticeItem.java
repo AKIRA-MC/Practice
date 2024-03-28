@@ -24,7 +24,7 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public String getName() {
-        return "§e§lInformations";
+        return "§6§lInformations";
     }
 
     @Override
@@ -34,7 +34,7 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 4;
+        return 5;
     }
 
     @Override

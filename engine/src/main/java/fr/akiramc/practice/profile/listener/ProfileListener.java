@@ -20,6 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -44,6 +45,11 @@ public class ProfileListener implements Listener {
 
         if (profileData == null) {
             profileData = new EngineProfileData(practiceEngine, uniqueId, name);
+            profileHandler.saveProfileData(profileData);
+        }
+
+        if (!profileData.getName().equals(name)) {
+            profileData.setName(name);
             profileHandler.saveProfileData(profileData);
         }
 
@@ -87,6 +93,14 @@ public class ProfileListener implements Listener {
             profile.setMatch(match);
 
             offlinePlayerData.getZombie().remove();
+
+            for (PracticeProfile spectator : match.getSpectators()) {
+                Player target = spectator.getPlayer();
+                if (target == null) {
+                    continue;
+                }
+                player.hidePlayer(target);
+            }
 
             Bukkit.getScheduler().runTaskLater(practiceEngine.getPlugin(), () -> {
                 for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
@@ -173,7 +187,7 @@ public class ProfileListener implements Listener {
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile == null || !profile.isPlaying()) {
+        if (event.getAction() != Action.PHYSICAL && profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
         }
     }

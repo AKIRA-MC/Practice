@@ -31,7 +31,7 @@ public class QueuePracticeItem implements PracticeItem {
 
     @Override
     public String getName() {
-        return "§c§lQueue";
+        return "§6§lQueue";
     }
 
     @Override
@@ -49,6 +49,11 @@ public class QueuePracticeItem implements PracticeItem {
 
             @Override
             public boolean isShowKitPlayers() {
+                return true;
+            }
+
+            @Override
+            public boolean isAutoUpdate() {
                 return true;
             }
 

@@ -1,10 +1,11 @@
 package fr.akiramc.practice.item;
 
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.list.CreatePartyPracticeItem;
-import fr.akiramc.practice.item.list.KitEditorPracticeItem;
-import fr.akiramc.practice.item.list.QueuePracticeItem;
+import fr.akiramc.practice.item.list.*;
 import fr.akiramc.practice.item.list.party.*;
+import fr.akiramc.practice.item.list.spectator.MatchesPracticeItem;
+import fr.akiramc.practice.item.list.spectator.SpecQuitPracticeItem;
+import fr.akiramc.practice.item.list.spectator.SpecTeleportPracticeItem;
 import fr.akiramc.practice.item.listeners.ItemListener;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.inventory.ItemStack;
@@ -30,12 +31,22 @@ public class EngineItemHandler implements ItemHandler {
         items.addAll(Arrays.asList(
                 new KitEditorPracticeItem(practiceEngine),
                 new CreatePartyPracticeItem(practiceEngine),
+                new NavigationPracticeItem(practiceEngine),
+                new LeaderboardsPracticeItem(practiceEngine),
+                new SettingsPracticeItem(practiceEngine),
+                new QueuePracticeItem(practiceEngine),
+
+                // party
                 new PartyInfoPracticeItem(practiceEngine),
                 new PartyLeavePracticeItem(practiceEngine),
                 new PartyDuelPracticeItem(practiceEngine),
                 new PartySplitPracticeItem(practiceEngine),
                 new PartyFFAPracticeItem(practiceEngine),
-                new QueuePracticeItem(practiceEngine)
+
+                // spectator
+                new MatchesPracticeItem(practiceEngine),
+                new SpecQuitPracticeItem(practiceEngine),
+                new SpecTeleportPracticeItem(practiceEngine)
         ));
     }
 
@@ -68,8 +79,6 @@ public class EngineItemHandler implements ItemHandler {
             return item.getStates().contains(ItemState.PARTY);
         }
 
-        return item.getStates().
-
-                contains(ItemState.NORMAL);
+        return item.getStates().contains(ItemState.NORMAL);
     }
 }

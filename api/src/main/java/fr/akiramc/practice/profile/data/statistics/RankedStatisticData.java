@@ -17,13 +17,13 @@ public interface RankedStatisticData {
 
     void setMatches(int matches);
 
-    long getWinStreak();
+    int getWinStreak();
 
-    void setWinStreak(long winStreak);
+    void setWinStreak(int winStreak);
 
-    long getHighestWinStreak();
+    int getHighestWinStreak();
 
-    void setHighestWinStreak(long highestWinStreak);
+    void setHighestWinStreak(int highestWinStreak);
 
     int getUpRankElo();
 

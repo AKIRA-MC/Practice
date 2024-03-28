@@ -12,11 +12,12 @@ import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.task.MatchTask;
+import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.profile.ProfileHandler;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
+import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -36,7 +37,7 @@ import java.util.*;
 @Getter
 @Setter
 public class EngineMatch implements Match, DataSerializable {
-    public static final DecimalFormat HEALTH_FORMAT = new DecimalFormat("##.#");
+    public static final DecimalFormat HEALTH_FORMAT = new DecimalFormat("#0.0");
 
     private transient PracticeEngine practiceEngine;
 
@@ -51,6 +52,8 @@ public class EngineMatch implements Match, DataSerializable {
 
     private transient EngineArenaPosition position;
     private transient MatchInteractionData interactionData = new MatchInteractionData(this);
+
+    private transient final List<PracticeProfile> spectators = new ArrayList<>();
 
     private EngineMatchTeam teamA;
     private EngineMatchTeam teamB;
@@ -93,6 +96,7 @@ public class EngineMatch implements Match, DataSerializable {
         teamB.writeData(output);
 
         output.writeBoolean(ranked);
+        output.writeInt(eloChanges);
         output.writeBoolean(isFFA);
 
         output.writeInt(duration);
@@ -113,6 +117,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.teamB.readData(input);
 
         this.ranked = input.readBoolean();
+        this.eloChanges = input.readInt();
         this.isFFA = input.readBoolean();
 
         this.duration = input.readInt();
@@ -146,8 +151,9 @@ public class EngineMatch implements Match, DataSerializable {
         String teamAMessage;
         String teamBMessage;
         if (isFFA) {
-            teamAMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
-            teamBMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
+            String defaultMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
+            teamAMessage = defaultMessage;
+            teamBMessage = defaultMessage;
         } else {
             MatchPlayer leaderAPlayer = teamA.getLeader();
             MatchPlayer leaderBPlayer = teamB.getLeader();
@@ -158,7 +164,7 @@ public class EngineMatch implements Match, DataSerializable {
 
             String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
 
-            String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer : leaderB.getRanks().getColor() + leaderB.getName();
+            String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer.getName() : leaderB.getRanks().getColor() + leaderB.getName();
             teamAMessage = String.format(
                     base,
                     teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
@@ -166,7 +172,7 @@ public class EngineMatch implements Match, DataSerializable {
                     arena.getName()
             );
 
-            String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer : leaderA.getRanks().getColor() + leaderA.getName();
+            String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer.getName() : leaderA.getRanks().getColor() + leaderA.getName();
             teamBMessage = String.format(
                     base,
                     teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
@@ -175,16 +181,11 @@ public class EngineMatch implements Match, DataSerializable {
             );
         }
 
-        for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
-            Player player = matchPlayer.getPlayer();
+        setupTeam(teamA, teamAMessage);
+        setupTeam(teamB, teamBMessage);
+    }
 
-            if (player != null) {
-                SitUtil.sit(player, false);
-                player.sendMessage(CC.prefix(teamAMessage));
-                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
-            }
-        }
-
+    private void setupTeam(EngineMatchTeam teamB, String teamBMessage) {
         for (MatchPlayer matchPlayer : teamB.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();
 
@@ -233,7 +234,6 @@ public class EngineMatch implements Match, DataSerializable {
 
         for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();
-
             if (player != null && !matchPlayer.isDead()) {
                 matchPlayer.setDeathInventory(player.getInventory().getContents());
                 matchPlayer.setDeathArmor(player.getInventory().getArmorContents());
@@ -256,6 +256,13 @@ public class EngineMatch implements Match, DataSerializable {
                     }
                 }
             }
+
+            for (PracticeProfile spectator : this.spectators) {
+                Player player = spectator.getPlayer();
+                if (player != null) {
+                    removeSpectator(spectator, false);
+                }
+            }
         }, 4 * 20);
 
         MatchTeam winningTeam = this.getWinningTeam();
@@ -265,13 +272,22 @@ public class EngineMatch implements Match, DataSerializable {
         }
 
         API.getExecutorService().execute(() -> {
-            ProfileHandler profileHandler = practiceEngine.getProfileHandler();
-            ProfileData winnerData = profileHandler.loadProfileData(winningTeam.getLeader().getUniqueId());
-            ProfileData loserData = profileHandler.loadProfileData(winningTeam.equals(this.teamA) ?
-                    this.teamB.getLeader().getUniqueId() : this.teamA.getLeader().getUniqueId());
+            EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
 
-            int eloChanges = practiceEngine.getMatchHandler().getEloChanges(winnerData.getElo(kit), loserData.getElo(kit));
+            ProfileData winnerData;
+            ProfileData loserData;
             if (this.ranked) {
+                winnerData = profileHandler.loadProfileData(winningTeam.getLeader().getUniqueId());
+                loserData = profileHandler.loadProfileData(winningTeam.equals(this.teamA) ?
+                        this.teamB.getLeader().getUniqueId() : this.teamA.getLeader().getUniqueId());
+
+                int winnerElo = winnerData.getElo(kit);
+                int loserElo = loserData.getElo(kit);
+                int eloChanges = practiceEngine.getMatchHandler().getEloChanges(winnerElo, loserElo);
+
+                int winnerGlobalElo = winnerData.calculateGlobalElo();
+                int loserGlobalElo = loserData.calculateGlobalElo();
+
                 this.eloChanges = eloChanges;
                 int elo = winnerData.getElo(kit);
                 int highestElo = winnerData.getStatistics(kit).getHighestElo();
@@ -287,7 +303,22 @@ public class EngineMatch implements Match, DataSerializable {
                 winnerData.onWin(this, eloChanges);
                 loserData.onLose(this, eloChanges);
                 profileHandler.saveProfileData(winnerData);
+                profileHandler.savePersistentProfileData(winnerData);
                 profileHandler.saveProfileData(loserData);
+                profileHandler.savePersistentProfileData(loserData);
+
+                EloRanking eloRanking = profileHandler.getEloRankings().get(kit);
+                if (eloRanking != null) {
+                    eloRanking.onEloChange(winnerData.getUniqueId(), winnerElo, winnerElo + eloChanges);
+                    eloRanking.onEloChange(loserData.getUniqueId(), loserElo, loserElo - eloChanges);
+                }
+
+                EloRanking globalRanking = profileHandler.getGlobalRanking();
+                globalRanking.onEloChange(winnerData.getUniqueId(), winnerGlobalElo, winnerData.calculateGlobalElo());
+                globalRanking.onEloChange(loserData.getUniqueId(), loserGlobalElo, loserData.calculateGlobalElo());
+            } else {
+                loserData = null;
+                winnerData = null;
             }
 
             if (isFFA) {
@@ -300,8 +331,8 @@ public class EngineMatch implements Match, DataSerializable {
                 this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
                         (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
             } else {
-                RankedStatisticData winnerStats = winnerData.getStatistics(kit);
-                RankedStatisticData loserStats = loserData.getStatistics(kit);
+                RankedStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
+                RankedStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
                 String winnerEloString = this.ranked ? " (" + winnerStats.getElo() + (winnerStats.isUpRankMatch() ? "*" : "") + ") " +
                         "(+" + eloChanges + ")" : "";
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
@@ -334,12 +365,26 @@ public class EngineMatch implements Match, DataSerializable {
                 player.sendMessage(text);
             }
         }
+
+        for (PracticeProfile spectator : this.spectators) {
+            Player player = spectator.getPlayer();
+            if (player != null) {
+                player.sendMessage(text);
+            }
+        }
     }
 
     @Override
     public void broadcast(TextComponent text) {
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             Player player = matchPlayer.getPlayer();
+            if (player != null) {
+                player.spigot().sendMessage(text);
+            }
+        }
+
+        for (PracticeProfile spectator : this.spectators) {
+            Player player = spectator.getPlayer();
             if (player != null) {
                 player.spigot().sendMessage(text);
             }
@@ -387,7 +432,7 @@ public class EngineMatch implements Match, DataSerializable {
                     matchPlayer.getName() + " §f" + deathReason));
             if (killer != null) {
                 message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
-                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§4❤§8)");
+                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§c❤§8)");
             }
             otherPlayer.sendMessage(message.toString());
         }
@@ -396,5 +441,44 @@ public class EngineMatch implements Match, DataSerializable {
     @Override
     public String getId() {
         return this.uniqueId.toString().substring(0, 6);
+    }
+
+    @Override
+    public void addSpectator(PracticeProfile spectator) {
+        Player player = spectator.getPlayer();
+        if (player != null) {
+            this.spectators.add(spectator);
+            spectator.setSpectatingMatch(this);
+
+            player.setAllowFlight(true);
+            player.setFlying(true);
+            player.teleport(position.getCenter().clone().add(0, 1, 0));
+            spectator.refreshInventory();
+
+            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+                Player matchPlayerPlayer = matchPlayer.getPlayer();
+                if (matchPlayerPlayer != null) {
+                    matchPlayerPlayer.hidePlayer(player);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void removeSpectator(PracticeProfile spectator, boolean newMatch) {
+        this.spectators.remove(spectator);
+        spectator.setSpectatingMatch(null);
+
+        Player player = spectator.getPlayer();
+        if (player != null) {
+            player.setAllowFlight(false);
+
+            if (!newMatch) {
+                spectator.teleportToSpawn();
+                spectator.refreshInventory();
+
+                Bukkit.getOnlinePlayers().forEach(onlinePlayer -> onlinePlayer.showPlayer(player));
+            }
+        }
     }
 }

@@ -45,6 +45,7 @@ public class StatsCommand {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(player, new PracticeStatsMenu(practiceEngine, profileData, Season.ONE));
+        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        BukkitAPI.getMenuHandler().openMenu(player, new PracticeStatsMenu(null, practiceEngine, profileData, currentSeason));
     }
 }

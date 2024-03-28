@@ -40,7 +40,7 @@ public class PartyFFAPracticeItem implements PracticeItem {
 
         BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
-            public String getTitle(Player player) {
+            public String getPrePaginatedTitle(Player player) {
                 return "Party FFA";
             }
 

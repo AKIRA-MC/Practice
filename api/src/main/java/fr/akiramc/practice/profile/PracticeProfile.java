@@ -65,4 +65,6 @@ public interface PracticeProfile {
     void clearQueues();
 
     void createUpRankAnimation(EloRank eloRank, Player player);
+
+    void showLeaderboard();
 }

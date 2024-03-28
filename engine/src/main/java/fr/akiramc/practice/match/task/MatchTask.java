@@ -4,9 +4,10 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.ArenaPosition;
+import fr.akiramc.practice.kit.menu.EditKitMenu;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -14,6 +15,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -65,6 +67,7 @@ public class MatchTask extends BukkitRunnable {
         PracticeProfile profile = matchPlayer.getProfile();
         BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
 
+        player.closeInventory();
         bukkitPlayer.clearInventory();
         profile.clearQueues();
 
@@ -72,18 +75,13 @@ public class MatchTask extends BukkitRunnable {
         if (savedInventory.isEmpty()) {
             player.getInventory().setContents(match.getKit().getItems());
         } else {
-            savedInventory.forEach((integer, itemStack) -> {
-                for (ItemStack enchantedItem : enchantedItems) {
-                    if (enchantedItem.getType() == itemStack.getType() && enchantedItem.getDurability() == itemStack.getDurability()) {
-                        itemStack = new ItemBuilder(itemStack).addEnchantments(enchantedItem.getEnchantments()).toItemStack();
-                    }
-                }
-                player.getInventory().setItem(integer, itemStack);
-            });
+            EditKitMenu.getSavedInventoryOrDefault(player, enchantedItems, savedInventory);
         }
 
         player.getInventory().setArmorContents(match.getKit().getArmor());
         player.teleport(toTeleport);
+        player.setGameMode(GameMode.SURVIVAL);
+
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             SitUtil.sit(player, true);
             player.updateInventory();
@@ -124,6 +122,21 @@ public class MatchTask extends BukkitRunnable {
                 player.setLevel((int) ((15000 - (System.currentTimeMillis() - lastPearl)) / 1000));
             }
         }
+
+        for (PracticeProfile spectator : match.getSpectators()) {
+            Player player = spectator.getPlayer();
+            if (player == null) {
+                match.removeSpectator(spectator, false);
+                continue;
+            }
+
+            ArenaPosition arena = match.getPosition();
+            if (!player.getWorld().equals(arena.getCenter().getWorld()) || player.getLocation().distance(arena.getCenter()) > 333) {
+                player.sendMessage(CC.error("Vous avez été téléporté au centre de l'arène car vous étiez trop loin"));
+                player.teleport(arena.getCenter());
+            }
+        }
+
         match.setDuration(match.getDuration() + 1);
     }
 }
