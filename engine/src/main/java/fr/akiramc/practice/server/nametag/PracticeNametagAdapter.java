@@ -40,6 +40,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
 
         Match match = practiceProfile.getMatch();
         MatchPlayer matchPlayer = match == null ? null : match.getMatchPlayer(player.getUniqueId());
+        Match spectatingMatch = practiceProfile.getSpectatingMatch();
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             Profile profile = API.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
@@ -57,6 +58,19 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 nametags.add(new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
                         otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
                 continue;
+            }
+
+            if (practiceProfile.isSpectating()) {
+                if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(spectatingMatch)) {
+                    MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
+                    String color = otherMatchPlayer.getTeam().equals(spectatingMatch.getTeamA()) ? "§a" : "§c";
+                    if (spectatingMatch.isFFA()) {
+                        color = "§c";
+                    }
+                    nametags.add(new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
+                            true, true, onlinePlayer.getName()));
+                    continue;
+                }
             }
 
             Rank rank = profile.getRanks().getActiveGrant().getRank();

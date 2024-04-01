@@ -19,6 +19,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.io.IOException;
@@ -184,7 +185,9 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             stats.setElo(stats.getElo() + eloChanges);
         } else if (stats.isUpRankMatch()) {
             if (stats.getElo() >= stats.getHighestElo()) {
-                this.announceUpRank(kit, stats.getElo());
+                this.announceUpRank(kit, stats.getElo(), true);
+            } else {
+                this.announceUpRank(kit, stats.getElo(), false);
             }
 
             stats.setUpRankMatch(false);
@@ -258,12 +261,22 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     }
 
     @Override
-    public void announceUpRank(Kit kit, int elo) {
-        API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
-            EloRank eloRank = EloRank.getRank(elo + 100);
-            Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " + eloRank.getFullName() + " §favec le " +
-                    "kit §6" + kit.getName() + "§f."));
-        });
+    public void announceUpRank(Kit kit, int elo, boolean highest) {
+        if (highest) {
+            API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
+                EloRank eloRank = EloRank.getRank(elo + 100);
+                Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " + eloRank.getFullName() + " §favec le " +
+                        "kit §6" + kit.getName() + "§f."));
+            });
+        }
+
+        Player player = Bukkit.getPlayer(this.uniqueId);
+        if (player == null) {
+            return;
+        }
+
+        EloRank eloRank = EloRank.getRank(elo);
+        player.sendMessage(CC.prefix("§fVous avez atteint le rang " + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
     }
 
     @Override

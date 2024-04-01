@@ -17,12 +17,16 @@ import java.util.List;
 public class EngineArena implements Arena {
     private final List<EngineKit> kits = new ArrayList<>();
     private final List<EngineArenaPosition> positions = new ArrayList<>();
+
     private String name;
     private Material icon;
     private short data;
     private transient ItemStack iconStack;
+
     private boolean canBreakBlocks = false;
     private String schematicName;
+
+    private boolean glassBorders = false;
 
     public EngineArena(String name, Material icon) {
         this.name = name;

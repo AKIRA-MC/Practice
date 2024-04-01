@@ -10,6 +10,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -25,6 +26,8 @@ import org.bukkit.potion.PotionEffectType;
 
 @RequiredArgsConstructor
 public class MatchDataListener implements Listener {
+    public static final int ENDER_PEARL_COOLDOWN = 15_000;
+
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
 
@@ -63,8 +66,8 @@ public class MatchDataListener implements Listener {
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
         if (event.getEntity() instanceof EnderPearl) {
-            if (matchPlayer.getLastPearl() + 15000 > System.currentTimeMillis()) {
-                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + 15000 - System.currentTimeMillis()) / 1000);
+            if (matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN > System.currentTimeMillis()) {
+                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN - System.currentTimeMillis()) / 1000);
 
                 event.setCancelled(true);
                 player.getInventory().addItem(new ItemStack(Material.ENDER_PEARL));
@@ -276,6 +279,11 @@ public class MatchDataListener implements Listener {
                 return;
             }
 
+            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(event.getBlock().getLocation())) {
+                event.setCancelled(true);
+                return;
+            }
+
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
         }
     }
@@ -330,7 +338,13 @@ public class MatchDataListener implements Listener {
                 return;
             }
 
-            match.getInteractionData().getPlacedBlocks().add(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation());
+            Block block = event.getBlockClicked().getRelative(event.getBlockFace());
+            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(block.getLocation())) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(block.getLocation());
         }
     }
 
@@ -346,7 +360,13 @@ public class MatchDataListener implements Listener {
                 return;
             }
 
-            match.getInteractionData().getPlacedBlocks().add(event.getBlockClicked().getRelative(event.getBlockFace()).getLocation());
+            Block block = event.getBlockClicked().getRelative(event.getBlockFace());
+            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(block.getLocation())) {
+                event.setCancelled(true);
+                return;
+            }
+
+            match.getInteractionData().getPlacedBlocks().add(block.getLocation());
         }
     }
 

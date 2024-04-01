@@ -20,6 +20,10 @@ public interface Arena {
 
     void setData(short data);
 
+    boolean isGlassBorders();
+
+    void setGlassBorders(boolean glassBorders);
+
     ItemStack getIconStack();
 
     Collection<Kit> getKits();

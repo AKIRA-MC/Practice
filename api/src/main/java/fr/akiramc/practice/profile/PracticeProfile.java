@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile;
 
+import com.google.common.collect.Lists;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.kit.Kit;
@@ -8,9 +9,11 @@ import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.profile.Profile;
+import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 public interface PracticeProfile {
@@ -67,4 +70,6 @@ public interface PracticeProfile {
     void createUpRankAnimation(EloRank eloRank, Player player);
 
     void showLeaderboard();
+
+    List<Location> getClientSideBlocks();
 }

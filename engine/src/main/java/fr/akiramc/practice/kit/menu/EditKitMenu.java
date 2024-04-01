@@ -75,6 +75,7 @@ public class EditKitMenu extends Menu {
         player.setItemOnCursor(null);
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
         profileData.saveInventory(kit, player.getInventory().getContents());
+        practiceEngine.getProfileHandler().saveProfileData(profileData);
         player.sendMessage(CC.prefix("§aVotre inventaire a été sauvegardé."));
 
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);

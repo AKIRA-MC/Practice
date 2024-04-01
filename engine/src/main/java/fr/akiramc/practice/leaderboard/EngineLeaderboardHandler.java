@@ -50,7 +50,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         commandHandler.registerCommands(new LeaderboardCommand(practiceEngine, this));
 
         World world = practiceEngine.getServerHandler().getWorld();
-        this.leaderboardsLocation = new Location(world, 15.5, 101, 12.5);
+        this.leaderboardsLocation = new Location(world, 15.5, 99.5, 12.5);
         this.teleportLeaderboardsLocation = new Location(world, 11.5, 99, 12.5, -90, 0);
 
         this.firstLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 0.5, 100.5, 29.5, -180, 0));
@@ -197,7 +197,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
 
             EngineLeaderboardData data = leaderboardDataList.get(i);
             EloRank eloRank = EloRank.getRank(data.getElo());
-            builder.line(new TextLine("§e" + (i + 1) + ". " + data.getPrefix() + data.getUsername() + " §8» " + eloRank.getColor() + data.getElo()));
+            builder.line(new TextLine("§f" + (i + 1) + "§8. " + data.getPrefix() + data.getUsername() + " §8» " + eloRank.getColor() + data.getElo()));
         }
         builder.line(new TextLine("§8§m+----------------------+"));
 

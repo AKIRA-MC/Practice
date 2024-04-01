@@ -135,9 +135,10 @@ public class ProfileListener implements Listener {
             }
         }
 
-        profileHandler.getProfiles().remove(player.getUniqueId());
+        profileHandler.saveProfileData(profileHandler.getProfileData(player.getUniqueId())) ;
         profileHandler.savePersistentProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
+        profileHandler.getProfiles().remove(player.getUniqueId());
     }
 
     @EventHandler
@@ -189,20 +190,6 @@ public class ProfileListener implements Listener {
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         if (event.getAction() != Action.PHYSICAL && profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
-    public void onDebugCommand(PlayerCommandPreprocessEvent event) {
-        Player player = event.getPlayer();
-        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile == null) {
-            return;
-        }
-        if (event.getMessage().equalsIgnoreCase("/debug")) {
-            event.setCancelled(true);
-            player.sendMessage("§CDEBUG STARTED");
-            profile.createUpRankAnimation(EloRank.GOLD, player);
         }
     }
 

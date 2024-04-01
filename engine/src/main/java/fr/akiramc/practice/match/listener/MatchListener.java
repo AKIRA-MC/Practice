@@ -1,5 +1,10 @@
 package fr.akiramc.practice.match.listener;
 
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
@@ -11,7 +16,10 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.EntityType;
@@ -32,9 +40,32 @@ import org.bukkit.potion.PotionEffectType;
 import java.util.ArrayList;
 
 @RequiredArgsConstructor
-public class MatchListener implements Listener {
+public class MatchListener extends PacketListenerAbstract implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
+
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+            WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
+            Player player = (Player) event.getPlayer();
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+            Vector3i blockPosition = wrapper.getBlockPosition();
+            if (blockPosition.getY() > 255) {
+                return;
+            }
+
+            Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
+            if (practiceProfile.getClientSideBlocks().contains(location)) {
+                event.setCancelled(true);
+
+                BlockFace blockFace = BlockFace.valueOf(wrapper.getFace().name());
+                Block placedBlock = location.getBlock().getRelative(blockFace);
+                player.sendBlockChange(placedBlock.getLocation(), placedBlock.getType(), placedBlock.getData());
+            }
+        }
+    }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {

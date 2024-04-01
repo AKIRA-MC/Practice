@@ -39,6 +39,8 @@ public class MatchTask extends BukkitRunnable {
     private final PracticeEngine practiceEngine;
     private final EngineMatch match;
 
+    private boolean hasEnderPearl = false;
+
     public MatchTask(PracticeEngine practiceEngine, EngineMatch match) {
         this.practiceEngine = practiceEngine;
         this.match = match;
@@ -57,6 +59,9 @@ public class MatchTask extends BukkitRunnable {
         for (MatchPlayer matchPlayer : match.getTeamB().getMatchPlayers()) {
             this.initPlayer(matchPlayer, match.getPosition().getSpawn2(), enchantedItems);
         }
+
+        hasEnderPearl = Arrays.stream(match.getKit().getItems())
+                .anyMatch(itemStack -> itemStack != null && itemStack.getType().name().contains("ENDER_PEARL"));
 
         this.runTaskTimer(practiceEngine, 0L, 20L);
     }
@@ -114,12 +119,14 @@ public class MatchTask extends BukkitRunnable {
             return;
         }
 
-        for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
-            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
-            Player player = matchPlayer.getPlayer();
-            long lastPearl = engineMatchPlayer.getLastPearl();
-            if (player != null && lastPearl != 0 && System.currentTimeMillis() - lastPearl < 15000) {
-                player.setLevel((int) ((15000 - (System.currentTimeMillis() - lastPearl)) / 1000));
+        if (hasEnderPearl) {
+            for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                Player player = matchPlayer.getPlayer();
+                long lastPearl = engineMatchPlayer.getLastPearl();
+                if (player != null && lastPearl != 0 && System.currentTimeMillis() - lastPearl < 15000) {
+                    player.setLevel((int) ((15000 - (System.currentTimeMillis() - lastPearl)) / 1000));
+                }
             }
         }
 

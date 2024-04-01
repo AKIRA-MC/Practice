@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import com.hazelcast.map.IMap;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -15,6 +16,7 @@ import fr.akiramc.practice.match.command.SpectatorCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
+import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
@@ -38,6 +40,7 @@ public class EngineMatchHandler implements MatchHandler {
     private final List<EngineMatch> matches = new ArrayList<>();
 
     private final QueueGlobalTask queueGlobalTask;
+    private final MatchGlassTask globalMatchGlassTask;
 
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
@@ -47,10 +50,13 @@ public class EngineMatchHandler implements MatchHandler {
         this.matchesMap.clear();
 
         this.queueGlobalTask = new QueueGlobalTask(practiceEngine, this);
+        this.globalMatchGlassTask = new MatchGlassTask(practiceEngine, this);
 
         PluginManager pluginManager = practiceEngine.getServer().getPluginManager();
         pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);
         pluginManager.registerEvents(new MatchDataListener(practiceEngine, this), practiceEngine);
+
+        PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this));
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new MatchCommand(practiceEngine, this));

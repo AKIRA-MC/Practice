@@ -1,6 +1,5 @@
 package fr.akiramc.practice.server;
 
-import com.github.retrooper.packetevents.PacketEvents;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -11,7 +10,6 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.server.addons.ProfileInformationAddon;
 import fr.akiramc.practice.server.command.WorldCommand;
 import fr.akiramc.practice.server.listeners.CancelListener;
-import fr.akiramc.practice.server.listeners.FixListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
@@ -53,8 +51,6 @@ public class EngineServerHandler implements ServerHandler {
         this.registerCommands();
         this.registerListeners();
 
-        //PacketEvents.getAPI().getEventManager().registerListener(new FixListener(practiceEngine));
-
         // remove (it restores the imanity spigot knockback command)
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
@@ -67,7 +63,7 @@ public class EngineServerHandler implements ServerHandler {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
 
-            if(staff.isStaff()) {
+            if (staff.isStaff()) {
                 API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
                 return;
             }

@@ -73,6 +73,16 @@ public class EloRanking {
 
     public void onEloChange(UUID uniqueId, int oldElo, int newElo) {
         try {
+            int ranking = this.getRanking(uniqueId);
+            if (ranking == 0) {
+                RankingData rankingData = new RankingData(uniqueId, newElo);
+                int lastPlace = rankingToUniqueId.size() + 1;
+                rankingToUniqueId.put(lastPlace, rankingData);
+                uniqueIdToRanking.put(uniqueId, lastPlace);
+                this.onEloWin(uniqueId, oldElo, newElo);
+                return;
+            }
+
             if (oldElo < newElo) {
                 this.onEloWin(uniqueId, oldElo, newElo);
             } else {

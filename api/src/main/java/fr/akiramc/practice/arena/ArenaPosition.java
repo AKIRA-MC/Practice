@@ -1,6 +1,9 @@
 package fr.akiramc.practice.arena;
 
+import fr.akiramc.bukkit.util.Cuboid;
 import org.bukkit.Location;
+
+import java.util.Collection;
 
 public interface ArenaPosition {
     Location getPasteLocation();
@@ -30,4 +33,8 @@ public interface ArenaPosition {
     boolean isValid();
 
     boolean isFree();
+
+    Cuboid getCuboid();
+
+    Collection<Location> getWalls();
 }

@@ -30,6 +30,11 @@ public class SpectatorMenu extends PaginatedMenu {
     }
 
     @Override
+    public boolean isAutoUpdate() {
+        return true;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 

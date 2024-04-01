@@ -38,6 +38,15 @@ public class ArenaCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
+    @SubCommand(names = "setglassborders", description = "Bordures de glass", weight = RankWeight.ADMIN)
+    public void setGlassBorders(Player player, @Param(name = "name") Arena arena) {
+        arena.setGlassBorders(!arena.isGlassBorders());
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez " + (arena.isGlassBorders() ? "§aactivé" : "§cdésactivé") +
+                "§f les bordures de glass de l'arène §e" + arena.getName() + "§f."));
+    }
+
     @SubCommand(names = "create", description = "Créer une arène", weight = RankWeight.ADMIN)
     public void createArena(Player player, @Param(name = "name") String name, @Param(name = "icon") Material icon,
                             @Param(name = "data", baseValue = "0") int data) {

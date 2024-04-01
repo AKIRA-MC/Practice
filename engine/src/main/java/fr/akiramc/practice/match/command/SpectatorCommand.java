@@ -65,6 +65,12 @@ public class SpectatorCommand {
 
     @Command(names = "matches")
     public void matchesCommand(Player player) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+        if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {
+            player.sendMessage(CC.error("Vous ne pouvez pas rejoindre un match en étant en jeu."));
+            return;
+        }
+
         BukkitAPI.getMenuHandler().openMenu(player, new SpectatorMenu(practiceEngine));
     }
 }

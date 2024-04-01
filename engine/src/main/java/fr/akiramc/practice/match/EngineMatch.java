@@ -303,9 +303,7 @@ public class EngineMatch implements Match, DataSerializable {
                 winnerData.onWin(this, eloChanges);
                 loserData.onLose(this, eloChanges);
                 profileHandler.saveProfileData(winnerData);
-                profileHandler.savePersistentProfileData(winnerData);
                 profileHandler.saveProfileData(loserData);
-                profileHandler.savePersistentProfileData(loserData);
 
                 EloRanking eloRanking = profileHandler.getEloRankings().get(kit);
                 if (eloRanking != null) {

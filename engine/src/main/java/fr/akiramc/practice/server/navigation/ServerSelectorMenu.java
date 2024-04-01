@@ -94,13 +94,13 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Material.BOW).setName("§6§lPractice").setLore(
+            return new ItemBuilder(Material.BOW).setName("§c§lPractice").setLore(
                     "§7Permet de s'entraîner contre",
                     "§7d'autres §ejoueurs§7 dans des",
                     "§7combats §bPvP§7.",
                     " ",
                     "§8┃ §8Practice: §fSaison 1",
-                    " §8» §7Kit AllStar (Héros)",
+                    " §8» §7Kit Légendes (Rôles)",
                     " §8» §7Des dizaines de kits",
                     " §8» §7Des parties classés",
                     " §8» §7et bien plus...",

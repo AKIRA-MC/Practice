@@ -29,8 +29,16 @@ public class LeaderboardFakeEntity {
     }
 
     public void updateFakeEntity(EngineLeaderboardData data, int place) {
+        if (!data.getUniqueId().equals(lastUniqueId)) {
+            if (fakeEntity != null) {
+                fakeEntity.remove();
+            }
+            fakeEntity = null;
+        }
+
         if (fakeEntity == null) {
             fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(location);
+            fakeEntity.setSkin(new Skin(data.getSkinValue(), data.getSkinSignature()));
         }
 
         EloRank eloRank = EloRank.getRank(data.getElo());
@@ -39,15 +47,11 @@ public class LeaderboardFakeEntity {
         ChatColor secondary = place == 1 ? ChatColor.DARK_AQUA : place == 2 ? ChatColor.GOLD : ChatColor.GRAY;
         if (hologram == null) {
             hologram = new HologramBuilder(location.clone().add(0, 2.1, 0))
-                    .line(new TextLine("§8» " + primary + "§lGlobal " + secondary + "§l#" + primary + "§l" + place +" §8«  "))
+                    .line(new TextLine("§8» " + primary + "§lGlobal " + secondary + "§l#" + primary + "§l" + place + " §8«  "))
                     .line(new TextLine("§c..."))
                     .build();
         }
         ((TextLine) hologram.getLine(1)).setText(data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor() + data.getElo() + "§8)");
-
-        if (lastUniqueId == null ||!lastUniqueId.equals(data.getUniqueId())) {
-            fakeEntity.setSkin(new Skin(data.getSkinValue(), data.getSkinSignature()));
-        }
 
         lastUniqueId = data.getUniqueId();
     }

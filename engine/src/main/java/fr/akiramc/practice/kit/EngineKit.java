@@ -17,8 +17,6 @@ public class EngineKit implements Kit {
     private short data;
     private String description;
 
-    private transient ItemStack iconStack;
-
     private boolean naturalRegen = false;
 
     private boolean ranked = false;

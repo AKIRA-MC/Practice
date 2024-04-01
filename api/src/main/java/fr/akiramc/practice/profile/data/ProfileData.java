@@ -59,7 +59,7 @@ public interface ProfileData {
 
     void onLose(Match match, int eloChanges);
 
-    void announceUpRank(Kit kit, int elo);
+    void announceUpRank(Kit kit, int elo, boolean highest);
 
     int getRanking(Kit kit);
 }
