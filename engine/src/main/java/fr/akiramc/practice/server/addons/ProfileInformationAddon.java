@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.coins.ProfileCoins;
 import fr.akiramc.shared.util.NumberUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -52,7 +53,8 @@ public class ProfileInformationAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return ChatColor.YELLOW + NumberUtils.coolFormat(profile.getCoins()) + " ⛁";
+                        ProfileCoins coins = profile.getCoins();
+                        return ChatColor.YELLOW + NumberUtils.coolFormat(coins.getCoins()) + " ⛁";
                     }
                 }
         );

@@ -9,6 +9,7 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.prestige.ProfilePrestige;
 import fr.akiramc.shared.rank.Rank;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -60,10 +61,11 @@ public class PracticeNametagAdapter implements NametagAdapter {
             }
 
             Rank rank = profile.getRanks().getActiveGrant().getRank();
+            ProfilePrestige prestige = profile.getPrestige();
 
             String prefixFormatted = rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "");
             nametags.add(new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
-                    alphabetRank.get(rank) + prefixFormatted, " §8[§71§8]", false, true, onlinePlayer.getName()));
+                    alphabetRank.get(rank) + prefixFormatted, " §8[§7" + prestige.getLevel() + "§8]", false, true, onlinePlayer.getName()));
         }
 
         return nametags;
