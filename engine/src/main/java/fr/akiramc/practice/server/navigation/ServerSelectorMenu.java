@@ -222,7 +222,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     .mapToInt(ServerData::getOnlinePlayers)
                     .sum();
 
-            return new ItemBuilder(Heads.LUFFY.createItemStack(player)).setName("§6§lWano UHC").setLore(
+            return new ItemBuilder(Heads.LUFFY.createItemStack(player)).setName("§6§lWano").setLore(
                     "§7Rejoignez tous les §eserveurs",
                     "§7organisés par la §bcommunauté§7.",
                     " ",
@@ -245,7 +245,7 @@ public class ServerSelectorMenu extends GlassMenu {
                     practiceEngine,
                     ServerSelectorMenu.this,
                     uhcServerData -> uhcServerData.getGameMode() == UHCGameMode.WANO,
-                    "Wano UHC"
+                    "Wano"
             ));
         }
     }
