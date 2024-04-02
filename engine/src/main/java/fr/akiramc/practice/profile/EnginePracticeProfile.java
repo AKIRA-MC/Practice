@@ -178,10 +178,10 @@ public class EnginePracticeProfile implements PracticeProfile {
     public void createUpRankAnimation(EloRank eloRank, Player player) {
         ItemStack itemStack = new ItemBuilder(eloRank.getItemStack()).setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack();
         new Scheduler.Builder()
-                .asTimerTask(5)
+                .asTimerTask(3)
                 .addSupplierCanceller(() -> !player.isOnline())
                 .asTask(new ActionRunnable() {
-                    private int i = 15 * 4;
+                    private int i = 15 * 3;
 
                     @Override
                     public void run() {
@@ -202,7 +202,7 @@ public class EnginePracticeProfile implements PracticeProfile {
                                 .filter(entity -> entity instanceof Player)
                                 .map(entity -> (Player) entity)
                                 .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
-                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 40);
+                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 70);
                         i--;
                     }
 
