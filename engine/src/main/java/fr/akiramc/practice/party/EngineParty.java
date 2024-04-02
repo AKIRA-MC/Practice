@@ -79,6 +79,7 @@ public class EngineParty implements Party {
             if (practiceProfile != null) {
                 practiceProfile.setParty(null);
                 if (practiceProfile.isInLobby()) {
+                    player.closeInventory();
                     practiceProfile.refreshInventory();
                 }
             }
