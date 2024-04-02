@@ -115,8 +115,7 @@ public class ServerSelectorMenu extends GlassMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            player.closeInventory();
-            API.getServerHandler().sendPlayer(player.getUniqueId(), "Practice-1");
+            player.sendMessage(CC.error("Vous êtes déjà connecté au Practice."));
         }
     }
 

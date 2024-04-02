@@ -259,7 +259,7 @@ public class EngineMatch implements Match, DataSerializable {
 
             for (PracticeProfile spectator : this.spectators) {
                 Player player = spectator.getPlayer();
-                if (player != null) {
+                if (player != null && spectator.getMatch() == null) {
                     removeSpectator(spectator, false);
                 }
             }
