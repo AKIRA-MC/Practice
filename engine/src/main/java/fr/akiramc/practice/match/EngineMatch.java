@@ -452,6 +452,7 @@ public class EngineMatch implements Match, DataSerializable {
             player.setFlying(true);
             player.teleport(position.getCenter().clone().add(0, 1, 0));
             spectator.refreshInventory();
+            spectator.clearQueues();
 
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player matchPlayerPlayer = matchPlayer.getPlayer();

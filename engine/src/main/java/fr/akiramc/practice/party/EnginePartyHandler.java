@@ -51,6 +51,7 @@ public class EnginePartyHandler implements PartyHandler {
         practiceProfile.setParty(party);
         practiceProfile.refreshInventory();
 
+        practiceProfile.clearQueues();
         this.addParty(party);
 
         player.sendMessage(CC.prefix("Vous venez de §acréer§f une §dparty§f."));
