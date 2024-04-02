@@ -6,11 +6,13 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.shared.API;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 
 public class MatchGlassTask {
     private final PracticeEngine practiceEngine;
@@ -20,7 +22,13 @@ public class MatchGlassTask {
         this.practiceEngine = practiceEngine;
         this.matchHandler = matchHandler;
 
-        BukkitAPI.getExecutorService().scheduleAtFixedRate(this::run, 0, 50, TimeUnit.MILLISECONDS);
+        BukkitAPI.getExecutorService().scheduleAtFixedRate(() -> {
+            try {
+                run();
+            } catch (Exception e) {
+                API.getLogger().log(Level.SEVERE, "An error occurred while executing the Match Glass Task:", e.fillInStackTrace());
+            }
+        }, 0, 50, TimeUnit.MILLISECONDS);
     }
 
     private void run() {
