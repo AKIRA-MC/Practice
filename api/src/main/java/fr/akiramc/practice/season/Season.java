@@ -16,7 +16,8 @@ public enum Season {
             "FinalUHC",
             "Archer",
             "CaveUHC",
-            "NetherUHC"
+            "NetherUHC",
+            "HG"
     ));
 
     private final int id;
