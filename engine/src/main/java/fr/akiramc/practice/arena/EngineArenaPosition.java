@@ -62,9 +62,7 @@ public class EngineArenaPosition implements ArenaPosition {
     public Collection<Location> getWalls() {
         if (walls == null) {
             Cuboid cuboid = new Cuboid(corner1, corner2);
-            walls = cuboid.getBlockList(true).stream()
-                    .filter(blockLocation -> !blockLocation.getBlock().getType().isSolid())
-                    .map(BlockLocation::getLocation).toList();
+            walls = cuboid.getBlockList(true).stream().map(BlockLocation::getLocation).toList();
         }
         return walls;
     }
