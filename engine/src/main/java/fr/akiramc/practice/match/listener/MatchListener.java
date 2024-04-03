@@ -28,6 +28,7 @@ import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -43,6 +44,24 @@ import java.util.ArrayList;
 public class MatchListener extends PacketListenerAbstract implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
+
+    @EventHandler
+    public void onExplode(ItemSpawnEvent event) {
+        Location location = event.getLocation();
+        for (Match match : matchHandler.getMatches()) {
+            EngineMatch engineMatch = (EngineMatch) match;
+            Location matchLocation = match.getPosition().getCenter();
+            if (matchLocation.getWorld().equals(location.getWorld()) && matchLocation.distance(location) <= 200) {
+                engineMatch.getInteractionData().getDroppedItems().add(event.getEntity());
+                break;
+            }
+        }
+    }
+
+    @EventHandler
+    public void onExplosion(BlockExplodeEvent event) {
+        event.setYield(event.getYield() * 2);
+    }
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
