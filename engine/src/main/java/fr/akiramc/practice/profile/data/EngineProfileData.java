@@ -184,11 +184,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             stats.setDownRankMatch(false);
             stats.setElo(stats.getElo() + eloChanges);
         } else if (stats.isUpRankMatch()) {
-            if (stats.getElo() >= stats.getHighestElo()) {
-                this.announceUpRank(kit, stats.getElo(), true);
-            } else {
-                this.announceUpRank(kit, stats.getElo(), false);
-            }
+            this.announceUpRank(kit, stats.getElo(), stats.getElo() >= stats.getHighestElo());
 
             stats.setUpRankMatch(false);
             stats.setElo(stats.getElo() + eloChanges + stats.getUpRankElo());
@@ -239,6 +235,12 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             stats.setDownRankMatch(false);
             stats.setElo(stats.getElo() - eloChanges - stats.getDownRankElo());
             stats.setDownRankElo(0);
+
+            Player player = Bukkit.getPlayer(this.uniqueId);
+            if (player != null) {
+                EloRank eloRank = EloRank.getRank(stats.getElo());
+                player.sendMessage(CC.prefix("§fVous avez downrank en §6" + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
+            }
         } else {
             int newElo = stats.getElo() - eloChanges;
             EloRank oldRank = EloRank.getRank(oldElo);
@@ -275,7 +277,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             return;
         }
 
-        EloRank eloRank = EloRank.getRank(elo);
+        EloRank eloRank = EloRank.getRank(elo + 100);
         player.sendMessage(CC.prefix("§fVous avez atteint le rang " + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
     }
 
