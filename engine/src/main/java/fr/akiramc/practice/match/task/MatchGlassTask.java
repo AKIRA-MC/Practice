@@ -9,6 +9,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 import java.util.concurrent.TimeUnit;
@@ -48,14 +49,19 @@ public class MatchGlassTask {
                     continue;
                 }
                 for (Location wall : match.getPosition().getWalls()) {
-                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 5) {
+                    Block block = wall.getBlock();
+                    if (block.getType().isSolid()) {
+                        continue;
+                    }
+
+                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 10) {
                         if (!profile.getClientSideBlocks().contains(wall)) {
                             profile.getClientSideBlocks().add(wall);
                             player.sendBlockChange(wall, Material.STAINED_GLASS.getId(), (byte) 3);
                         }
                     } else if (profile.getClientSideBlocks().contains(wall)) {
                         profile.getClientSideBlocks().remove(wall);
-                        player.sendBlockChange(wall, wall.getBlock().getTypeId(), wall.getBlock().getData());
+                        player.sendBlockChange(wall, block.getTypeId(), block.getData());
                     }
                 }
             }
