@@ -9,6 +9,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.server.addons.ProfileInformationAddon;
 import fr.akiramc.practice.server.command.WorldCommand;
+import fr.akiramc.practice.server.generator.VoidGenerator;
 import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
@@ -34,6 +35,7 @@ public class EngineServerHandler implements ServerHandler {
 
     private final World world;
     private final World arenasWorld;
+    private final World arenasNetherWorld;
 
     private final Location spawnLocation;
 
@@ -41,6 +43,7 @@ public class EngineServerHandler implements ServerHandler {
         this.practiceEngine = practiceEngine;
 
         this.arenasWorld = new WorldCreator("arenas").createWorld();
+        this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
         this.world = Bukkit.getWorld("world");
         this.spawnLocation = new Location(world, 0.5, 100.0, 0.5, 0, 0);
 
@@ -103,6 +106,14 @@ public class EngineServerHandler implements ServerHandler {
         world.setGameRuleValue("doMobSpawning", "false");
         world.setGameRuleValue("doFireTick", "false");
         world.setTime(6000);
+
+        for (World world : new World[]{arenasWorld, arenasNetherWorld}) {
+            world.setGameRuleValue("doDaylightCycle", "false");
+            world.setGameRuleValue("randomTickSpeed", "0");
+            world.setGameRuleValue("doMobSpawning", "false");
+            world.setGameRuleValue("doFireTick", "false");
+            world.setTime(6000);
+        }
     }
 
     private void registerNametagAdapter() {
@@ -112,7 +123,8 @@ public class EngineServerHandler implements ServerHandler {
     private void registerAddons() {
         ScoreboardHandler scoreboardHandler = BukkitAPI.getScoreboardHandler();
         Sidebar sidebar = scoreboardHandler.getSidebar(world);
-        scoreboardHandler.setSidebarMirror(world, Bukkit.getWorld("arenas"));
+        scoreboardHandler.setSidebarMirror(world, arenasWorld);
+        scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
 
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
     }
