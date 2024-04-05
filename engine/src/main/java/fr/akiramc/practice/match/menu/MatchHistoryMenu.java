@@ -123,34 +123,29 @@ public class MatchHistoryMenu extends PaginatedMenu {
     @Override
     public void onPostChangePage(Player player, int newPage) {
         API.getExecutorService().execute(() -> {
-            try {
-                int i = 0;
-                for (UUID id : new ArrayList<>(playedMatches)) {
-                    if (!isOnPage(i)) {
-                        i++;
-                        continue;
-                    }
-
-                    if (loadedMatches.containsKey(id)) {
-                        i++;
-                        continue;
-                    }
-
-                    requesting = true;
-                    Match match = practiceEngine.getMatchHandler().getMatch(id);
-                    if (!isValid(match)) {
-                        playedMatches.remove(id);
-                        requesting = false;
-                        continue;
-                    }
-
-                    loadedMatches.put(id, (EngineMatch) match);
-                    requesting = false;
+            int i = 0;
+            for (UUID id : new ArrayList<>(playedMatches)) {
+                if (!isOnPage(i)) {
                     i++;
+                    continue;
                 }
 
-            } catch (Exception e) {
-                e.printStackTrace();
+                if (loadedMatches.containsKey(id)) {
+                    i++;
+                    continue;
+                }
+
+                requesting = true;
+                Match match = practiceEngine.getMatchHandler().getMatch(id);
+                if (!isValid(match)) {
+                    playedMatches.remove(id);
+                    requesting = false;
+                    continue;
+                }
+
+                loadedMatches.put(id, (EngineMatch) match);
+                requesting = false;
+                i++;
             }
         });
     }
