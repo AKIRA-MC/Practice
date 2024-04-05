@@ -11,6 +11,7 @@ import fr.akiramc.practice.match.menu.MatchHistoryMenu;
 import fr.akiramc.practice.match.menu.MatchOverviewMenu;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
@@ -42,28 +43,5 @@ public class MatchCommand {
 
             BukkitAPI.getMenuHandler().openMenu(sender, new MatchOverviewMenu(practiceEngine, match, null));
         });
-    }
-
-    @Command(names = "matchhistory", async = true)
-    public void matchHistory(Player sender, @Param(name = "joueur", baseValue = "$self", completePlayers = true) String target) {
-        if (target.equals("$self")) {
-            target = sender.getName();
-        }
-
-        UUID id = API.getProfileHandler().getUniqueId(target);
-        if (id == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
-            return;
-        }
-
-        ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(id);
-        if (profileData == null) {
-            sender.sendMessage(CC.error("Ce joueur n'existe pas."));
-            return;
-        }
-
-        List<UUID> playedMatches = new ArrayList<>(profileData.getPlayedMatches());
-        Collections.reverse(playedMatches);
-        BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(practiceEngine, profileData.getName(), playedMatches));
     }
 }

@@ -109,31 +109,31 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public void loadMatch(UUID uuid, Consumer<Match> callback) {
-        System.out.println("Loading match " + uuid);
         if (matchesMap.containsKey(uuid)) {
-            System.out.println("Match " + uuid + " is already loaded.");
-            matchesMap.getAsync(uuid).thenAccept(engineMatch -> {
-                System.out.println("Found match " + uuid + " in cache.");
-                callback.accept(engineMatch);
-                System.out.println("Callback accepted.");
-            });
+            matchesMap.getAsync(uuid).thenAccept(callback);
         } else {
-            System.out.println("Match " + uuid + " is not loaded.");
             matchCollection.loadMatch(uuid).subscribe(engineMatch -> {
-                System.out.println("Found match " + uuid + " in database.");
                 if (engineMatch == null) {
-                    System.out.println("Match " + uuid + " is null.");
                     callback.accept(null);
-                    System.out.println("Callback accepted.");
                     return;
                 }
 
-                System.out.println("Match " + uuid + " is not null.");
                 matchesMap.putAsync(uuid, engineMatch);
-                System.out.println("Match " + uuid + " is now in cache.");
                 callback.accept(engineMatch);
-                System.out.println("Callback accepted.");
             });
+        }
+    }
+
+    @Override
+    public Match getMatch(UUID uuid) {
+        if (matchesMap.containsKey(uuid)) {
+            return matchesMap.get(uuid);
+        } else {
+            EngineMatch match = matchCollection.loadMatch(uuid).block();
+            if (match != null) {
+                matchesMap.putAsync(uuid, match);
+            }
+            return match;
         }
     }
 

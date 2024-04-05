@@ -22,6 +22,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class ListLeaderboardMenu extends PaginatedMenu {
@@ -92,11 +93,9 @@ public class ListLeaderboardMenu extends PaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            practiceEngine.getProfileHandler().loadProfileData(leaderboardData.getUniqueId(), profileData -> {
-                if (profileData != null) {
-                    BukkitAPI.getMenuHandler().openMenu(player, new PracticeStatsMenu(ListLeaderboardMenu.this, practiceEngine, profileData, season));
-                }
-            });
+            String name = leaderboardData.getUsername();
+            UUID uniqueId = leaderboardData.getUniqueId();
+            BukkitAPI.getMenuHandler().openMenu(player, new PracticeStatsMenu(ListLeaderboardMenu.this, uniqueId, name, season));
         }
     }
 }

@@ -22,6 +22,8 @@ public interface MatchHandler {
 
     void loadMatch(UUID uuid, Consumer<Match> callback);
 
+    Match getMatch(UUID uuid);
+
     Collection<Match> loadMatches(Collection<UUID> uuids);
 
     void saveMatch(Match match);

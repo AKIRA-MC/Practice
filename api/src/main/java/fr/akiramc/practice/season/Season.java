@@ -12,7 +12,6 @@ public enum Season {
     ONE(1, "I", List.of(
             "Légendes",
             "UHC",
-            "NoDebuff",
             "FinalUHC",
             "Archer",
             "CaveUHC",
