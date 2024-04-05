@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile.menu;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
@@ -14,23 +15,58 @@ import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 @RequiredArgsConstructor
 public class PracticeStatsMenu extends Menu {
-    private final Menu oldMenu;
     private final PracticeEngine practiceEngine;
-    private final ProfileData profileData;
+
+    private final Menu oldMenu;
+    private final UUID playerId;
+    private final String playerName;
+
+    private ProfileData profileData = null;
     private final Season season;
+
+    public PracticeStatsMenu(Menu oldMenu, UUID playerId, String playerName) {
+        this.oldMenu = oldMenu;
+        this.playerId = playerId;
+        this.playerName = playerName;
+        this.practiceEngine = PracticeEngine.getInstance();
+        this.season = practiceEngine.getSeasonHandler().getCurrentSeason();
+    }
+
+    public PracticeStatsMenu(Menu oldMenu, UUID playerId, String playerName, Season season) {
+        this.oldMenu = oldMenu;
+        this.playerId = playerId;
+        this.playerName = playerName;
+        this.practiceEngine = PracticeEngine.getInstance();
+        this.season = season;
+    }
+
+    @Override
+    public void onOpen(Player player) {
+        if (alreadyRequested) {
+            return;
+        }
+
+        alreadyRequested = true;
+        practiceEngine.getProfileHandler().loadProfileData(playerId, profileData1 -> {
+            this.profileData = profileData1;
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+        });
+    }
 
     @Override
     public String getTitle(Player player) {
-        return "Stats " + profileData.getName();
+        return "Stats " + playerName;
     }
 
     @Override
@@ -49,19 +85,22 @@ public class PracticeStatsMenu extends Menu {
             buttons.put(i, new GlassButton(15));
         }
 
-        buttons.put(10, new GlobalButton());
 
         buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
 
-        int i = 11;
-        int j = 19;
-        for (Kit kit : season.getKits()) {
-            if (kit.isRanked()) {
-                buttons.put(i, new KitButton(kit));
-                i++;
-            } else {
-                buttons.put(j, new KitButton(kit));
-                j++;
+        if (profileData != null) {
+            buttons.put(10, new GlobalButton());
+
+            int i = 11;
+            int j = 19;
+            for (Kit kit : season.getKits()) {
+                if (kit.isRanked()) {
+                    buttons.put(i, new KitButton(kit));
+                    i++;
+                } else {
+                    buttons.put(j, new KitButton(kit));
+                    j++;
+                }
             }
         }
 

@@ -23,11 +23,16 @@ import java.util.UUID;
 public class MatchHistoryMenu extends PaginatedMenu {
     private final PracticeEngine practiceEngine;
 
-    private final String name;
-    private final Collection<UUID> playedMatches;
+    private final Menu oldMenu;
+    private final Profile profile;
     private final Map<UUID, EngineMatch> loadedMatches = new HashMap<>();
     private boolean alreadyRequested = false;
     private boolean requesting = false;
+    public MatchHistoryMenu(Menu oldMenu, Profile profile) {
+        this.oldMenu = oldMenu;
+        this.profile = profile;
+        this.practiceEngine = PracticeEngine.getInstance();
+    }
 
     @Override
     public String getPrePaginatedTitle(Player player) {

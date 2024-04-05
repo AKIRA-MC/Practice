@@ -12,6 +12,7 @@ import fr.akiramc.practice.server.command.WorldCommand;
 import fr.akiramc.practice.server.generator.VoidGenerator;
 import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
+import fr.akiramc.practice.server.overrider.PracticeMenuOverrider;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -53,12 +54,17 @@ public class EngineServerHandler implements ServerHandler {
         this.registerUpdater();
         this.registerCommands();
         this.registerListeners();
+        this.registerOther();
 
         // remove (it restores the imanity spigot knockback command)
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
             BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
         }, 4 * 20);
+    }
+
+    private void registerOther() {
+        BukkitAPI.setMenuOverrider(new PracticeMenuOverrider(practiceEngine));
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
