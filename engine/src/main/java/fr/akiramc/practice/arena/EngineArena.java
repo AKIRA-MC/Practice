@@ -34,6 +34,11 @@ public class EngineArena implements Arena {
     }
 
     @Override
+    public String getFormattedName() {
+        return name.replace("_", " ");
+    }
+
+    @Override
     public Collection<Kit> getKits() {
         return Collections.unmodifiableCollection(kits);
     }

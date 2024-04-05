@@ -75,7 +75,7 @@ public class EngineMatchHandler implements MatchHandler {
                 "§8┃ Informations:",
                 " §8» §7Date: §e" + TimeUtil.formatDate(match.getStartTime()),
                 " §8» §7Kit: §e" + match.getKit().getName(),
-                " §8» §7Arène: §e" + match.getArena().getName(),
+                " §8» §7Arène: §e" + match.getArena().getFormattedName(),
                 " §8» §7Durée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
                 " ",
                 "§8┃ §aGagnant:"

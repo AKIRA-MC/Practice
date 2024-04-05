@@ -78,7 +78,7 @@ public class SpectatorMenu extends PaginatedMenu {
                     " §8» §7Type: " + type,
                     " §8» §7Joueurs: §e" + match.getMatchPlayers().size(),
                     " §8» §7Durée: §e" + TimeUtil.niceTime(match.getDuration()),
-                    " §8» §7Arène: §e" + match.getArena().getName(),
+                    " §8» §7Arène: §e" + match.getArena().getFormattedName(),
                     " "
             ));
             if (match.isFFA()) {

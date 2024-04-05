@@ -26,6 +26,8 @@ public interface Arena {
 
     ItemStack getIconStack();
 
+    String getFormattedName();
+
     Collection<Kit> getKits();
 
     void addKit(Kit kit);

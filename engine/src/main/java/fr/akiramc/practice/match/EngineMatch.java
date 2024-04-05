@@ -151,7 +151,7 @@ public class EngineMatch implements Match, DataSerializable {
         String teamAMessage;
         String teamBMessage;
         if (isFFA) {
-            String defaultMessage = "Le match FFA sur l'arène §e" + arena.getName() + "§f a débuté.";
+            String defaultMessage = "Le match FFA sur l'arène §e" + arena.getFormattedName() + "§f a débuté.";
             teamAMessage = defaultMessage;
             teamBMessage = defaultMessage;
         } else {
@@ -169,7 +169,7 @@ public class EngineMatch implements Match, DataSerializable {
                     base,
                     teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
                             leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderBData.getEloFormat(kit) : ""),
-                    arena.getName()
+                    arena.getFormattedName()
             );
 
             String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer.getName() : leaderA.getRanks().getColor() + leaderA.getName();
@@ -177,7 +177,7 @@ public class EngineMatch implements Match, DataSerializable {
                     base,
                     teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
                             leaderAFormat + (this.ranked ? " §favec un ranking de " + leaderAData.getEloFormat(kit) : ""),
-                    arena.getName()
+                    arena.getFormattedName()
             );
         }
 
