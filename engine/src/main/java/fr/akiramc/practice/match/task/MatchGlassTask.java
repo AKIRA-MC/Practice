@@ -11,6 +11,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.util.Vector;
 
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -18,6 +19,8 @@ import java.util.logging.Level;
 public class MatchGlassTask {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
+
+    private int timer = 0;
 
     public MatchGlassTask(PracticeEngine practiceEngine, EngineMatchHandler matchHandler) {
         this.practiceEngine = practiceEngine;
@@ -27,12 +30,14 @@ public class MatchGlassTask {
             try {
                 run();
             } catch (Exception e) {
-                API.getLogger().log(Level.SEVERE, "An error occurred while executing the Match Glass Task:", e.fillInStackTrace());
+                e.printStackTrace();
             }
         }, 0, 50, TimeUnit.MILLISECONDS);
     }
 
     private void run() {
+        timer++;
+
         for (Match match : matchHandler.getMatches()) {
             if (!match.getArena().isGlassBorders()) {
                 continue;
@@ -48,13 +53,19 @@ public class MatchGlassTask {
                 if (profile == null) {
                     continue;
                 }
+
+                if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(player.getLocation())) {
+                    Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(player.getLocation().toVector()).normalize();
+                    player.setVelocity(vector.multiply(0.5));
+                }
+
                 for (Location wall : match.getPosition().getWalls()) {
                     Block block = wall.getBlock();
                     if (block.getType().isSolid()) {
                         continue;
                     }
 
-                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 10) {
+                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 7) {
                         if (!profile.getClientSideBlocks().contains(wall)) {
                             profile.getClientSideBlocks().add(wall);
                             player.sendBlockChange(wall, Material.STAINED_GLASS.getId(), (byte) 3);
