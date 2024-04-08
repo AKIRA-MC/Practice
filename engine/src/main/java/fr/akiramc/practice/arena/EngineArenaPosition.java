@@ -8,7 +8,9 @@ import lombok.Setter;
 import org.bukkit.Location;
 
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -21,6 +23,8 @@ public class EngineArenaPosition implements ArenaPosition {
     private Location spawn1;
     private Location spawn2;
     private Location pasteLocation;
+
+    private transient Map<BlockLocation, Integer> highestY = new HashMap<>();
 
     private transient Cuboid cuboid;
     private transient List<Location> walls;
@@ -65,5 +69,29 @@ public class EngineArenaPosition implements ArenaPosition {
             walls = cuboid.getBlockList(true).stream().map(BlockLocation::getLocation).toList();
         }
         return walls;
+    }
+
+    @Override
+    public int getHighestY(Location location) {
+        BlockLocation blockLocation = new BlockLocation(location);
+        if (highestY.containsKey(blockLocation)) {
+            return highestY.get(blockLocation);
+        }
+
+        int highestY = getHighestYAt(location.getBlockX(), location.getBlockZ());
+        this.highestY.put(blockLocation, highestY);
+        return highestY;
+    }
+
+    private int getHighestYAt(int x, int y) {
+        int defaultY = this.center.getBlockY();
+
+        for (int i = defaultY + 10; i > defaultY - 10; i--) {
+            Location location = new Location(this.center.getWorld(), x, i, y);
+            if (location.getBlock().getType().isSolid()) {
+                return i;
+            }
+        }
+        return defaultY;
     }
 }

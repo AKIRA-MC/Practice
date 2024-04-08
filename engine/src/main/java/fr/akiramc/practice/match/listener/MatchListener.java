@@ -76,12 +76,37 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             }
 
             Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
+            BlockFace blockFace = wrapper.getFace() == com.github.retrooper.packetevents.protocol.world.BlockFace.OTHER ? BlockFace.SELF :
+                    BlockFace.valueOf(wrapper.getFace().name());
             if (practiceProfile.getClientSideBlocks().contains(location)) {
                 event.setCancelled(true);
 
-                BlockFace blockFace = BlockFace.valueOf(wrapper.getFace().name());
                 Block placedBlock = location.getBlock().getRelative(blockFace);
                 player.sendBlockChange(placedBlock.getLocation(), placedBlock.getType(), placedBlock.getData());
+                return;
+            }
+
+            Location actualLocation = location.getBlock().getRelative(blockFace).getLocation();
+            Match match = practiceProfile.getMatch();
+            if (match != null && match.getArena().getMaxHeight() != 0 && player.getItemInHand().getType().isSolid()) {
+                match.getPosition().getHighestY(new Location(actualLocation.getWorld(),
+                        actualLocation.getX(), 100, actualLocation.getZ()));
+            }
+        }
+
+
+    @EventHandler
+    public void onPlack(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        if (practiceProfile.getMatch() != null && practiceProfile.getMatch().getArena().getMaxHeight() > 0) {
+            Match match = practiceProfile.getMatch();
+            Location location = event.getBlock().getLocation();
+            int highestY = match.getPosition().getHighestY(new Location(location.getWorld(), location.getX(), 100, location.getZ()));
+            if (location.getY() > highestY + match.getArena().getMaxHeight()) {
+                event.setCancelled(true);
+                player.sendMessage(CC.error("Vous avez atteint la hauteur maximale de la map."));
             }
         }
     }

@@ -393,6 +393,14 @@ public class ArenaCommand {
                 "§f §8(§e" + position + "§8)."));
     }
 
+    @SubCommand(names = "setmaxheight", description = "Changer la hauteur maximale d'une arène", weight = RankWeight.ADMIN)
+    public void setMaxHeightOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "height") int height) {
+        arena.setMaxHeight(height);
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez changé la hauteur maximale de l'arène §e" + arena.getName() + "§f."));
+    }
+
     @SubCommand(names = "setschematic", description = "Changer le schéma d'une arène", weight = RankWeight.ADMIN)
     public void setSchematicOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
         arena.setSchematicName(schematicName);

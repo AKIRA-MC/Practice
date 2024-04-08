@@ -37,4 +37,6 @@ public interface ArenaPosition {
     Cuboid getCuboid();
 
     Collection<Location> getWalls();
+
+    int getHighestY(Location location);
 }

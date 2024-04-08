@@ -5,6 +5,7 @@ import fr.akiramc.practice.kit.Kit;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ public class EngineArena implements Arena {
     private Material icon;
     private short data;
     private transient ItemStack iconStack;
+    private int maxHeight = 0;
 
     private boolean canBreakBlocks = false;
     private String schematicName;

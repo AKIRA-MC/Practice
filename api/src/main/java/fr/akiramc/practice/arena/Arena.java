@@ -49,4 +49,8 @@ public interface Arena {
     String getSchematicName();
 
     void setSchematicName(String schematicName);
+
+    int getMaxHeight();
+
+    void setMaxHeight(int maxHeight);
 }
