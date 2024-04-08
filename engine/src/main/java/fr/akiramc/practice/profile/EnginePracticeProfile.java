@@ -51,8 +51,6 @@ public class EnginePracticeProfile implements PracticeProfile {
     private Kit leaderboardKit = null;
     private Hologram leaderboardHologram = null;
 
-    private final List<Location> clientSideBlocks = new ArrayList<>();
-
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
@@ -230,5 +228,15 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         practiceEngine.getLeaderboardHandler().showLeaderboard(this, player);
+    }
+
+    @Override
+    public List<Location> getClientSideBlocks() {
+        BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(this.uniqueId);
+        if (bukkitPlayer == null) {
+            return Collections.emptyList();
+        }
+
+        return bukkitPlayer.getClientSideBlocks();
     }
 }
