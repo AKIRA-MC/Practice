@@ -15,6 +15,7 @@ import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockFromToEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
@@ -50,6 +51,22 @@ public class MatchDataListener implements Listener {
         }
 
         match.getInteractionData().getProjectiles().add(projectile);
+    }
+
+    @EventHandler
+    public void onExplode(BlockExplodeEvent event) {
+        EngineMatch match = matchHandler.getMatch(event.getBlock().getLocation());
+        if (match != null) {
+            if (!match.isStarted()) {
+                event.setCancelled(true);
+            }
+
+            for (Block block : event.blockList()) {
+                match.getInteractionData().getPlacedBlocks().add(block.getLocation());
+            }
+        } else {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -339,7 +356,8 @@ public class MatchDataListener implements Listener {
             }
 
             Block block = event.getBlockClicked().getRelative(event.getBlockFace());
-            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(block.getLocation())) {
+            if (match.getArena().isGlassBorders() && (!match.getPosition().getCuboid().isInside(block.getLocation()) ||
+                    match.getPosition().getWalls().contains(block.getLocation()))) {
                 event.setCancelled(true);
                 return;
             }

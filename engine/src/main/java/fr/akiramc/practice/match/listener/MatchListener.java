@@ -3,8 +3,11 @@ package fr.akiramc.practice.match.listener;
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
@@ -29,6 +32,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
@@ -39,6 +43,8 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
 public class MatchListener extends PacketListenerAbstract implements Listener {
@@ -48,19 +54,51 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
     @EventHandler
     public void onExplode(ItemSpawnEvent event) {
         Location location = event.getLocation();
-        for (Match match : matchHandler.getMatches()) {
-            EngineMatch engineMatch = (EngineMatch) match;
-            Location matchLocation = match.getPosition().getCenter();
-            if (matchLocation.getWorld().equals(location.getWorld()) && matchLocation.distance(location) <= 200) {
-                engineMatch.getInteractionData().getDroppedItems().add(event.getEntity());
-                break;
-            }
+        EngineMatch match = matchHandler.getMatch(location);
+        if (match != null) {
+            match.getInteractionData().getDroppedItems().add(event.getEntity());
+        } else {
+            event.getEntity().remove();
+        }
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        if (event.getCause().name().contains("EXPLOSION")) {
+            event.setDamage(event.getDamage() * 1.5);
         }
     }
 
     @EventHandler
     public void onExplosion(BlockExplodeEvent event) {
-        event.setYield(event.getYield() * 2);
+        Location location = event.getBlock().getLocation();
+        EngineMatch match = matchHandler.getMatch(location);
+        if (match != null) {
+            BukkitAPI.getExecutorService().schedule(() -> {
+                for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                    Player player = matchPlayer.getPlayer();
+                    if (player == null) {
+                        continue;
+                    }
+
+                    PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+                    Iterator<Location> clientSideBlocks = practiceProfile.getClientSideBlocks().iterator();
+                    while (clientSideBlocks.hasNext()) {
+                        Location clientSideBlock = clientSideBlocks.next();
+                        if (clientSideBlock.getWorld().equals(location.getWorld()) && clientSideBlock.distance(location) <= 8) {
+                            Block block = clientSideBlock.getBlock();
+                            player.sendBlockChange(clientSideBlock, block.getType(), block.getData());
+                            clientSideBlocks.remove();
+                        }
+                    }
+                }
+            }, 100, TimeUnit.MILLISECONDS);
+        }
     }
 
     @Override
@@ -94,6 +132,21 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             }
         }
 
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
+            WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
+            Player player = (Player) event.getPlayer();
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+            if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING) {
+                Vector3i blockPosition = wrapper.getBlockPosition();
+                Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
+                if (practiceProfile.getClientSideBlocks().contains(location)) {
+                    event.setCancelled(true);
+                    player.sendBlockChange(location, Material.STAINED_GLASS, (byte) 3);
+                }
+            }
+        }
+    }
 
     @EventHandler
     public void onPlack(BlockPlaceEvent event) {
