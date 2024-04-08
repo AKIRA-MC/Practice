@@ -8,7 +8,7 @@ public enum EloRank {
     SILVER(Integer.MIN_VALUE, 1499, ChatColor.GRAY, "Silver", null),
     GOLD(1500, 1599, ChatColor.GOLD, "Gold", new ItemStack(Material.GOLD_INGOT)),
     EMERALD(1600, 1699, ChatColor.GREEN, "Emerald", new ItemStack(Material.EMERALD)),
-    SAPPHIRE(1700, 1799, ChatColor.DARK_AQUA, "Sapphire", new ItemStack(Material.INK_SACK, 1, (short) 4)),
+    SAPPHIRE(1700, 1799, ChatColor.BLUE, "Sapphire", new ItemStack(Material.INK_SACK, 1, (short) 4)),
     DIAMOND(1800, 1899, ChatColor.AQUA, "Diamond", new ItemStack(Material.DIAMOND)),
     MASTER(1900, 1999, ChatColor.RED, "Master", new ItemStack(Material.INK_SACK, 1, (short) 1)),
     GRANDMASTER(2000, Integer.MAX_VALUE, ChatColor.DARK_RED, "Grandmaster", new ItemStack(Material.NETHER_STAR));
