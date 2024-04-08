@@ -48,6 +48,7 @@ public class EngineMatch implements Match, DataSerializable {
     private EngineArena arena;
 
     private transient MatchTask matchTask;
+
     private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
 
     private transient EngineArenaPosition position;
@@ -82,6 +83,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.ranked = ranked;
         this.isFFA = isFFA;
         this.matchTask = new MatchTask(practiceEngine, this);
+
     }
 
     @Override
@@ -257,7 +259,7 @@ public class EngineMatch implements Match, DataSerializable {
                 }
             }
 
-            for (PracticeProfile spectator : this.spectators) {
+            for (PracticeProfile spectator : new ArrayList<>(this.spectators)) {
                 Player player = spectator.getPlayer();
                 if (player != null && spectator.getMatch() == null) {
                     removeSpectator(spectator, false);
