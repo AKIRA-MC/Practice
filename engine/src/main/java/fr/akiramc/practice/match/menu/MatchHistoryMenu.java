@@ -147,6 +147,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 requesting = false;
                 i++;
             }
+            autoUpdate(player);
         });
     }
 
@@ -207,9 +208,9 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         buttons.put(3, new ReverseOrderButton());
         buttons.put(4, new OnlyCompetitiveButton());
-        buttons.put(5, new SearchPlayerButton());
+        buttons.put(5, new OnlyKitButton());
 
-        buttons.put(8, new OnlyKitButton());
+        buttons.put(8, new SearchPlayerButton());
 
         return buttons;
     }
@@ -315,7 +316,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private class OnlyKitButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.GOLD_AXE).setName("§6§lFiltrer par kit").setLore(
+            return new ItemBuilder(Material.HOPPER).setName("§6§lFiltrer par kit").setLore(
                     "§7Permet de §afiltrer§7 les matchs",
                     "§7pour n'afficher que les matchs",
                     "§7avec un kit spécifique",
