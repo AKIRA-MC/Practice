@@ -64,6 +64,11 @@ public class QueuePracticeItem implements PracticeItem {
                 ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
                 ProfileSettings profileSettings = profileData.getSettings();
 
+                if (!profile.isInLobby()) {
+                    player.sendMessage(CC.error("Vous devez être dans le lobby pour rejoindre une queue."));
+                    return;
+                }
+
                 if (queue == null) {
                     profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
                     player.sendMessage(CC.prefix("Vous avez §arejoint§f la queue du kit §a" + kit.getName()));
