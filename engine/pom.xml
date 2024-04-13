@@ -43,7 +43,7 @@
         <dependency>
             <groupId>spg.lgdev</groupId>
             <artifactId>ispigot-parent</artifactId>
-            <version>1.8.8-R0.1-SNAPSHOT</version>
+            <version>1.8.8-R0.1</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
