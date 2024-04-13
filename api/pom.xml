@@ -16,4 +16,11 @@
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
+
+    <distributionManagement>
+        <repository>
+            <id>akira-repos-api</id>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+        </repository>
+    </distributionManagement>
 </project>

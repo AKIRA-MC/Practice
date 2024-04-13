@@ -19,6 +19,25 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
+    <distributionManagement>
+        <repository>
+            <id>akira-repos-api</id>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+        </repository>
+    </distributionManagement>
+
+    <repositories>
+        <repository>
+            <id>mincats-repo</id>
+            <name>Mincats Repositories</name>
+            <url>https://repo.mincats.eu/mirrors</url>
+        </repository>
+        <repository>
+            <id>akira-repos-api</id>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+        </repository>
+    </repositories>
+
     <dependencies>
         <dependency>
             <groupId>fr.akiramc</groupId>
@@ -33,9 +52,9 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
-            <groupId>org.spigotmc</groupId>
-            <artifactId>spigot</artifactId>
-            <version>1.8.8-R0.1-SNAPSHOT</version>
+            <groupId>org.github.paperspigot</groupId>
+            <artifactId>1.8.8</artifactId>
+            <version>1.8.8</version>
             <scope>provided</scope>
         </dependency>
     </dependencies>
