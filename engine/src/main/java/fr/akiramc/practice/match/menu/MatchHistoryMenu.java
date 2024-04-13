@@ -360,7 +360,8 @@ public class MatchHistoryMenu extends PaginatedMenu {
                             "§f§l» §eCliquez-ici pour rechercher un joueur").toItemStack(),
                     "Rechercher un joueur",
                     "",
-                    (player, s) -> BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s))
+                    (player, s) ->
+                            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s))
             );
         }
     }
