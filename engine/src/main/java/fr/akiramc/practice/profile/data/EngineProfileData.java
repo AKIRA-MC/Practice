@@ -267,8 +267,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         if (highest) {
             API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
                 EloRank eloRank = EloRank.getRank(elo + 100);
-                Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " + eloRank.getFullName() + " §favec le " +
-                        "kit §6" + kit.getName() + "§f."));
+                Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " +
+                        eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
             });
         }
 

@@ -20,7 +20,7 @@
     <repositories>
         <repository>
             <id>akira-repos-releases</id>
-            <url>https://repo.akiramc.fr/repository/akira-releases/</url>
+            <url>http://repo.akiramc.fr/repository/akira-releases/</url>
         </repository>
         <repository>
             <id>Hazelcast Private Release Repository</id>

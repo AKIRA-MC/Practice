@@ -135,7 +135,7 @@ public class ProfileListener implements Listener {
             }
         }
 
-        profileHandler.saveProfileData(profileHandler.getProfileData(player.getUniqueId())) ;
+        profileHandler.saveProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.savePersistentProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
         profileHandler.getProfiles().remove(player.getUniqueId());

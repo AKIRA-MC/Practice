@@ -85,7 +85,6 @@ public class PracticeStatsMenu extends Menu {
             buttons.put(i, new GlassButton(15));
         }
 
-
         buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
 
         if (profileData != null) {

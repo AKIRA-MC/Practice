@@ -123,7 +123,8 @@ public class GameServersMenu extends PaginatedMenu {
 
             lore.add("§f§l» §eCliquez-ici pour rejoindre");
 
-            return new ItemBuilder(priority.getItem(player)).setName("§6§lHOST-" + uhcServer.getServerId().substring(0, 6)).setAmount(uhcServer.getOnlinePlayers()).setLore(lore).toItemStack();
+            return new ItemBuilder(priority.getItem(player)).setName("§6§lHOST-" + uhcServer.getServerId().substring(0, 6))
+                    .setAmount(uhcServer.getOnlinePlayers()).setLore(lore).toItemStack();
         }
 
         @Override
