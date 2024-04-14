@@ -28,13 +28,13 @@
 
     <repositories>
         <repository>
+            <id>akira-repos-api</id>
+            <url>http://repo.akiramc.fr/repository/akira-api/</url>
+        </repository>
+        <repository>
             <id>mincats-repo</id>
             <name>Mincats Repositories</name>
             <url>https://repo.mincats.eu/mirrors</url>
-        </repository>
-        <repository>
-            <id>akira-repos-api</id>
-            <url>http://repo.akiramc.fr/repository/akira-api/</url>
         </repository>
     </repositories>
 
