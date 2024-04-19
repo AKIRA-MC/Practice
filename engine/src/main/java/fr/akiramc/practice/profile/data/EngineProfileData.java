@@ -14,6 +14,7 @@ import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -57,6 +58,16 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        Profile profile = API.getProfileHandler().getProfile(uniqueId);
+        if (profile == null) {
+            return name;
+        }
+
+        return profile.getDisguise().isDisguised() ? profile.getDisguise().getName() : name;
     }
 
     @Override
@@ -267,7 +278,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         if (highest) {
             API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
                 EloRank eloRank = EloRank.getRank(elo + 100);
-                Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.name + " §fa atteint le rang " +
+                Bukkit.broadcastMessage(CC.prefix(profile.getRanks().getColor() + this.getDisplayName() + " §fa atteint le rang " +
                         eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
             });
         }

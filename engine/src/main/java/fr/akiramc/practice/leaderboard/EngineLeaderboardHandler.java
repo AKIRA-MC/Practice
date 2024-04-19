@@ -2,7 +2,6 @@ package fr.akiramc.practice.leaderboard;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
-import fr.akiramc.bukkit.effect.entity.defaults.HumanFakeEntity;
 import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.Line;
@@ -43,6 +42,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     private final LeaderboardFakeEntity secondLeaderboardEntity;
     private final LeaderboardFakeEntity thirdLeaderboardEntity;
 
+    private int iterations = 0;
+
     public EngineLeaderboardHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -63,10 +64,14 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
 
     @Override
     public void updateLeaderboards() {
+        iterations++;
         try {
             this.updateGlobalLeaderboard();
             this.updateKitLeaderboards();
-            this.refreshFakeEntities();
+
+            if (iterations % 3 == 0) {
+                this.refreshFakeEntities();
+            }
 
             for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
                 EnginePracticeProfile profile = this.practiceEngine.getProfileHandler().getProfile(onlinePlayer);
@@ -112,12 +117,12 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 continue;
             }
 
-            String value = i > 3 ? null : profile.getTextureValue();
-            String signature = i > 3 ? null : profile.getTextureSignature();
+            String value = i > 3 ? null : profile.getDisplayTextureValue();
+            String signature = i > 3 ? null : profile.getDisplayTextureSignature();
 
-            String prefix = profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2);
+            String prefix = profile.getDisplayPrefix().substring(0, 2);
             EngineLeaderboardData leaderboardData = new EngineLeaderboardData(uniqueId,
-                    profile.getName(),
+                    profile.getDisplayName(),
                     prefix,
                     rankingData.getElo(),
                     profileData.getHighestGlobalElo(),
@@ -158,10 +163,10 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 String signature = i > 3 ? null : profile.getTextureSignature();
 
                 RankedStatisticData stats = profileData.getStatistics(kit);
-                String prefix = profile.getRanks().getActiveGrant().getRank().getPrefix().substring(0, 2);
+                String prefix = profile.getDisplayPrefix().substring(0, 2);
                 EngineLeaderboardData leaderboardData = new EngineLeaderboardData(
                         uniqueId,
-                        profile.getName(),
+                        profile.getDisplayName(),
                         prefix,
                         rankingData.getElo(),
                         stats.getHighestElo(),

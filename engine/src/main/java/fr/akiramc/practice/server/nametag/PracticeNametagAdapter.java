@@ -74,12 +74,13 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 }
             }
 
-            Rank rank = profile.getRanks().getActiveGrant().getRank();
+            Rank rank = profile.getDisplayRank();
             ProfilePrestige prestige = profile.getPrestige();
 
-            String prefixFormatted = rank.getPrefix() + (rank.isSpaceAfterPrefix() ? " " : "");
+            String prefixFormatted = profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : "");
             nametags.add(new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
-                    alphabetRank.get(rank) + prefixFormatted, " §8[§7" + prestige.getLevel() + "§8]", false, true, onlinePlayer.getName()));
+                    alphabetRank.get(rank) + prefixFormatted, " §8[§7" + prestige.getLevel() + "§8]", false, true,
+                    onlinePlayer.getName()));
         }
 
         return nametags;

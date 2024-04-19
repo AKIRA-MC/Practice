@@ -8,6 +8,8 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.utils.Base64Inventory;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,31 +39,31 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private String name;
     private UUID uniqueId;
 
-    private int hits = 0; // done
-    private int criticalHits = 0; // done
-    private int blockedHits = 0; // done
-    private transient int currentCombo = 0; // done
-    private int longestCombo = 0; // done
+    private int hits = 0;
+    private int criticalHits = 0;
+    private int blockedHits = 0;
+    private transient int currentCombo = 0;
+    private int longestCombo = 0;
 
-    private double damageDealt = 0D; // done
-    private double damageTaken = 0; // done
+    private double damageDealt = 0D;
+    private double damageTaken = 0;
 
-    private int shotArrows = 0; // done
-    private int takenArrows = 0; // done
+    private int shotArrows = 0;
+    private int takenArrows = 0;
 
-    private transient int potionHits = 0; // done
-    private double potionAccuracy = -1D; // done
+    private transient int potionHits = 0;
+    private double potionAccuracy = -1D;
     private int leftPotions = 0;
-    private int overHeal = 0; // done
-    private int regeneratedHealth = 0; // done
+    private int overHeal = 0;
+    private int regeneratedHealth = 0;
 
-    private int foodLevel = 0; // done
-    private int deathHealth = 0; // done
+    private int foodLevel = 0;
+    private int deathHealth = 0;
     private boolean isDead = false;
 
-    private ItemStack[] deathInventory = new ItemStack[36]; // done
-    private ItemStack[] deathArmor = new ItemStack[4]; // done
-    private List<PotionEffect> potionEffects = new ArrayList<>(); // done
+    private ItemStack[] deathInventory = new ItemStack[36];
+    private ItemStack[] deathArmor = new ItemStack[4];
+    private List<PotionEffect> potionEffects = new ArrayList<>();
 
     public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team) {
         this.practiceEngine = practiceEngine;
@@ -75,6 +77,16 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.team = team;
         this.name = name;
         this.uniqueId = uniqueId;
+    }
+
+    @Override
+    public String getName() {
+        Profile profile = API.getProfileHandler().getProfile(uniqueId);
+        if (profile == null) {
+            return name;
+        }
+
+        return profile.getDisplayName();
     }
 
     @Override

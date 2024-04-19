@@ -11,8 +11,6 @@ import fr.akiramc.practice.profile.data.statistics.EloRank;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 
-import java.util.UUID;
-
 public class LeaderboardFakeEntity {
     private final PracticeEngine practiceEngine;
 
@@ -21,25 +19,19 @@ public class LeaderboardFakeEntity {
     private HumanFakeEntity fakeEntity = null;
     private Hologram hologram = null;
 
-    private UUID lastUniqueId = null;
-
     public LeaderboardFakeEntity(PracticeEngine practiceEngine, Location location) {
         this.practiceEngine = practiceEngine;
         this.location = location;
     }
 
     public void updateFakeEntity(EngineLeaderboardData data, int place) {
-        if (!data.getUniqueId().equals(lastUniqueId)) {
-            if (fakeEntity != null) {
-                fakeEntity.remove();
-            }
+        if (fakeEntity != null) {
+            fakeEntity.remove();
             fakeEntity = null;
         }
 
-        if (fakeEntity == null) {
-            fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(location);
-            fakeEntity.setSkin(new Skin(data.getSkinValue(), data.getSkinSignature()));
-        }
+        fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(location);
+        fakeEntity.setSkin(new Skin(data.getSkinValue(), data.getSkinSignature()));
 
         EloRank eloRank = EloRank.getRank(data.getElo());
 
@@ -52,7 +44,5 @@ public class LeaderboardFakeEntity {
                     .build();
         }
         ((TextLine) hologram.getLine(1)).setText(data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor() + data.getElo() + "§8)");
-
-        lastUniqueId = data.getUniqueId();
     }
 }

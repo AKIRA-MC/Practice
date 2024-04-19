@@ -15,6 +15,8 @@ public interface ProfileData {
 
     String getName();
 
+    String getDisplayName();
+
     Collection<UUID> getPlayedMatches();
 
     void addPlayedMatch(UUID matchId);

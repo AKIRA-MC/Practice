@@ -57,6 +57,8 @@ public interface PracticeProfile {
 
     boolean isInLobby();
 
+    String getDisplayName();
+
     Collection<ProfileQueue> getQueues();
 
     ProfileQueue getQueue(Kit kit);

@@ -18,6 +18,8 @@ import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.*;
@@ -55,6 +57,16 @@ public class EnginePracticeProfile implements PracticeProfile {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
+    }
+
+    @Override
+    public String getDisplayName() {
+        Profile profile = API.getProfileHandler().getProfile(uniqueId);
+        if (profile == null) {
+            return name;
+        }
+
+        return profile.getDisguise().isDisguised() ? profile.getDisguise().getName() : name;
     }
 
     @Override

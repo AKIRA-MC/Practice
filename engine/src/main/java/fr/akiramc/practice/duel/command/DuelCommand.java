@@ -86,19 +86,19 @@ public class DuelCommand {
         boolean party = profile.isInParty() && targetProfile.isInParty();
         EngineMatch match = new EngineMatch(practiceEngine, duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false);
 
-        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profile.getName());
+        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profile.getDisplayName());
         if (party) {
             profile.getParty().getMembers().forEach(partyMember ->
-                    teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, partyMember.getName(), partyMember.getUniqueId())));
+                    teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profile.getName(), partyMember.getUniqueId())));
         } else {
             teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profile.getName(), profile.getUniqueId()));
         }
         match.setTeamA(teamA);
 
-        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, targetProfile.getName());
+        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, targetProfile.getDisplayName());
         if (party) {
             targetProfile.getParty().getMembers().forEach(partyMember ->
-                    teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, partyMember.getName(), partyMember.getUniqueId())));
+                    teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, targetProfile.getName(), partyMember.getUniqueId())));
         } else {
             teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, targetProfile.getName(), targetProfile.getUniqueId()));
         }

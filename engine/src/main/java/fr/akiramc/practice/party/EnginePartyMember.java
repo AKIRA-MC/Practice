@@ -1,6 +1,8 @@
 package fr.akiramc.practice.party;
 
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Bukkit;
@@ -17,9 +19,10 @@ public class EnginePartyMember implements PartyMember {
     private boolean leader;
 
     public EnginePartyMember(Player player, EngineParty party, boolean leader) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         this.party = party;
         this.uniqueId = player.getUniqueId();
-        this.name = player.getName();
+        this.name = profile.getDisplayName();
         this.leader = leader;
     }
 
