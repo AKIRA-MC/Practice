@@ -165,26 +165,25 @@ public class EngineMatch implements Match, DataSerializable {
             ProfileData leaderBData = practiceEngine.getProfileHandler().loadProfileData(leaderBPlayer.getUniqueId());
 
             String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
-
-            String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer.getName() : leaderB.getRanks().getColor() + leaderB.getName();
-            teamAMessage = String.format(
-                    base,
-                    teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
-                            leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderBData.getEloFormat(kit) : ""),
-                    arena.getFormattedName()
-            );
-
-            String leaderAFormat = leaderA == null ? "§7" + leaderAPlayer.getName() : leaderA.getRanks().getColor() + leaderA.getName();
-            teamBMessage = String.format(
-                    base,
-                    teamA.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderAFormat :
-                            leaderAFormat + (this.ranked ? " §favec un ranking de " + leaderAData.getEloFormat(kit) : ""),
-                    arena.getFormattedName()
-            );
+            teamAMessage = getStartMessage(teamB, leaderBPlayer, leaderB, leaderBData, base);
+            teamBMessage = getStartMessage(teamA, leaderAPlayer, leaderA, leaderAData, base);
         }
 
         setupTeam(teamA, teamAMessage);
         setupTeam(teamB, teamBMessage);
+    }
+
+    private String getStartMessage(EngineMatchTeam teamB, MatchPlayer leaderBPlayer, Profile leaderB, ProfileData leaderBData, String base) {
+        String teamAMessage;
+        String colorB = leaderB == null ? null : leaderB.getDisplayPrefix().substring(0, 2);
+        String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer.getName() : colorB + leaderB.getDisplayName();
+        teamAMessage = String.format(
+                base,
+                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
+                        leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderBData.getEloFormat(kit) : ""),
+                arena.getFormattedName()
+        );
+        return teamAMessage;
     }
 
     private void setupTeam(EngineMatchTeam teamB, String teamBMessage) {

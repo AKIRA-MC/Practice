@@ -63,14 +63,14 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
                             practiceProfile.getName(), practiceProfile.getUniqueId());
                     teamA.addMatchPlayer(matchPlayer);
                     if (teamA.getName() == null) {
-                        teamA.setName(practiceProfile.getName());
+                        teamA.setName(practiceProfile.getDisplayName());
                     }
                 } else {
                     EngineMatchPlayer matchPlayer = new EngineMatchPlayer(practiceEngine, match, teamB,
                             practiceProfile.getName(), practiceProfile.getUniqueId());
                     teamB.addMatchPlayer(matchPlayer);
                     if (teamB.getName() == null) {
-                        teamB.setName(practiceProfile.getName());
+                        teamB.setName(practiceProfile.getDisplayName());
                     }
                 }
             }

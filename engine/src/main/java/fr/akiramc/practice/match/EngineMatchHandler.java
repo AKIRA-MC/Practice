@@ -206,10 +206,10 @@ public class EngineMatchHandler implements MatchHandler {
 
         EngineMatch match = new EngineMatch(practiceEngine, kit, arena, position, queueA.isRanked(), false);
 
-        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profileA.getName());
+        EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profileA.getDisplayName());
         teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profileA.getName(), profileA.getUniqueId()));
 
-        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, profileB.getName());
+        EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, match, profileB.getDisplayName());
         teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamB, profileB.getName(), profileB.getUniqueId()));
 
         match.setTeamA(teamA);

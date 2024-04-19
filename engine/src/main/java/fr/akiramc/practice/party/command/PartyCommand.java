@@ -101,7 +101,7 @@ public class PartyCommand {
         practiceProfile.getParty().addInvite(target.getUniqueId());
 
         Profile leaderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
-        TextComponent textComponent = new TextComponent(CC.prefix(leaderProfile.getRanks().getColor() + leaderProfile.getName() +
+        TextComponent textComponent = new TextComponent(CC.prefix(leaderProfile.getRanks().getColor() + leaderProfile.getDisplayName() +
                 " §fvous a invité dans sa §dparty§f. §a[§2§l✔ §aAccepter]"));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/party join " + sender.getName()));
         target.spigot().sendMessage(textComponent);

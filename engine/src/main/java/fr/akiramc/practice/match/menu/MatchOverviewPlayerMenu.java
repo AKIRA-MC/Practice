@@ -62,7 +62,7 @@ public class MatchOverviewPlayerMenu extends Menu {
                         " §8» §7Health: §c" + matchPlayer.getDeathHealth() + "§4❤",
                         " §8» §7Food: §a" + (matchPlayer.getFoodLevel() / 2) + "§8/§a10",
                         " "
-                ).setName("§e§l" + matchPlayer.getName()).setAmount(matchPlayer.getDeathHealth()).toItemStack();
+                ).setSkullOwner(matchPlayer.getName()).setName("§e§l" + matchPlayer.getName()).setAmount(matchPlayer.getDeathHealth()).toItemStack();
             }
         });
         buttons.put(43, new PotionEffectsButton());
