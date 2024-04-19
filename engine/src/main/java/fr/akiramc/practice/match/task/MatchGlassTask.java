@@ -58,14 +58,17 @@ public class MatchGlassTask extends BukkitRunnable {
                     continue;
                 }
 
-                if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 7) {
-                    if (!profile.getClientSideBlocks().contains(wall)) {
-                        profile.getClientSideBlocks().add(wall);
-                        player.sendBlockChange(wall, Material.STAINED_GLASS.getId(), (byte) 3);
+                try {
+                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 7) {
+                        if (!profile.getClientSideBlocks().contains(wall)) {
+                            profile.getClientSideBlocks().add(wall);
+                            player.sendBlockChange(wall, Material.STAINED_GLASS.getId(), (byte) 3);
+                        }
+                    } else if (profile.getClientSideBlocks().contains(wall)) {
+                        profile.getClientSideBlocks().remove(wall);
+                        player.sendBlockChange(wall, block.getTypeId(), block.getData());
                     }
-                } else if (profile.getClientSideBlocks().contains(wall)) {
-                    profile.getClientSideBlocks().remove(wall);
-                    player.sendBlockChange(wall, block.getTypeId(), block.getData());
+                } catch (Exception ignored) {
                 }
             }
         }
