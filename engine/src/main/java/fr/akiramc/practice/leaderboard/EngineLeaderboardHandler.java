@@ -120,7 +120,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
             String value = i > 3 ? null : profile.getTextureValue();
             String signature = i > 3 ? null : profile.getTextureSignature();
 
-            String prefix = profile.getDisplayPrefix().substring(0, 2);
+            String prefix = profile.getRanks().getColor();
             EngineLeaderboardData leaderboardData = new EngineLeaderboardData(uniqueId,
                     profile.getName(),
                     prefix,
@@ -163,7 +163,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 String signature = i > 3 ? null : profile.getTextureSignature();
 
                 RankedStatisticData stats = profileData.getStatistics(kit);
-                String prefix = profile.getDisplayPrefix().substring(0, 2);
+                String prefix = profile.getRanks().getColor();
                 EngineLeaderboardData leaderboardData = new EngineLeaderboardData(
                         uniqueId,
                         profile.getName(),
