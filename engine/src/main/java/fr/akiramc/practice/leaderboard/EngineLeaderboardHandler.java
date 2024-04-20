@@ -117,12 +117,12 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 continue;
             }
 
-            String value = i > 3 ? null : profile.getDisplayTextureValue();
-            String signature = i > 3 ? null : profile.getDisplayTextureSignature();
+            String value = i > 3 ? null : profile.getTextureValue();
+            String signature = i > 3 ? null : profile.getTextureSignature();
 
             String prefix = profile.getDisplayPrefix().substring(0, 2);
             EngineLeaderboardData leaderboardData = new EngineLeaderboardData(uniqueId,
-                    profile.getDisplayName(),
+                    profile.getName(),
                     prefix,
                     rankingData.getElo(),
                     profileData.getHighestGlobalElo(),
@@ -166,7 +166,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 String prefix = profile.getDisplayPrefix().substring(0, 2);
                 EngineLeaderboardData leaderboardData = new EngineLeaderboardData(
                         uniqueId,
-                        profile.getDisplayName(),
+                        profile.getName(),
                         prefix,
                         rankingData.getElo(),
                         stats.getHighestElo(),
