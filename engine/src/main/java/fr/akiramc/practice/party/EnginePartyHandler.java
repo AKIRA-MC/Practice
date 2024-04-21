@@ -5,7 +5,10 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.party.command.PartyCommand;
+import fr.akiramc.practice.party.translation.PartyI18n;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
@@ -25,6 +28,8 @@ public class EnginePartyHandler implements PartyHandler {
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommandWithSubCommands(new PartyCommand(practiceEngine, this));
+
+        API.getTranslationHandler().registerTranslation(new PartyI18n());
     }
 
     @Override
@@ -44,6 +49,7 @@ public class EnginePartyHandler implements PartyHandler {
 
     @Override
     public Party createParty(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
         EngineParty party = new EngineParty(this);
         party.addPlayer(new EnginePartyMember(player, party, true));
 
@@ -54,8 +60,7 @@ public class EnginePartyHandler implements PartyHandler {
         practiceProfile.clearQueues();
         this.addParty(party);
 
-        player.sendMessage(CC.prefix("Vous venez de §acréer§f une §dparty§f."));
-
+        player.sendMessage(API.translation(PartyI18n.class, profile).getPartyCreate());
         return party;
     }
 }
