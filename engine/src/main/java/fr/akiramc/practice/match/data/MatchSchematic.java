@@ -140,10 +140,76 @@ public class MatchSchematic {
 
         long lastLog = System.currentTimeMillis();
 
-        int maxReplaceY = toReplace.stream().mapToInt(Location::getBlockY).max().orElse(0);
-        int minReplaceY = toReplace.stream().mapToInt(Location::getBlockY).min().orElse(0);
+        //int maxReplaceY = toReplace.stream().mapToInt(Location::getBlockY).max().orElse(0);
+        //int minReplaceY = toReplace.stream().mapToInt(Location::getBlockY).min().orElse(0);
 
-        for (int y = 0; y < height; ++y) {
+        for (Location location : toReplace) {
+            int x = location.getBlockX() - loc.getBlockX();
+            int y = location.getBlockY() - loc.getBlockY();
+            int z = location.getBlockZ() - loc.getBlockZ();
+
+            if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length)
+                continue;
+
+            int index = y * width * length + z * width + x;
+            BlockPosition pt = new BlockPosition(x, y, z);
+            Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+
+            byte d = blockData[index];
+            Material m = Material.getMaterial(blocks[index]);
+
+            if (m == Material.AIR && !hollow)
+                continue;
+
+            BlockInfo info = defEvent.onPaste(l, new BlockInfo(m, d));
+
+            if (info != null) {
+                m = info.material;
+                d = info.data;
+            }
+
+            if (info != null && info.material == Material.AIR && !hollow)
+                continue;
+
+            if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
+                Material finalM = m;
+                byte finalD = d;
+                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+                    Block b = l.getBlock();
+                    b.setTypeIdAndData(finalM.getId(), finalD, false);
+                });
+            } else {
+                BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
+            }
+
+            if (tileEntitiesMap.containsKey(pt)) {
+                CraftWorld cw = ((CraftWorld) l.getWorld());
+                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
+                CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(pt));
+
+                if (tileEntity != null) {
+                    NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                    tag.set("x", new NBTTagInt(l.getBlockX()));
+                    tag.set("y", new NBTTagInt(l.getBlockY()));
+                    tag.set("z", new NBTTagInt(l.getBlockZ()));
+                    tileEntity.a(tag);
+                }
+            }
+
+            if (log) {
+                if (System.currentTimeMillis() - lastLog > 10000) {
+                    float paste = (float) (x * height * length + y * length + z);
+                    float total = (float) (width * height * length);
+                    float progression = paste / total;
+                    int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
+                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
+                            "(" + remaining + " seconds remaining)");
+                    lastLog = System.currentTimeMillis();
+                }
+            }
+        }
+
+        /*for (int y = 0; y < height; ++y) {
             if (loc.getBlockY() + y > maxReplaceY || loc.getBlockY() + y < minReplaceY)
                 continue;
 
@@ -207,7 +273,7 @@ public class MatchSchematic {
                     }
                 }
             }
-        }
+        }*/
 
         if (log)
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");

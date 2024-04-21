@@ -70,6 +70,11 @@ public class MatchDataListener implements Listener {
     }
 
     @EventHandler
+    public void onPrime(ExplosionPrimeEvent event) {
+        event.setCancelled(true);
+    }
+
+    @EventHandler
     public void onLaunch(ProjectileLaunchEvent event) {
         if (!(event.getEntity().getShooter() instanceof Player player)) {
             return;
@@ -338,6 +343,7 @@ public class MatchDataListener implements Listener {
             }
 
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+            match.getInteractionData().getPlacedBlocks().add(event.getToBlock().getLocation());
         } else {
             event.setCancelled(true);
         }

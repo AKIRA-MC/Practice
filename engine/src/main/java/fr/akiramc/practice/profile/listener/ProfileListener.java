@@ -12,8 +12,8 @@ import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.utils.Metadata;
+import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -35,10 +35,10 @@ public class ProfileListener implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineProfileHandler profileHandler;
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
         UUID uniqueId = event.getUniqueId();
-        String name = event.getName();
+        String name = API.getProfileHandler().getProfile(uniqueId).getName();
 
         EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
         EnginePracticeProfile profile = new EnginePracticeProfile(practiceEngine, uniqueId, name);

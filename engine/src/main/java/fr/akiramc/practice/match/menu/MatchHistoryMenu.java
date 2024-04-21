@@ -85,8 +85,10 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         alreadyRequested = true;
         API.getExecutorService().execute(() -> {
-            ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(profile.getUniqueId());
+            ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(profile.getUniqueId());
             if (profileData == null) {
+                this.playedMatches = new ConcurrentLinkedQueue<>();
+                autoUpdate(player);
                 return;
             }
 
@@ -186,24 +188,6 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
-        if (playedMatches == null) {
-            return new HashMap<>();
-        }
-
-        if (this.playedMatches.isEmpty()) {
-            return new HashMap<>() {{
-                this.put(22, new Button() {
-                    @Override
-                    public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Match").setLore(
-                                "§7Il n'y a aucun match",
-                                "§7à afficher"
-                        ).toItemStack();
-                    }
-                });
-            }};
-        }
-
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(3, new ReverseOrderButton());
@@ -212,6 +196,21 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         buttons.put(8, new SearchPlayerButton());
 
+        if (playedMatches == null) {
+            return buttons;
+        }
+
+        if (this.playedMatches.isEmpty()) {
+            buttons.put(22, new Button() {
+                @Override
+                public ItemStack getItem(Player player) {
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Match").setLore(
+                            "§7Il n'y a aucun match",
+                            "§7à afficher"
+                    ).toItemStack();
+                }
+            });
+        }
         return buttons;
     }
 
