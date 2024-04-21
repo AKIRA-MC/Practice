@@ -22,6 +22,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -29,8 +30,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
+@Getter
 public class EngineMatchHandler implements MatchHandler {
     private final PracticeEngine practiceEngine;
 
@@ -38,6 +41,9 @@ public class EngineMatchHandler implements MatchHandler {
     private final MatchCollection matchCollection;
 
     private final List<EngineMatch> matches = new ArrayList<>();
+
+    private int playersInMatch = 0;
+    private int playersInQueue = 0;
 
     private final QueueGlobalTask queueGlobalTask;
     private final MatchGlassTask globalMatchGlassTask;
@@ -61,6 +67,22 @@ public class EngineMatchHandler implements MatchHandler {
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new MatchCommand(practiceEngine, this));
         commandHandler.registerCommands(new SpectatorCommand(practiceEngine));
+
+        BukkitAPI.getExecutorService().scheduleAtFixedRate(() -> {
+            int matchPlayersSize = 0;
+            for (EngineMatch match : matches) {
+                matchPlayersSize += match.getMatchPlayers().size();
+            }
+            this.playersInMatch = matchPlayersSize;
+
+            int queuePlayersSize = 0;
+            for (PracticeProfile profile : practiceEngine.getProfileHandler().getOnlineProfiles()) {
+                if (!profile.getQueues().isEmpty()) {
+                    queuePlayersSize++;
+                }
+            }
+            this.playersInQueue = queuePlayersSize;
+        }, 0, 500, TimeUnit.MILLISECONDS);
     }
 
     @Override

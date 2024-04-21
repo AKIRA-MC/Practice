@@ -1,0 +1,80 @@
+package fr.akiramc.practice.server.addons.match;
+
+import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
+import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
+import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
+import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
+import fr.akiramc.practice.profile.PracticeProfile;
+import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
+
+import java.util.Arrays;
+import java.util.List;
+
+public class DuelMatchAddon extends SidebarAddon {
+    private final PracticeEngine practiceEngine;
+
+    public DuelMatchAddon(PracticeEngine practiceEngine) {
+        super(practiceEngine, "match-duel");
+
+        this.practiceEngine = practiceEngine;
+    }
+
+    @Override
+    public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
+        return Arrays.asList(
+                new KeyValueSidebarEntry(sidebar, "Ping") {
+                    @Override
+                    public String getValueFor(Player player) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
+                        if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
+                            return null;
+                        }
+
+                        Player otherPlayer = match.getMatchPlayers().stream()
+                                .map(MatchPlayer::getPlayer)
+                                .filter(target -> target != null && !target.equals(player))
+                                .findFirst()
+                                .orElse(null);
+                        PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
+                                .getProfile(otherPlayer.getUniqueId());
+
+                        int pingA = practiceProfile.getPing();
+                        int pingB = targetProfile == null ? 0 : targetProfile.getPing();
+
+                        return ChatColor.GREEN.toString() + pingA + " §8┃ " + ChatColor.RED + pingB;
+                    }
+                },
+                new KeyValueSidebarEntry(sidebar, "CPS") {
+                    @Override
+                    public String getValueFor(Player player) {
+                        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
+                        if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
+                            return null;
+                        }
+
+                        Player otherPlayer = match.getMatchPlayers().stream()
+                                .map(MatchPlayer::getPlayer)
+                                .filter(target -> target != null && !target.equals(player))
+                                .findFirst()
+                                .orElse(null);
+                        PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
+                                .getProfile(otherPlayer.getUniqueId());
+
+                        int cpsA = practiceProfile.getClicksPerSecond();
+                        int cpsB = targetProfile == null ? 0 : targetProfile.getClicksPerSecond();
+
+                        practiceProfile.getRecentClicks().removeIf(clickTime -> clickTime + 1000 < System.currentTimeMillis());
+
+                        return ChatColor.GREEN.toString() + cpsA + " §8┃ " + ChatColor.RED + cpsB;
+                    }
+                }
+        );
+    }
+}

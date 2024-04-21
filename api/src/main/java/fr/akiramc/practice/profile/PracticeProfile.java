@@ -74,4 +74,8 @@ public interface PracticeProfile {
     void showLeaderboard();
 
     List<Location> getClientSideBlocks();
+
+    int getClicksPerSecond();
+
+    int getPing();
 }

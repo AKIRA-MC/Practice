@@ -23,6 +23,7 @@ import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.*;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Firework;
@@ -52,6 +53,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private Kit leaderboardKit = null;
     private Hologram leaderboardHologram = null;
+
+    private final List<Long> recentClicks = new ArrayList<>();
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
@@ -250,5 +253,20 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         return bukkitPlayer.getClientSideBlocks();
+    }
+
+    @Override
+    public int getClicksPerSecond() {
+        return recentClicks.size();
+    }
+
+    @Override
+    public int getPing() {
+        Player player = this.getPlayer();
+        if (player == null) {
+            return 0;
+        }
+
+        return ((CraftPlayer) player).getHandle().ping;
     }
 }

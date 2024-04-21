@@ -1,5 +1,7 @@
 package fr.akiramc.practice.profile;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
 import com.hazelcast.map.IMap;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
@@ -52,6 +54,9 @@ public class EngineProfileHandler implements ProfileHandler {
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
+
+        EventManager eventManager = PacketEvents.getAPI().getEventManager();
+        eventManager.registerListener(new ProfileListener(practiceEngine, this));
     }
 
     @Override

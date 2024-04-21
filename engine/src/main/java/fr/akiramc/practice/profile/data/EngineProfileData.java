@@ -227,7 +227,9 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             this.globalHighestWinStreak = this.globalWinStreak;
         }
         this.globalElo = this.calculateGlobalElo();
-        this.highestGlobalElo = Math.max(this.highestGlobalElo, this.globalElo);
+        if (this.globalElo > this.highestGlobalElo) {
+            this.highestGlobalElo = this.globalElo;
+        }
         this.playTime += System.currentTimeMillis() - match.getStartTime();
     }
 

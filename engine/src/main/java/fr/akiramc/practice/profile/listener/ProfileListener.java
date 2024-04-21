@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile.listener;
 
+import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
@@ -31,9 +32,25 @@ import org.bukkit.event.player.*;
 import java.util.UUID;
 
 @RequiredArgsConstructor
-public class ProfileListener implements Listener {
+public class ProfileListener extends PacketListenerAbstract implements Listener {
     private final PracticeEngine practiceEngine;
     private final EngineProfileHandler profileHandler;
+
+    @EventHandler
+    public void onInteractClickSpeed(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+
+        if (event.getAction().name().contains("BLOCK")) {
+            return;
+        }
+
+        if (practiceProfile == null || !practiceProfile.isPlaying()) {
+            return;
+        }
+
+        practiceProfile.getRecentClicks().add(System.currentTimeMillis());
+    }
 
     @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {

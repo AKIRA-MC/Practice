@@ -7,7 +7,13 @@ import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.server.addons.ProfileInformationAddon;
+import fr.akiramc.practice.server.addons.lobby.GlobalEloAddon;
+import fr.akiramc.practice.server.addons.lobby.PracticeInfoAddon;
+import fr.akiramc.practice.server.addons.lobby.ProfileInformationAddon;
+import fr.akiramc.practice.server.addons.match.DuelMatchAddon;
+import fr.akiramc.practice.server.addons.match.FFAMatchAddon;
+import fr.akiramc.practice.server.addons.match.MatchInfoAddon;
+import fr.akiramc.practice.server.addons.match.SplitMatchAddon;
 import fr.akiramc.practice.server.command.WorldCommand;
 import fr.akiramc.practice.server.generator.VoidGenerator;
 import fr.akiramc.practice.server.listeners.CancelListener;
@@ -132,6 +138,17 @@ public class EngineServerHandler implements ServerHandler {
         scoreboardHandler.setSidebarMirror(world, arenasWorld);
         scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
 
+        sidebar.updateTitle("§6§lPractice");
+
+        // lobby
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
+        sidebar.registerAddon(new GlobalEloAddon(practiceEngine));
+        sidebar.registerAddon(new PracticeInfoAddon(practiceEngine));
+
+        // practice
+        sidebar.registerAddon(new MatchInfoAddon(practiceEngine));
+        sidebar.registerAddon(new DuelMatchAddon(practiceEngine));
+        sidebar.registerAddon(new FFAMatchAddon(practiceEngine));
+        sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
     }
 }
