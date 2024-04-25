@@ -92,6 +92,9 @@ public class GameServersMenu extends PaginatedMenu {
             HostPriority priority = HostPriority.getPriority(uhcServer);
 
             List<String> lore = new ArrayList<>();
+            if (uhcServer.isPrivateServer()) {
+                lore.add("§8Ce serveur est §cPrivé");
+            }
             lore.add("§8Mode de jeu: §6" + uhcServer.getGameMode().getCustomName());
             lore.add(" ");
             lore.add("§8┃ Informations:");
