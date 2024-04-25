@@ -60,8 +60,11 @@ public class EngineMatch implements Match, DataSerializable {
     private EngineMatchTeam teamB;
 
     private boolean ranked;
-    private int eloChanges = -1;
     private boolean isFFA;
+
+    private int eloChanges = -1;
+    private int winnerElo = 1400;
+    private int loserElo = 1400;
 
     private transient boolean started = false;
     private transient boolean finished = false;
@@ -69,6 +72,10 @@ public class EngineMatch implements Match, DataSerializable {
 
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
+
+    private boolean nullified = false;
+    private boolean refundLoser = true;
+    private UUID manualNullified = null;
 
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -99,10 +106,17 @@ public class EngineMatch implements Match, DataSerializable {
 
         output.writeBoolean(ranked);
         output.writeInt(eloChanges);
+        output.writeInt(winnerElo);
+        output.writeInt(loserElo);
         output.writeBoolean(isFFA);
 
         output.writeInt(duration);
         output.writeLong(startTime);
+
+        output.writeBoolean(nullified);
+        output.writeLong(manualNullified == null ? 0 : manualNullified.getMostSignificantBits());
+        output.writeLong(manualNullified == null ? 0 : manualNullified.getLeastSignificantBits());
+        output.writeBoolean(refundLoser);
     }
 
     @Override
@@ -120,10 +134,19 @@ public class EngineMatch implements Match, DataSerializable {
 
         this.ranked = input.readBoolean();
         this.eloChanges = input.readInt();
+        this.winnerElo = input.readInt();
+        this.loserElo = input.readInt();
         this.isFFA = input.readBoolean();
 
         this.duration = input.readInt();
         this.startTime = input.readLong();
+
+        this.nullified = input.readBoolean();
+        this.manualNullified = new UUID(input.readLong(), input.readLong());
+        if (manualNullified.getLeastSignificantBits() == 0 && manualNullified.getMostSignificantBits() == 0) {
+            this.manualNullified = null;
+        }
+        this.refundLoser = input.readBoolean();
     }
 
     @Override
@@ -272,7 +295,7 @@ public class EngineMatch implements Match, DataSerializable {
             return;
         }
 
-        API.getExecutorService().execute(() -> {
+        practiceEngine.getExecutorService().execute(() -> {
             EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
 
             ProfileData winnerData;
@@ -290,6 +313,9 @@ public class EngineMatch implements Match, DataSerializable {
                 int loserGlobalElo = loserData.calculateGlobalElo();
 
                 this.eloChanges = eloChanges;
+                this.winnerElo = winnerElo;
+                this.loserElo = loserElo;
+
                 int elo = winnerData.getElo(kit);
                 int highestElo = winnerData.getStatistics(kit).getHighestElo();
                 if (winnerData.getStatistics(kit).isUpRankMatch() && elo >= highestElo) {
@@ -308,8 +334,8 @@ public class EngineMatch implements Match, DataSerializable {
 
                 EloRanking eloRanking = profileHandler.getEloRankings().get(kit);
                 if (eloRanking != null) {
-                    eloRanking.onEloChange(winnerData.getUniqueId(), winnerElo, winnerElo + eloChanges);
-                    eloRanking.onEloChange(loserData.getUniqueId(), loserElo, loserElo - eloChanges);
+                    eloRanking.onEloChange(winnerData.getUniqueId(), winnerElo, winnerData.getElo(kit));
+                    eloRanking.onEloChange(loserData.getUniqueId(), loserElo, loserData.getElo(kit));
                 }
 
                 EloRanking globalRanking = profileHandler.getGlobalRanking();

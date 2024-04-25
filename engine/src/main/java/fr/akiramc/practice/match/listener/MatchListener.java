@@ -10,6 +10,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
@@ -86,7 +87,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         Location location = event.getBlock().getLocation();
         EngineMatch match = matchHandler.getMatch(location);
         if (match != null) {
-            BukkitAPI.getExecutorService().schedule(() -> {
+            practiceEngine.getExecutorService().schedule(() -> {
                 for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
                     Player player = matchPlayer.getPlayer();
                     if (player == null) {

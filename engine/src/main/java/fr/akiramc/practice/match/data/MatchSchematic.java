@@ -3,6 +3,7 @@ package fr.akiramc.practice.match.data;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
+import fr.akiramc.practice.Practice;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -32,7 +33,7 @@ public class MatchSchematic {
     }
 
     public void pasteAsync(Location loc, boolean log, boolean hollow, List<Location> toReplace) {
-        BukkitAPI.getExecutorService().execute(() -> paste(loc, log, hollow, toReplace));
+        Practice.getExecutorService().execute(() -> paste(loc, log, hollow, toReplace));
     }
 
     @SneakyThrows

@@ -57,6 +57,11 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         UUID uniqueId = event.getUniqueId();
         String name = API.getProfileHandler().getProfile(uniqueId).getName();
 
+        if (practiceEngine.getMatchHandler().isEloRecalculation()) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "Le serveur est en train de recalculer les ELOs. Veuillez patienter.");
+            return;
+        }
+
         EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
         EnginePracticeProfile profile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
 
@@ -205,7 +210,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (event.getAction() != Action.PHYSICAL && profile == null || !profile.isPlaying()) {
+        if (event.getAction() == Action.PHYSICAL && profile != null && !profile.isPlaying()) {
             event.setCancelled(true);
         }
     }

@@ -83,6 +83,9 @@ public class MatchDataListener implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
         if (match == null) {
+            if (event.getEntity() instanceof EnderPearl) {
+                event.setCancelled(true);
+            }
             return;
         }
 
@@ -135,6 +138,8 @@ public class MatchDataListener implements Listener {
             }
 
             match.getInteractionData().getDroppedItems().add(event.getItemDrop());
+        } else {
+            event.setCancelled(true);
         }
     }
 
@@ -307,6 +312,8 @@ public class MatchDataListener implements Listener {
             }
 
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+        } else {
+            event.setCancelled(true);
         }
     }
 
@@ -331,6 +338,8 @@ public class MatchDataListener implements Listener {
                 return;
             }
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+        } else {
+            event.setCancelled(true);
         }
     }
 
@@ -369,6 +378,8 @@ public class MatchDataListener implements Listener {
             }
 
             match.getInteractionData().getPlacedBlocks().add(block.getLocation());
+        } else {
+            event.setCancelled(true);
         }
     }
 
@@ -391,6 +402,8 @@ public class MatchDataListener implements Listener {
             }
 
             match.getInteractionData().getPlacedBlocks().add(block.getLocation());
+        } else {
+            event.setCancelled(true);
         }
     }
 

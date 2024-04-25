@@ -30,6 +30,10 @@ public interface MatchHandler {
 
     Match getMatch(Location location);
 
+    boolean isEloRecalculation();
+
+    void setEloRecalculation(boolean eloRecalculation);
+
     List<PracticeProfile> getQueueingProfiles(Kit kit);
 
     void createMatch(ProfileQueue queueA, ProfileQueue queueB);

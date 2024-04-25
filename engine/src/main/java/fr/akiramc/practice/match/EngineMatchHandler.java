@@ -16,6 +16,7 @@ import fr.akiramc.practice.match.command.SpectatorCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
+import fr.akiramc.practice.match.recalculation.EloRecalculation;
 import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -23,6 +24,7 @@ import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
@@ -34,6 +36,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 @Getter
+@Setter
 public class EngineMatchHandler implements MatchHandler {
     private final PracticeEngine practiceEngine;
 
@@ -47,6 +50,9 @@ public class EngineMatchHandler implements MatchHandler {
 
     private final QueueGlobalTask queueGlobalTask;
     private final MatchGlassTask globalMatchGlassTask;
+
+    private final EloRecalculation eloRecalculationProcess;
+    private boolean eloRecalculation = false;
 
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
@@ -64,11 +70,13 @@ public class EngineMatchHandler implements MatchHandler {
 
         PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this));
 
+        this.eloRecalculationProcess = new EloRecalculation(practiceEngine);
+
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new MatchCommand(practiceEngine, this));
         commandHandler.registerCommands(new SpectatorCommand(practiceEngine));
 
-        BukkitAPI.getExecutorService().scheduleAtFixedRate(() -> {
+        practiceEngine.getExecutorService().scheduleAtFixedRate(() -> {
             int matchPlayersSize = 0;
             for (EngineMatch match : matches) {
                 matchPlayersSize += match.getMatchPlayers().size();
@@ -111,11 +119,16 @@ public class EngineMatchHandler implements MatchHandler {
                 (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");
 
+        EngineMatch engineMatch = (EngineMatch) match;
+        if (engineMatch.getManualNullified() != null) {
+            lore.add("§8┃ §cMatch nullifié manuellement");
+            lore.add(" ");
+        }
+
         ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§6§lMatch " + match.getId()).setLore(lore);
         if (match.isRanked()) {
             builder.addEnchant(Enchantment.DURABILITY, 1);
         }
-
         return builder.toItemStack();
     }
 

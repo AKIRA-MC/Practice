@@ -12,6 +12,7 @@ import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
@@ -31,6 +32,11 @@ public class ProfileDataCollection extends MongoCollection {
     @Override
     public <T> Flux<T> findAll(Class<T> clazz) {
         return Flux.from(collection.find()).map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), clazz));
+    }
+
+    @Override
+    public <T> Flux<T> find(Class<T> clazz, Bson query) {
+        return Flux.from(collection.find(query)).map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), clazz));
     }
 
     public Mono<EngineProfileData> loadProfileData(UUID uniqueId) {

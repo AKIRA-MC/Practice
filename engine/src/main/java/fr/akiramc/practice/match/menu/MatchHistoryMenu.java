@@ -16,6 +16,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -78,13 +79,18 @@ public class MatchHistoryMenu extends PaginatedMenu {
     }
 
     @Override
+    public boolean isAutoUpdate() {
+        return false;
+    }
+
+    @Override
     public void onOpen(Player player) {
         if (alreadyRequested) {
             return;
         }
 
         alreadyRequested = true;
-        API.getExecutorService().execute(() -> {
+        practiceEngine.getExecutorService().execute(() -> {
             ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(profile.getUniqueId());
             if (profileData == null) {
                 this.playedMatches = new ConcurrentLinkedQueue<>();
@@ -100,32 +106,32 @@ public class MatchHistoryMenu extends PaginatedMenu {
             autoUpdate(player);
 
             int i = 0;
+            requesting = true;
             for (UUID id : playedMatches) {
                 if (!isOnPage(i)) {
                     i++;
                     continue;
                 }
 
-                requesting = true;
                 Match match = practiceEngine.getMatchHandler().getMatch(id);
                 if (!isValid(match)) {
                     playedMatches.remove(id);
-                    requesting = false;
                     continue;
                 }
 
                 this.loadedMatches.put(id, (EngineMatch) match);
-                requesting = false;
                 i++;
             }
+            requesting = false;
             autoUpdate(player);
         });
     }
 
     @Override
     public void onPostChangePage(Player player, int newPage) {
-        API.getExecutorService().execute(() -> {
+        practiceEngine.getExecutorService().execute(() -> {
             int i = 0;
+            requesting = true;
             for (UUID id : new ArrayList<>(playedMatches)) {
                 if (!isOnPage(i)) {
                     i++;
@@ -137,18 +143,16 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     continue;
                 }
 
-                requesting = true;
                 Match match = practiceEngine.getMatchHandler().getMatch(id);
                 if (!isValid(match)) {
                     playedMatches.remove(id);
-                    requesting = false;
                     continue;
                 }
 
                 loadedMatches.put(id, (EngineMatch) match);
-                requesting = false;
                 i++;
             }
+            requesting = false;
             autoUpdate(player);
         });
     }
@@ -169,14 +173,12 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         if (targetSearch != null) {
             for (MatchPlayer matchPlayer : match.getLosingTeam().getMatchPlayers()) {
-                String name = API.getProfileHandler().getUsername(matchPlayer.getUniqueId());
-                if (name != null && name.equalsIgnoreCase(targetSearch)) {
+                if (matchPlayer.getName().equalsIgnoreCase(targetSearch)) {
                     return true;
                 }
             }
             for (MatchPlayer matchPlayer : match.getWinningTeam().getMatchPlayers()) {
-                String name = API.getProfileHandler().getUsername(matchPlayer.getUniqueId());
-                if (name != null && name.equalsIgnoreCase(targetSearch)) {
+                if (matchPlayer.getName().equalsIgnoreCase(targetSearch)) {
                     return true;
                 }
             }
@@ -244,12 +246,24 @@ public class MatchHistoryMenu extends PaginatedMenu {
             }
 
             Match match = loadedMatches.get(id);
-            return practiceEngine.getMatchHandler().getMatchOverviewItem(match);
+            ItemBuilder itemBuilder = new ItemBuilder(practiceEngine.getMatchHandler().getMatchOverviewItem(match));
+            itemBuilder.addLoreLine("§f§l» §eCliquez-ici pour voir les détails");
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile.getRanks().hasPermission(RankWeight.RESP)) {
+                itemBuilder.addLoreLine("§f§l» §eTouche-drop: §cGérer le match");
+            }
+            return itemBuilder.toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             if (!loadedMatches.containsKey(id)) {
+                return;
+            }
+
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile.getRanks().hasPermission(RankWeight.RESP) && clickType == ClickType.DROP) {
+                BukkitAPI.getMenuHandler().openMenu(player, new ManageMatchMenu(practiceEngine, loadedMatches.get(id), MatchHistoryMenu.this));
                 return;
             }
 

@@ -18,9 +18,11 @@ import fr.akiramc.practice.utils.typeadapters.PotionEffectTypeAdapter;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import org.bson.Document;
+import org.bson.conversions.Bson;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.UUID;
@@ -54,5 +56,10 @@ public class MatchCollection extends MongoCollection {
                 Filters.eq("_id", match.getUniqueId().toString()),
                 Document.parse(gson.toJson(match)),
                 new ReplaceOptions().upsert(true)));
+    }
+
+    @Override
+    public <T> Flux<T> find(Class<T> clazz, Bson query) {
+        return Flux.from(collection.find(query)).map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), clazz));
     }
 }

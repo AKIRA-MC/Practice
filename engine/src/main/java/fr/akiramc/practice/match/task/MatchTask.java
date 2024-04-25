@@ -111,7 +111,7 @@ public class MatchTask extends BukkitRunnable {
             }
 
             if (match.getStartTimer() == 0) {
-                API.getExecutorService().execute(match::start);
+                practiceEngine.getExecutorService().execute(match::start);
                 return;
             }
 

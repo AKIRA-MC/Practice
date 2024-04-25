@@ -74,7 +74,7 @@ public class EngineServerHandler implements ServerHandler {
     }
 
     public void attemptGameConnection(UHCServerData uhcServer, Player player) {
-        API.getExecutorService().execute(() -> {
+        practiceEngine.getExecutorService().execute(() -> {
             Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
             ProfileStaff staff = profile.getStaff();
 

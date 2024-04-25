@@ -410,7 +410,13 @@ public class ArenaCommand {
     }
 
     @SubCommand(names = "duplicate", description = "Dupliquer une arène", weight = RankWeight.ADMIN)
-    public void duplicateArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
+    public void duplicateArena(Player player, @Param(name = "name") Arena arena) {
+        String schematicName = arena.getSchematicName();
+        if (schematicName == null) {
+            player.sendMessage(CC.error("Cette arène n'a pas de schéma."));
+            return;
+        }
+
         Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + schematicName + ".schematic"));
         schematic.paste(player.getLocation(), false);
 

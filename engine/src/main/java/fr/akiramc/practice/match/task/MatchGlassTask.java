@@ -31,7 +31,7 @@ public class MatchGlassTask extends BukkitRunnable {
                 continue;
             }
 
-            BukkitAPI.getExecutorService().execute(() -> this.handleMatchGlass(match));
+            practiceEngine.getExecutorService().execute(() -> this.handleMatchGlass(match));
         }
     }
 

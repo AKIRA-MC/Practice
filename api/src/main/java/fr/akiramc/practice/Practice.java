@@ -1,5 +1,6 @@
 package fr.akiramc.practice;
 
+import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import fr.akiramc.practice.arena.ArenaHandler;
 import fr.akiramc.practice.duel.DuelHandler;
 import fr.akiramc.practice.item.ItemHandler;
@@ -21,6 +22,10 @@ public class Practice {
         }
 
         Practice.implementation = implementation;
+    }
+
+    public static ListeningScheduledExecutorService getExecutorService() {
+        return implementation.getExecutorService();
     }
 
     public static JavaPlugin getPlugin() {
@@ -68,6 +73,8 @@ public class Practice {
     }
 
     public interface Implementation {
+        ListeningScheduledExecutorService getExecutorService();
+
         JavaPlugin getPlugin();
 
         ServerHandler getServerHandler();

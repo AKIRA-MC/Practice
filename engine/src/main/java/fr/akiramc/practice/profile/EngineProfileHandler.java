@@ -3,9 +3,12 @@ package fr.akiramc.practice.profile;
 import com.github.retrooper.packetevents.PacketEvents;
 import com.github.retrooper.packetevents.event.EventManager;
 import com.hazelcast.map.IMap;
+import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.collection.ProfileDataCollection;
+import fr.akiramc.practice.profile.command.ProfileCommand;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.elo.EloRanking;
@@ -57,6 +60,9 @@ public class EngineProfileHandler implements ProfileHandler {
 
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
         eventManager.registerListener(new ProfileListener(practiceEngine, this));
+
+        CommandHandler commandHandler = BukkitAPI.getCommandHandler();
+        commandHandler.registerCommands(new ProfileCommand(practiceEngine));
     }
 
     @Override

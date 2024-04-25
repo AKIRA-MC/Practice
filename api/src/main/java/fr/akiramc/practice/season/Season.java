@@ -4,7 +4,6 @@ import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.kit.Kit;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -17,17 +16,22 @@ public enum Season {
             "CaveUHC",
             "NetherUHC",
             "HG"
-    ));
+    ), 1713978000000L, 1719248400000L);
 
     private final int id;
     private final String name;
     private final List<String> ladders;
     private List<Kit> kits;
 
-    Season(int id, String name, List<String> ladders) {
+    private final long startDate;
+    private final long endDate;
+
+    Season(int id, String name, List<String> ladders, long startDate, long endDate) {
         this.id = id;
         this.name = name;
         this.ladders = ladders;
+        this.startDate = startDate;
+        this.endDate = endDate;
     }
 
     public int getId() {
@@ -48,5 +52,13 @@ public enum Season {
         }
 
         return Collections.unmodifiableList(kits);
+    }
+
+    public long getEndDate() {
+        return endDate;
+    }
+
+    public long getStartDate() {
+        return startDate;
     }
 }

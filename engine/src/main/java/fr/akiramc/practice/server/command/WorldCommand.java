@@ -35,6 +35,13 @@ public class WorldCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
+    @SubCommand(names = "save", description = "Sauvegarde des mondes", weight = RankWeight.ADMIN)
+    public void save(Player sender) {
+        Bukkit.savePlayers();
+        Bukkit.getWorlds().forEach(World::save);
+        sender.sendMessage("§aLes mondes ont été sauvegardés.");
+    }
+
     @SubCommand(names = "tp", description = "Se téléporter dans un monde", weight = RankWeight.ADMIN)
     public void teleportToWorld(Player player, @Param(name = "monde") World world) {
         player.teleport(world.getSpawnLocation());

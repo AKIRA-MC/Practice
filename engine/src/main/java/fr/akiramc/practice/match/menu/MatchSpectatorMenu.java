@@ -36,7 +36,7 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (match.getMatchPlayers().stream().noneMatch(matchPlayer -> !matchPlayer.isDead())) {
+        if (match.getMatchPlayers().stream().allMatch(MatchPlayer::isDead)) {
             buttons.put(13, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {

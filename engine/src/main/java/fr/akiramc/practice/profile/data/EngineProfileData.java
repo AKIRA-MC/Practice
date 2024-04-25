@@ -48,6 +48,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     private long playTime = 0L;
 
+    private boolean statsReset = false;
+
     // hazelcast deserialization, do not remove / do not use (unless if the readData method is called with
     // proper data)
     public EngineProfileData() {
@@ -346,6 +348,8 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         output.writeInt(globalElo);
         output.writeInt(highestGlobalElo);
         output.writeLong(playTime);
+
+        output.writeBoolean(statsReset);
     }
 
     @Override
@@ -390,5 +394,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         this.globalElo = input.readInt();
         this.highestGlobalElo = input.readInt();
         this.playTime = input.readLong();
+
+        statsReset = input.readBoolean();
     }
 }

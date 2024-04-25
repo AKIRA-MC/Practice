@@ -23,7 +23,7 @@ public class PartyCommand {
     private final PracticeEngine practiceEngine;
     private final EnginePartyHandler partyHandler;
 
-    @SubCommand(names = "create", description = "Créer une partie")
+    @SubCommand(names = "create", description = "Créer une partie", priority = 1)
     public void createParty(Player sender) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (practiceProfile.getMatch() != null || practiceProfile.getSpectatingMatch() != null) {
@@ -39,18 +39,7 @@ public class PartyCommand {
         partyHandler.createParty(sender);
     }
 
-    @SubCommand(names = "disband", description = "Supprimer une partie")
-    public void disbandParty(Player sender) {
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
-        if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
-            return;
-        }
-
-        practiceProfile.getParty().disband();
-    }
-
-    @SubCommand(names = {"info", "list"}, description = "Informations d'une partie")
+    @SubCommand(names = {"info", "list"}, description = "Informations d'une partie", priority = 2)
     public void partyInfo(Player sender, @Param(name = "joueur", baseValue = "self") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!practiceProfile.isInParty()) {
@@ -69,7 +58,7 @@ public class PartyCommand {
         sender.sendMessage(HelpCommand.getEmptyLine());
     }
 
-    @SubCommand(names = "invite", description = "Inviter un joueur dans la partie")
+    @SubCommand(names = "invite", description = "Inviter un joueur dans la partie", priority = 3)
     public void invitePlayer(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
@@ -108,32 +97,7 @@ public class PartyCommand {
         sender.sendMessage(CC.prefix("Vous venez d'inviter §e" + target.getName() + " §fdans votre party."));
     }
 
-    @SubCommand(names = "leave", description = "Quitter la partie")
-    public void leaveParty(Player sender) {
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
-        if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
-            return;
-        }
-
-        Party party = practiceProfile.getParty();
-        PartyMember partyMember = party.getPartyMember(sender.getUniqueId());
-        if (partyMember.isLeader()) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas quitter la party car vous êtes le leader."));
-            return;
-        }
-
-        practiceProfile.setParty(null);
-        party.removePlayer(partyMember);
-        if (practiceProfile.isInLobby()) {
-            practiceProfile.refreshInventory();
-        }
-
-        sender.sendMessage(CC.error("Vous venez de quitter la party."));
-        party.sendMessage(CC.prefix("§c" + sender.getName() + " §fa quitté la party."));
-    }
-
-    @SubCommand(names = {"join", "accept"}, description = "Rejoindre une partie")
+    @SubCommand(names = {"join", "accept"}, description = "Rejoindre une partie", priority = 4)
     public void joinParty(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (practiceProfile.isInParty()) {
@@ -166,7 +130,32 @@ public class PartyCommand {
         }
     }
 
-    @SubCommand(names = "kick", description = "Expulser un joueur de la partie")
+    @SubCommand(names = "leave", description = "Quitter la partie", priority = 5)
+    public void leaveParty(Player sender) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
+        if (!practiceProfile.isInParty()) {
+            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            return;
+        }
+
+        Party party = practiceProfile.getParty();
+        PartyMember partyMember = party.getPartyMember(sender.getUniqueId());
+        if (partyMember.isLeader()) {
+            sender.sendMessage(CC.error("Vous ne pouvez pas quitter la party car vous êtes le leader."));
+            return;
+        }
+
+        practiceProfile.setParty(null);
+        party.removePlayer(partyMember);
+        if (practiceProfile.isInLobby()) {
+            practiceProfile.refreshInventory();
+        }
+
+        sender.sendMessage(CC.error("Vous venez de quitter la party."));
+        party.sendMessage(CC.prefix("§c" + sender.getName() + " §fa quitté la party."));
+    }
+
+    @SubCommand(names = "kick", description = "Expulser un joueur de la partie", priority = 6)
     public void kickPlayer(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
@@ -205,5 +194,16 @@ public class PartyCommand {
 
         party.sendMessage(CC.prefix("§c" + target.getName() + " §fa été expulsé de la party."));
         target.sendMessage(CC.prefix("Vous avez été expulsé de la party."));
+    }
+
+    @SubCommand(names = "disband", description = "Supprimer une partie", priority = 7)
+    public void disbandParty(Player sender) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
+        if (!practiceProfile.isInParty()) {
+            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            return;
+        }
+
+        practiceProfile.getParty().disband();
     }
 }
