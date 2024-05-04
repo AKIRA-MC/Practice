@@ -60,7 +60,7 @@ public class PracticeStatsMenu extends Menu {
         alreadyRequested = true;
         practiceEngine.getProfileHandler().loadProfileData(playerId, profileData1 -> {
             this.profileData = profileData1;
-            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.autoUpdate(player));
+            Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> this.manualUpdate(player));
         });
     }
 

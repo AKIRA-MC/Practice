@@ -94,7 +94,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
             ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(profile.getUniqueId());
             if (profileData == null) {
                 this.playedMatches = new ConcurrentLinkedQueue<>();
-                autoUpdate(player);
+                manualUpdate(player);
                 return;
             }
 
@@ -103,7 +103,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 Collections.reverse(loadedMatches);
             }
             this.playedMatches = new ConcurrentLinkedQueue<>(loadedMatches);
-            autoUpdate(player);
+            manualUpdate(player);
 
             int i = 0;
             requesting = true;
@@ -123,7 +123,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 i++;
             }
             requesting = false;
-            autoUpdate(player);
+            manualUpdate(player);
         });
     }
 
@@ -153,7 +153,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 i++;
             }
             requesting = false;
-            autoUpdate(player);
+            manualUpdate(player);
         });
     }
 
