@@ -160,10 +160,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
         for (Kit kit : season.getKits()) {
-            if (!kit.isRanked()) {
-                continue;
-            }
-
             RankedStatisticData data = this.getStatistics(kit);
             matches += data.getMatches();
         }
@@ -176,10 +172,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
         for (Kit kit : season.getKits()) {
-            if (!kit.isRanked()) {
-                continue;
-            }
-
             RankedStatisticData data = this.getStatistics(kit);
             wins += data.getWins();
         }
