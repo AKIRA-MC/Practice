@@ -27,7 +27,7 @@ public class MatchGlassTask extends BukkitRunnable {
     @Override
     public void run() {
         for (Match match : matchHandler.getMatches()) {
-            if (!match.getArena().isGlassBorders()) {
+            if (!match.getArena().isGlassBorders() || !match.isStarted()) {
                 continue;
             }
 
@@ -49,7 +49,7 @@ public class MatchGlassTask extends BukkitRunnable {
 
             if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(player.getLocation())) {
                 Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(player.getLocation().toVector()).normalize();
-                player.setVelocity(vector.multiply(0.5));
+                player.teleport(player.getLocation().add(vector));
             }
 
             for (Location wall : match.getPosition().getWalls()) {
