@@ -189,7 +189,6 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public void createUpRankAnimation(EloRank eloRank, Player player) {
-        ItemStack itemStack = new ItemBuilder(eloRank.getItemStack()).setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack();
         new Scheduler.Builder()
                 .asTimerTask(3)
                 .addSupplierCanceller(() -> !player.isOnline())
@@ -207,7 +206,8 @@ public class EnginePracticeProfile implements PracticeProfile {
                             spawnFireworks(player.getEyeLocation());
                         }
 
-                        Item item = player.getWorld().dropItem(player.getEyeLocation(), itemStack);
+                        Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(eloRank.getItemStack())
+                                .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
                         item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
                         Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
                         item.setVelocity(randomVector);
