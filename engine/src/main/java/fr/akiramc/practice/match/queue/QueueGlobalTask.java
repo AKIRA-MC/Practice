@@ -67,7 +67,6 @@ public class QueueGlobalTask extends BukkitRunnable {
         int pingDifference = getPing(profileA) - getPing(profileB);
         int maxPingRange = getMaxPingRange(dataA, dataB);
         if (maxPingRange != -1 && Math.abs(pingDifference) > maxPingRange) {
-            API.getLogger().info("DEBUG: Ping difference is too high, difference is %s while max is %s".formatted(pingDifference, maxPingRange));
             return false;
         }
 
@@ -81,7 +80,6 @@ public class QueueGlobalTask extends BukkitRunnable {
         int maxEloDifference = 250 + seconds * 75;
 
         if (Math.abs(eloDifference) > maxEloDifference) {
-            API.getLogger().info("DEBUG: Elo difference is too high, difference is %s while max is %s".formatted(eloDifference, maxEloDifference));
             return false;
         }
 

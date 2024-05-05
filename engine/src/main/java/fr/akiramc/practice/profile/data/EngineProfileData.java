@@ -180,6 +180,11 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     @Override
     public void onWin(Match match, int eloChanges) {
+        onWin(match, eloChanges, false);
+    }
+
+    @Override
+    public void onWin(Match match, int eloChanges, boolean recalc) {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
@@ -224,11 +229,18 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         if (this.globalElo > this.highestGlobalElo) {
             this.highestGlobalElo = this.globalElo;
         }
-        this.playTime += System.currentTimeMillis() - match.getStartTime();
+        if (!recalc) {
+            this.playTime += System.currentTimeMillis() - match.getStartTime();
+        }
     }
 
     @Override
     public void onLose(Match match, int eloChanges) {
+        onLose(match, eloChanges, false);
+    }
+
+    @Override
+    public void onLose(Match match, int eloChanges, boolean recalc) {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
@@ -266,7 +278,9 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         this.globalWinStreak = 0;
         this.globalElo = this.calculateGlobalElo();
-        this.playTime += System.currentTimeMillis() - match.getStartTime();
+        if (!recalc) {
+            this.playTime += System.currentTimeMillis() - match.getStartTime();
+        }
     }
 
     @Override

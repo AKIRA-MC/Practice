@@ -50,9 +50,8 @@ public class EloRecalculation {
                 statistics.setUpRankMatch(false);
                 statistics.setWinStreak(0);
             });
-            profile.setStatsReset(false);
             profileHandler.saveProfileData(profile);
-            System.out.println("Resetting stats for " + profile.getName() + " (" + profile.getUniqueId() + ")");
+            System.out.println("Resetting stats (temp) for " + profile.getName() + " (" + profile.getUniqueId() + ")");
 
             matchCollection.find(EngineMatch.class, Filters.in("_id", matches)).subscribe(match -> {
                 if (!isFromSeason(match) || match.getWinningTeam().getMatchPlayers().size() != 1 ||
@@ -82,10 +81,33 @@ public class EloRecalculation {
                 this::nullifyMatch,
                 Throwable::printStackTrace,
                 () -> {
-                    System.out.println("Elo recalculation finished.");
-                    Bukkit.getScheduler().runTaskLater(practiceEngine, () -> Bukkit.getServer().shutdown(), 15 * 20L);
+                    resetEloForPlayers();
+
+                    Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                        System.out.println("Elo recalculation finished.");
+                        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> Bukkit.getServer().shutdown(), 15 * 20L);
+                    }, 3 * 20);
                 }
         );
+    }
+
+    private void resetEloForPlayers() {
+        EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
+
+        MongoCollection profileCollection = profileHandler.getProfileDataCollection();
+
+        profileCollection.find(EngineProfileData.class, Filters.eq("statsReset", true)).subscribe(profile -> {
+            profile.getRankedStatistics().forEach((kit, statistics) -> {
+                statistics.setElo(1400);
+                statistics.setDownRankMatch(false);
+                statistics.setUpRankMatch(false);
+                statistics.setWinStreak(0);
+            });
+            profile.setGlobalElo(1400);
+            profile.setStatsReset(false);
+            profileHandler.saveProfileData(profile);
+            System.out.println("Resetting stats for " + profile.getName() + " (" + profile.getUniqueId() + ")");
+        });
     }
 
     private void nullifyMatch(EngineMatch match) {
@@ -111,16 +133,22 @@ public class EloRecalculation {
         RankedStatisticData loserStats = loserData.getStatistics(match.getKit());
         RankedStatisticData winnerStats = loserData.getStatistics(match.getKit());
 
-        loserStats.setMatches(loserStats.getMatches() - 1);
-        winnerStats.setMatches(winnerStats.getMatches() - 1);
-        winnerStats.setWins(winnerStats.getWins() - 1);
+        if (loserStats.getMatches() > 0) {
+            loserStats.setMatches(loserStats.getMatches() - 1);
+        }
+        if (winnerStats.getMatches() > 0) {
+            winnerStats.setMatches(winnerStats.getMatches() - 1);
+        }
+        if (winnerStats.getWins() > 0) {
+            winnerStats.setWins(winnerStats.getWins() - 1);
+        }
 
         if (match.isRefundLoser()) {
-            loserData.onWin(match, newEloChanges);
+            loserData.onWin(match, newEloChanges, true);
         } else {
-            loserData.onLose(match, newEloChanges);
+            loserData.onLose(match, newEloChanges, true);
         }
-        winnerData.onLose(match, newEloChanges);
+        winnerData.onLose(match, match.getEloChanges(), true);
         profileHandler.saveProfileData(winnerData);
         profileHandler.saveProfileData(loserData);
 
