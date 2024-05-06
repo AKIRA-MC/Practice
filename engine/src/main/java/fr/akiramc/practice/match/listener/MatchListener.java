@@ -7,10 +7,8 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
@@ -35,7 +33,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
-import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -117,6 +114,18 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             Player player = (Player) event.getPlayer();
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
 
+            if (practiceProfile.getMatch() != null) {
+                if (player.getItemInHand().getType() == Material.MUSHROOM_SOUP) {
+                    if (player.getHealth() >= player.getMaxHealth()) {
+                        return;
+                    }
+
+                    event.setCancelled(true);
+                    player.setItemInHand(new ItemStack(Material.BOWL));
+                    player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+                }
+            }
+
             Vector3i blockPosition = wrapper.getBlockPosition();
             if (blockPosition.getY() > 255) {
                 return;
@@ -170,33 +179,6 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
                 event.setCancelled(true);
                 player.sendMessage(CC.error("Vous avez atteint la hauteur maximale de la map."));
             }
-        }
-    }
-
-    @EventHandler
-    public void onInteract(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        ItemStack item = player.getItemInHand();
-
-        if (item == null || !event.getAction().name().contains("RIGHT")) {
-            return;
-        }
-
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-        Match match = practiceProfile.getMatch();
-
-        if (match == null) {
-            return;
-        }
-
-        if (item.getType() == Material.MUSHROOM_SOUP) {
-            if (player.getHealth() >= player.getMaxHealth()) {
-                return;
-            }
-
-            event.setCancelled(true);
-            player.setItemInHand(new ItemStack(Material.BOWL));
-            player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
         }
     }
 
