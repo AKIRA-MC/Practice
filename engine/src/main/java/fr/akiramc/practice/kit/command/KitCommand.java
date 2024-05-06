@@ -8,6 +8,9 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.data.EngineProfileData;
+import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
@@ -33,6 +36,22 @@ public class KitCommand {
             player.sendMessage(CC.prefix("§e" + kit.getName()));
         }
         player.sendMessage("§7§m-----------------------------------");
+    }
+
+    @SubCommand(names = "resetkits", description = "Reset le kit des joueurs", weight = RankWeight.ADMIN)
+    public void resetKits(Player player, @Param(name = "kit") Kit kit) {
+        EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
+        MongoCollection profileCollection = profileHandler.getProfileDataCollection();
+        profileCollection.findAll(EngineProfileData.class).subscribe(profileData -> {
+            if (profileHandler.getOnlineProfilesData().containsKey(profileData.getUniqueId())) {
+                profileData = profileHandler.getOnlineProfilesData().get(profileData.getUniqueId());
+            } else if (profileHandler.getProfileDataMap().containsKey(profileData.getUniqueId())) {
+                profileData = profileHandler.getProfileDataMap().get(profileData.getUniqueId());
+            }
+
+            profileData.getSavedInventories().remove(kit.getName());
+            profileHandler.saveProfileData(profileData);
+        }, Throwable::printStackTrace, () -> player.sendMessage(CC.prefix("§aLes kits ont été réinitialisés.")));
     }
 
     @SubCommand(names = "create", description = "Créer un kit", weight = RankWeight.ADMIN)
