@@ -20,7 +20,8 @@ import org.bukkit.entity.Player;
 import java.util.Collection;
 
 @RequiredArgsConstructor
-@MainCommand(names = "kit", description = "Manage kits", helpCommand = "help", weight = RankWeight.ADMIN, displayName = "Kits")
+@MainCommand(names =
+        "kit", description = "Manage kits", helpCommand = "help", weight = RankWeight.ADMIN, displayName = "Kits")
 public class KitCommand {
     private final PracticeEngine practiceEngine;
     private final EngineKitHandler kitHandler;
