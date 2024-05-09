@@ -210,7 +210,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (event.getAction() == Action.PHYSICAL && profile != null && !profile.isPlaying()) {
+        if ((event.getAction() == Action.PHYSICAL || event.getItem() == null) && profile != null && !profile.isPlaying()) {
             event.setCancelled(true);
         }
     }
