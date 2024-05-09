@@ -48,7 +48,7 @@ public class EngineDuelRequest implements DuelRequest {
 
         player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
                 (targetPracticeProfile.isInParty() ? "la party de " : "") +
-                targetProfile.getRanks().getColor() + targetProfile.getDisplayName() +
+                targetProfile.getDisplayPrefix().substring(0, 2) + targetProfile.getDisplayName() +
                 " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() + "§f."));
         TextComponent clickMe = this.getClickableComponent(player, targetPracticeProfile, profile);
 
@@ -57,7 +57,7 @@ public class EngineDuelRequest implements DuelRequest {
 
     private TextComponent getClickableComponent(Player player, PracticeProfile targetPracticeProfile, Profile profile) {
         TextComponent clickMe = new TextComponent(CC.prefix((targetPracticeProfile.isInParty() ? "La party de " : "") +
-                profile.getRanks().getColor() + profile.getDisplayName() +
+                profile.getDisplayPrefix().substring(0, 2) + profile.getDisplayName() +
                 (targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "") +
                 " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() + "§f. §a[§2§l✔ §aAccepter]"));
         clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
