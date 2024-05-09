@@ -116,7 +116,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
             if (practiceProfile.getMatch() != null) {
                 if (player.getItemInHand().getType() == Material.MUSHROOM_SOUP) {
-                    if (player.getHealth() >= player.getMaxHealth()) {
+                    if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
                         return;
                     }
 
