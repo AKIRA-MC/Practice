@@ -55,6 +55,8 @@ public class EnginePracticeProfile implements PracticeProfile {
     private Hologram leaderboardHologram = null;
 
     private final List<Long> recentClicks = new ArrayList<>();
+    private long lastBlockPlace = System.currentTimeMillis();
+    private boolean cancelClicksPerSecond = false;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;

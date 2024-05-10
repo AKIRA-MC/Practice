@@ -53,25 +53,47 @@ public class DuelMatchAddon extends SidebarAddon {
                 new KeyValueSidebarEntry(sidebar, "CPS") {
                     @Override
                     public String getValueFor(Player player) {
+                        int cpsA;
+                        int cpsB;
                         EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
                         if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
                             return null;
                         }
 
-                        Player otherPlayer = match.getMatchPlayers().stream()
-                                .map(MatchPlayer::getPlayer)
-                                .filter(target -> target != null && !target.equals(player))
-                                .findFirst()
-                                .orElse(null);
-                        PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
-                                .getProfile(otherPlayer.getUniqueId());
+                        if (practiceProfile.isSpectating()) {
+                            if (match.getTeamA().getMatchPlayers().size() != 1 || match.getTeamB().getMatchPlayers().size() != 1) {
+                                return null;
+                            }
 
-                        int cpsA = practiceProfile.getClicksPerSecond();
-                        int cpsB = targetProfile == null ? 0 : targetProfile.getClicksPerSecond();
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            if (playerA == null || playerB == null) {
+                                return null;
+                            }
+
+                            PracticeProfile profileA = practiceEngine.getProfileHandler().getProfile(playerA.getUniqueId());
+                            PracticeProfile profileB = practiceEngine.getProfileHandler().getProfile(playerB.getUniqueId());
+                            if (profileA == null || profileB == null) {
+                                return null;
+                            }
+
+                            cpsA = profileA.getClicksPerSecond();
+                            cpsB = profileB.getClicksPerSecond();
+                        } else {
+                            Player otherPlayer = match.getMatchPlayers().stream()
+                                    .map(MatchPlayer::getPlayer)
+                                    .filter(target -> target != null && !target.equals(player))
+                                    .findFirst()
+                                    .orElse(null);
+                            PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
+                                    .getProfile(otherPlayer.getUniqueId());
+
+                            cpsA = practiceProfile.getClicksPerSecond();
+                            cpsB = targetProfile == null ? 0 : targetProfile.getClicksPerSecond();
+                        }
 
                         practiceProfile.getRecentClicks().removeIf(clickTime -> clickTime + 1000 < System.currentTimeMillis());
-
                         return ChatColor.GREEN.toString() + cpsA + " §8┃ " + ChatColor.RED + cpsB;
                     }
                 }

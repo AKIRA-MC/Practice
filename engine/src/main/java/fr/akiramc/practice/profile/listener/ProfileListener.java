@@ -1,6 +1,11 @@
 package fr.akiramc.practice.profile.listener;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
@@ -36,20 +41,47 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     private final PracticeEngine practiceEngine;
     private final EngineProfileHandler profileHandler;
 
-    @EventHandler
-    public void onInteractClickSpeed(PlayerInteractEvent event) {
-        Player player = event.getPlayer();
-        EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+    @Override
+    public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+            Player player = (Player) event.getPlayer();
+            if (player == null) {
+                return;
+            }
 
-        if (event.getAction().name().contains("BLOCK")) {
-            return;
+            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            long lastBlockPlaced = practiceProfile.getLastBlockPlace();
+            if (practiceProfile.isPlaying() && !practiceProfile.isCancelClicksPerSecond() && System.currentTimeMillis() - lastBlockPlaced > 50) {
+                practiceProfile.getRecentClicks().add(System.currentTimeMillis());
+            }
         }
 
-        if (practiceProfile == null || !practiceProfile.isPlaying()) {
-            return;
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
+            WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
+            Player player = (Player) event.getPlayer();
+            if (player == null || wrapper.getBlockPosition().getY() >= 255) {
+                return;
+            }
+
+            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            practiceProfile.setLastBlockPlace(System.currentTimeMillis());
         }
 
-        practiceProfile.getRecentClicks().add(System.currentTimeMillis());
+        if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
+            WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
+            Player player = (Player) event.getPlayer();
+            if (player == null) {
+                return;
+            }
+
+            if (wrapper.getAction() == DiggingAction.START_DIGGING) {
+                EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+                 practiceProfile.setCancelClicksPerSecond(true);
+            } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
+                EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+                practiceProfile.setCancelClicksPerSecond(false);
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.LOW)
