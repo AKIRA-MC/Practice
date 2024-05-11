@@ -29,6 +29,9 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import spg.lgdev.iSpigot;
+import spg.lgdev.knockback.Knockback;
+import spg.lgdev.knockback.KnockbackHandler;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -194,6 +197,17 @@ public class EngineMatch implements Match, DataSerializable {
 
         setupTeam(teamA, teamAMessage);
         setupTeam(teamB, teamBMessage);
+
+        KnockbackHandler knockbackHandler = iSpigot.INSTANCE.getKnockbackHandler();
+        Knockback knockback = knockbackHandler.getKnockbackProfile(kit.getName());
+
+        if (knockback == null) {
+            knockback = knockbackHandler.getKnockbackProfile("akira");
+        }
+
+        for (MatchPlayer player : this.matchPlayers) {
+            knockbackHandler.applyKnockbackProfile(player.getPlayer(), knockback);
+        }
     }
 
     private String getStartMessage(EngineMatchTeam teamB, MatchPlayer leaderBPlayer, Profile leaderB, ProfileData leaderBData, String base) {
