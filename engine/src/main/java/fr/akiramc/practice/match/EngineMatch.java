@@ -199,7 +199,7 @@ public class EngineMatch implements Match, DataSerializable {
         setupTeam(teamB, teamBMessage);
 
         KnockbackHandler knockbackHandler = iSpigot.INSTANCE.getKnockbackHandler();
-        Knockback knockback = knockbackHandler.getKnockbackProfile(kit.getName());
+        Knockback knockback = knockbackHandler.getKnockbackProfile(kit.getName().toLowerCase());
 
         if (knockback == null) {
             knockback = knockbackHandler.getKnockbackProfile("akira");
