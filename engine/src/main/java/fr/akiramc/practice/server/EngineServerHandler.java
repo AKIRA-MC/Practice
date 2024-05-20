@@ -3,9 +3,13 @@ package fr.akiramc.practice.server;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.command.CommandHandler;
+import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.Heads;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.server.addons.lobby.GlobalEloAddon;
 import fr.akiramc.practice.server.addons.lobby.PracticeInfoAddon;
@@ -21,18 +25,11 @@ import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.overrider.PracticeMenuOverrider;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.staff.ProfileStaff;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCBlacklist;
-import fr.akiramc.shared.server.bukkit.impl.uhc.UHCServerData;
-import fr.akiramc.shared.server.protocol.queue.AddPlayerUHCQueuePacket;
-import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.WorldCreator;
+import org.bukkit.*;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 import spg.lgdev.knockback.KnockbackCommand;
 
@@ -60,6 +57,7 @@ public class EngineServerHandler implements ServerHandler {
         this.registerUpdater();
         this.registerCommands();
         this.registerListeners();
+        this.registerButtonOverrider();
         this.registerOther();
 
         // remove (it restores the imanity spigot knockback command)
@@ -71,31 +69,6 @@ public class EngineServerHandler implements ServerHandler {
 
     private void registerOther() {
         BukkitAPI.setMenuOverrider(new PracticeMenuOverrider(practiceEngine));
-    }
-
-    public void attemptGameConnection(UHCServerData uhcServer, Player player) {
-        practiceEngine.getExecutorService().execute(() -> {
-            Profile profile = API.getProfileHandler().loadProfile(player.getUniqueId());
-            ProfileStaff staff = profile.getStaff();
-
-            if (staff.isStaff()) {
-                API.getServerHandler().sendPlayer(player.getUniqueId(), uhcServer.getId());
-                return;
-            }
-
-            UHCBlacklist blacklist = uhcServer.getBlacklist().get(player.getUniqueId());
-
-            if (blacklist != null) {
-                player.sendMessage("§8§m+------------------------------------+");
-                player.sendMessage(CC.error("Vous êtes actuellement blacklisté de ce serveur."));
-                player.sendMessage(" §8» §7Raison: §c" + blacklist.getReason());
-                player.sendMessage(" §8» §7Date: §c" + TimeUtil.formatDate(blacklist.getExecutedAt()));
-                player.sendMessage("§8§m+------------------------------------+");
-                return;
-            }
-
-            API.getProtocolHandler().sendPacket(new AddPlayerUHCQueuePacket(player.getUniqueId(), uhcServer.getId()));
-        });
     }
 
     private void registerCommands() {
@@ -150,5 +123,50 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new DuelMatchAddon(practiceEngine));
         sidebar.registerAddon(new FFAMatchAddon(practiceEngine));
         sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
+    }
+
+    private void registerButtonOverrider() {
+        BukkitAPI.setServerSelectorOverrider(new ServerSelectorOverrider() {
+            @Override
+            public Button getTeleportToSpawnButton() {
+                return new Button() {
+                    @Override
+                    public ItemStack getItem(Player player) {
+                        return new ItemBuilder(Heads.LANTERN_2.createItemStack(player)).setName("§3§lRetour au Centre").setLore(
+                                "§7Permet de retourner au",
+                                "§7centre de la §acarte§f.",
+                                " ",
+                                CC.CLICK_ME
+                        ).toItemStack();
+                    }
+
+                    @Override
+                    public void clicked(Player player, ClickType clickType) {
+                        practiceEngine.getProfileHandler().getProfile(player).teleportToSpawn();
+                    }
+                };
+            }
+
+            @Override
+            public Button getParkourButton() {
+                return new Button() {
+                    @Override
+                    public ItemStack getItem(Player player) {
+                        return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lQuitter le Practice").setLore(
+                                "§7Permet de quitter le serveur",
+                                "§7et de retourner au §alobby§7.",
+                                " ",
+                                "§f§l» §eCliquez-ici pour y accéder"
+                        ).toItemStack();
+                    }
+
+                    @Override
+                    public void clicked(Player player, ClickType clickType) {
+                        player.closeInventory();
+                        player.kickPlayer("§cVous avez quitté le Practice avec succès.");
+                    }
+                };
+            }
+        });
     }
 }

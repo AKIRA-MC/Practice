@@ -1,11 +1,13 @@
 package fr.akiramc.practice.item.list;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
+import fr.akiramc.bukkit.server.ServerHandler;
+import fr.akiramc.bukkit.server.menu.ServerSelectorMenu;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.server.navigation.ServerSelectorMenu;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -29,7 +31,9 @@ public class NavigationPracticeItem implements PracticeItem {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        BukkitAPI.getMenuHandler().openMenu(player, new ServerSelectorMenu(practiceEngine));
+        BukkitEngine bukkitEngine = BukkitEngine.getInstance();
+        ServerHandler serverHandler = bukkitEngine.getServerHandler();
+        BukkitAPI.getMenuHandler().openMenu(player, new ServerSelectorMenu(bukkitEngine, serverHandler));
     }
 
     @Override
