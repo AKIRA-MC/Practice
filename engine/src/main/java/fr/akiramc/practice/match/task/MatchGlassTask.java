@@ -1,11 +1,11 @@
 package fr.akiramc.practice.match.task;
 
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -47,9 +47,10 @@ public class MatchGlassTask extends BukkitRunnable {
                 continue;
             }
 
-            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(player.getLocation())) {
+            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(player.getLocation())
+                    || profile.getClientSideBlocks().contains(player.getLocation().getBlock().getLocation())) {
                 Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(player.getLocation().toVector()).normalize();
-                player.teleport(player.getLocation().add(vector));
+                Bukkit.getScheduler().runTask(practiceEngine, () -> player.teleport(player.getLocation().add(vector)));
             }
 
             for (Location wall : match.getPosition().getWalls()) {
