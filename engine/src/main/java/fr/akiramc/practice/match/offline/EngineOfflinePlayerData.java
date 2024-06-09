@@ -20,6 +20,9 @@ public class EngineOfflinePlayerData implements OfflinePlayerData {
     private List<PotionEffect> potionEffects;
     private Location location;
     private long logoutTime;
+    private float absorptionHearts;
+    private double maxHealth;
+    private float fireTicks;
     private Zombie zombie;
 
     @Override
@@ -32,6 +35,9 @@ public class EngineOfflinePlayerData implements OfflinePlayerData {
         this.potionEffects = null;
         this.location = null;
         this.logoutTime = 0;
+        this.absorptionHearts = 0;
+        this.maxHealth = 0;
+        this.fireTicks = 0;
         this.zombie = null;
     }
 }
