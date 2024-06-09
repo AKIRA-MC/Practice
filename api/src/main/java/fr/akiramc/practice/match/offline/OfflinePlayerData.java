@@ -44,5 +44,17 @@ public interface OfflinePlayerData {
 
     void setLogoutTime(long logoutTime);
 
+    float getAbsorptionHearts();
+
+    void setAbsorptionHearts(float absorptionHearts);
+
+    double getMaxHealth();
+
+    void setMaxHealth(double maxHealth);
+
+    float getFireTicks();
+
+    void setFireTicks(float fireTicks);
+
     void reset();
 }

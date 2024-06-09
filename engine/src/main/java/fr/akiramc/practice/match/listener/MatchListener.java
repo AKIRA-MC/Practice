@@ -259,6 +259,9 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             offlinePlayerData.setHealth(player.getHealth());
             offlinePlayerData.setSaturation(player.getSaturation());
             offlinePlayerData.setLocation(player.getLocation());
+            offlinePlayerData.setAbsorptionHearts(((CraftPlayer) player).getHandle().getAbsorptionHearts());
+            offlinePlayerData.setMaxHealth(player.getMaxHealth());
+            offlinePlayerData.setFireTicks(player.getFireTicks());
             offlinePlayerData.setLogoutTime(System.currentTimeMillis());
 
             Zombie zombie = (Zombie) player.getWorld().spawnEntity(player.getLocation(), EntityType.ZOMBIE);
@@ -269,6 +272,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             zombie.setRemoveWhenFarAway(false);
             zombie.setMaxHealth(player.getMaxHealth());
             zombie.setHealth(player.getHealth());
+            zombie.setFireTicks(player.getFireTicks());
+            zombie.addPotionEffects(player.getActivePotionEffects());
             zombie.getEquipment().setArmorContents(player.getInventory().getArmorContents());
             zombie.getEquipment().setItemInHand(player.getInventory().getItemInHand());
             zombie.getEquipment().setArmorContents(player.getInventory().getArmorContents());
