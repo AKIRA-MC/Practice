@@ -12,11 +12,12 @@ public enum Season {
             "Légendes",
             "UHC",
             "FinalUHC",
-            "Archer",
             "CaveUHC",
             "NetherUHC",
-            "HG"
-    ), 1713978000000L, 1719248400000L);
+            "NoDebuff",
+            "HG",
+            "SkyWars"
+    ), 0, 1719248400000L);
 
     private final int id;
     private final String name;
