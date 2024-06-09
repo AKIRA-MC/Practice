@@ -43,12 +43,15 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     private int globalWinStreak = 0;
     private int globalHighestWinStreak = 0;
-    private int globalElo = 1400;
-    private int highestGlobalElo = 1400;
 
     private long playTime = 0L;
 
     private boolean statsReset = false;
+    private boolean cancelStatsReset = false;
+
+    private final List<Long> statsResets = new ArrayList<>();
+
+    private int statsResetTokens = 0;
 
     // hazelcast deserialization, do not remove / do not use (unless if the readData method is called with
     // proper data)
@@ -137,7 +140,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     }
 
     @Override
-    public int calculateGlobalElo() {
+    public int getGlobalElo() {
         int elo = 0;
         int size = 0;
 
@@ -149,6 +152,24 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
             RankedStatisticData data = this.getStatistics(kit);
             elo += data.getElo();
+            size++;
+        }
+        return (size == 0) ? 1400 : elo / size;
+    }
+
+    @Override
+    public int getHighestGlobalElo() {
+        int elo = 0;
+        int size = 0;
+
+        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
+        for (Kit kit : season.getKits()) {
+            if (!kit.isRanked()) {
+                continue;
+            }
+
+            RankedStatisticData data = this.getStatistics(kit);
+            elo += data.getHighestElo();
             size++;
         }
         return (size == 0) ? 1400 : elo / size;
@@ -180,11 +201,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     @Override
     public void onWin(Match match, int eloChanges) {
-        onWin(match, eloChanges, false);
-    }
-
-    @Override
-    public void onWin(Match match, int eloChanges, boolean recalc) {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
@@ -221,26 +237,15 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
         stats.setMatches(stats.getMatches() + 1);
         stats.setWins(stats.getWins() + 1);
+
         this.globalWinStreak++;
         if (this.globalWinStreak > this.globalHighestWinStreak) {
             this.globalHighestWinStreak = this.globalWinStreak;
-        }
-        this.globalElo = this.calculateGlobalElo();
-        if (this.globalElo > this.highestGlobalElo) {
-            this.highestGlobalElo = this.globalElo;
-        }
-        if (!recalc) {
-            this.playTime += System.currentTimeMillis() - match.getStartTime();
         }
     }
 
     @Override
     public void onLose(Match match, int eloChanges) {
-        onLose(match, eloChanges, false);
-    }
-
-    @Override
-    public void onLose(Match match, int eloChanges, boolean recalc) {
         Kit kit = match.getKit();
 
         int oldElo = this.getElo(kit);
@@ -273,14 +278,10 @@ public class EngineProfileData implements ProfileData, DataSerializable {
                 stats.setElo(newElo);
             }
         }
+
         stats.setWinStreak(0);
         stats.setMatches(stats.getMatches() + 1);
-
         this.globalWinStreak = 0;
-        this.globalElo = this.calculateGlobalElo();
-        if (!recalc) {
-            this.playTime += System.currentTimeMillis() - match.getStartTime();
-        }
     }
 
     @Override
@@ -305,6 +306,26 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     @Override
     public int getRanking(Kit kit) {
         return practiceEngine.getProfileHandler().getEloRankings().get(kit).getRanking(this.uniqueId);
+    }
+
+    @Override
+    public void resetStats() {
+        globalWinStreak = 0;
+        globalHighestWinStreak = 0;
+
+        for (EngineRankedStatisticData stats : this.rankedStatistics.values()) {
+            stats.setElo(1400);
+            stats.setHighestElo(1400);
+            stats.setMatches(0);
+            stats.setWins(0);
+            stats.setWinStreak(0);
+            stats.setHighestWinStreak(0);
+
+            stats.setDownRankMatch(false);
+            stats.setUpRankMatch(false);
+            stats.setDownRankElo(0);
+            stats.setUpRankElo(0);
+        }
     }
 
     @Override
@@ -351,11 +372,17 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         output.writeInt(globalWinStreak);
         output.writeInt(globalHighestWinStreak);
-        output.writeInt(globalElo);
-        output.writeInt(highestGlobalElo);
         output.writeLong(playTime);
 
         output.writeBoolean(statsReset);
+        output.writeBoolean(cancelStatsReset);
+
+        output.writeInt(statsResets.size());
+        for (Long statsReset : statsResets) {
+            output.writeLong(statsReset);
+        }
+
+        output.writeInt(statsResetTokens);
     }
 
     @Override
@@ -395,12 +422,18 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             rankedStatistics.put(name, data);
         }
 
-        this.globalWinStreak = input.readInt();
-        this.globalHighestWinStreak = input.readInt();
-        this.globalElo = input.readInt();
-        this.highestGlobalElo = input.readInt();
-        this.playTime = input.readLong();
+        globalWinStreak = input.readInt();
+        globalHighestWinStreak = input.readInt();
+        playTime = input.readLong();
 
         statsReset = input.readBoolean();
+        cancelStatsReset = input.readBoolean();
+
+        int statsResetsSize = input.readInt();
+        for (int i = 0; i < statsResetsSize; i++) {
+            statsResets.add(input.readLong());
+        }
+
+        statsResetTokens = input.readInt();
     }
 }

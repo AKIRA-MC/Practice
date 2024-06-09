@@ -43,13 +43,11 @@ public interface ProfileData {
 
     int getHighestGlobalElo();
 
-    void setHighestGlobalElo(int highestGlobalElo);
-
     long getPlayTime();
 
     void setPlayTime(long playTime);
 
-    int calculateGlobalElo();
+    int getGlobalElo();
 
     int getGlobalMatches();
 
@@ -59,13 +57,15 @@ public interface ProfileData {
 
     void onWin(Match match, int eloChanges);
 
-    void onWin(Match match, int eloChanges, boolean recalc);
-
     void onLose(Match match, int eloChanges);
-
-    void onLose(Match match, int eloChanges, boolean recalc);
 
     void announceUpRank(Kit kit, int elo, boolean highest);
 
     int getRanking(Kit kit);
+
+    void resetStats();
+
+    int getStatsResetTokens();
+
+    void setStatsResetTokens(int statsResetTokens);
 }

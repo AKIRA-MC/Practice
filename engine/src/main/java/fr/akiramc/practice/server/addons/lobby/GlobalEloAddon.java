@@ -47,7 +47,7 @@ public class GlobalEloAddon extends SidebarAddon {
                             return null;
                         }
 
-                        EloRank nextRank = EloRank.getRank(profileData.calculateGlobalElo());
+                        EloRank nextRank = EloRank.getRank(profileData.getGlobalElo());
                         return nextRank == null ? "§cAucun" : nextRank.getColor() + nextRank.getName();
                     }
                 },
@@ -69,13 +69,13 @@ public class GlobalEloAddon extends SidebarAddon {
                             return null;
                         }
 
-                        EloRank rank = EloRank.getRank(profileData.calculateGlobalElo());
+                        EloRank rank = EloRank.getRank(profileData.getGlobalElo());
                         if (rank == EloRank.SILVER) {
                             rank = EloRank.GOLD;
                         }
 
                         int start = rank.getMinElo() == Integer.MIN_VALUE ? 1400 : rank.getMinElo();
-                        int globalElo = profileData.calculateGlobalElo();
+                        int globalElo = profileData.getGlobalElo();
                         int objectiveElo = rank.getMaxElo();
                         int percent = (int) (((double) globalElo - start) / (objectiveElo - start) * 100);
                         if (percent > 100) {

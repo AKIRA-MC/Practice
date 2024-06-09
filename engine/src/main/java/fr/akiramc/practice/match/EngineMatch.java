@@ -29,9 +29,6 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
-import spg.lgdev.iSpigot;
-import spg.lgdev.knockback.Knockback;
-import spg.lgdev.knockback.KnockbackHandler;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -66,8 +63,6 @@ public class EngineMatch implements Match, DataSerializable {
     private boolean isFFA;
 
     private int eloChanges = -1;
-    private int winnerElo = 1400;
-    private int loserElo = 1400;
 
     private transient boolean started = false;
     private transient boolean finished = false;
@@ -77,8 +72,8 @@ public class EngineMatch implements Match, DataSerializable {
     private long startTime = System.currentTimeMillis();
 
     private boolean nullified = false;
-    private boolean refundLoser = true;
     private UUID manualNullified = null;
+    private UUID nullifyPlayer = null;
 
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -109,8 +104,6 @@ public class EngineMatch implements Match, DataSerializable {
 
         output.writeBoolean(ranked);
         output.writeInt(eloChanges);
-        output.writeInt(winnerElo);
-        output.writeInt(loserElo);
         output.writeBoolean(isFFA);
 
         output.writeInt(duration);
@@ -119,7 +112,8 @@ public class EngineMatch implements Match, DataSerializable {
         output.writeBoolean(nullified);
         output.writeLong(manualNullified == null ? 0 : manualNullified.getMostSignificantBits());
         output.writeLong(manualNullified == null ? 0 : manualNullified.getLeastSignificantBits());
-        output.writeBoolean(refundLoser);
+        output.writeLong(nullifyPlayer == null ? 0 : nullifyPlayer.getMostSignificantBits());
+        output.writeLong(nullifyPlayer == null ? 0 : nullifyPlayer.getLeastSignificantBits());
     }
 
     @Override
@@ -137,8 +131,6 @@ public class EngineMatch implements Match, DataSerializable {
 
         this.ranked = input.readBoolean();
         this.eloChanges = input.readInt();
-        this.winnerElo = input.readInt();
-        this.loserElo = input.readInt();
         this.isFFA = input.readBoolean();
 
         this.duration = input.readInt();
@@ -149,7 +141,10 @@ public class EngineMatch implements Match, DataSerializable {
         if (manualNullified.getLeastSignificantBits() == 0 && manualNullified.getMostSignificantBits() == 0) {
             this.manualNullified = null;
         }
-        this.refundLoser = input.readBoolean();
+        this.nullifyPlayer = new UUID(input.readLong(), input.readLong());
+        if (nullifyPlayer.getLeastSignificantBits() == 0 && nullifyPlayer.getMostSignificantBits() == 0) {
+            this.nullifyPlayer = null;
+        }
     }
 
     @Override
@@ -198,7 +193,7 @@ public class EngineMatch implements Match, DataSerializable {
         setupTeam(teamA, teamAMessage);
         setupTeam(teamB, teamBMessage);
 
-        KnockbackHandler knockbackHandler = iSpigot.INSTANCE.getKnockbackHandler();
+        /*KnockbackHandler knockbackHandler = iSpigot.INSTANCE.getKnockbackHandler();
         Knockback knockback = knockbackHandler.getKnockbackProfile(kit.getName().toLowerCase());
 
         if (knockback == null) {
@@ -207,7 +202,7 @@ public class EngineMatch implements Match, DataSerializable {
 
         for (MatchPlayer player : this.matchPlayers) {
             knockbackHandler.applyKnockbackProfile(player.getPlayer(), knockback);
-        }
+        }*/
     }
 
     private String getStartMessage(EngineMatchTeam teamB, MatchPlayer leaderBPlayer, Profile leaderB, ProfileData leaderBData, String base) {
@@ -323,12 +318,10 @@ public class EngineMatch implements Match, DataSerializable {
                 int loserElo = loserData.getElo(kit);
                 int eloChanges = practiceEngine.getMatchHandler().getEloChanges(winnerElo, loserElo);
 
-                int winnerGlobalElo = winnerData.calculateGlobalElo();
-                int loserGlobalElo = loserData.calculateGlobalElo();
+                int winnerGlobalElo = winnerData.getGlobalElo();
+                int loserGlobalElo = loserData.getGlobalElo();
 
                 this.eloChanges = eloChanges;
-                this.winnerElo = winnerElo;
-                this.loserElo = loserElo;
 
                 int elo = winnerData.getElo(kit);
                 int highestElo = winnerData.getStatistics(kit).getHighestElo();
@@ -353,8 +346,8 @@ public class EngineMatch implements Match, DataSerializable {
                 }
 
                 EloRanking globalRanking = profileHandler.getGlobalRanking();
-                globalRanking.onEloChange(winnerData.getUniqueId(), winnerGlobalElo, winnerData.calculateGlobalElo());
-                globalRanking.onEloChange(loserData.getUniqueId(), loserGlobalElo, loserData.calculateGlobalElo());
+                globalRanking.onEloChange(winnerData.getUniqueId(), winnerGlobalElo, winnerData.getGlobalElo());
+                globalRanking.onEloChange(loserData.getUniqueId(), loserGlobalElo, loserData.getGlobalElo());
             } else {
                 loserData = null;
                 winnerData = null;
@@ -383,6 +376,7 @@ public class EngineMatch implements Match, DataSerializable {
             practiceEngine.getMatchHandler().saveMatch(this);
             for (MatchPlayer matchPlayer : matchPlayers) {
                 profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                    profileData.setPlayTime(profileData.getPlayTime() + this.duration);
                     profileData.addPlayedMatch(this.uniqueId);
                     profileHandler.saveProfileData(profileData);
                 });
@@ -406,6 +400,10 @@ public class EngineMatch implements Match, DataSerializable {
         }
 
         for (PracticeProfile spectator : this.spectators) {
+            if (this.matchPlayers.stream().anyMatch(matchPlayer -> matchPlayer.getUniqueId().equals(spectator.getUniqueId()))) {
+                continue;
+            }
+
             Player player = spectator.getPlayer();
             if (player != null) {
                 player.sendMessage(text);

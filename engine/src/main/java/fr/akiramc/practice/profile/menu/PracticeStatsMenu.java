@@ -113,7 +113,7 @@ public class PracticeStatsMenu extends Menu {
     private class GlobalButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            int globalElo = profileData.calculateGlobalElo();
+            int globalElo = profileData.getGlobalElo();
             EloRank globalRank = EloRank.getRank(globalElo);
 
             int highestElo = profileData.getHighestGlobalElo();

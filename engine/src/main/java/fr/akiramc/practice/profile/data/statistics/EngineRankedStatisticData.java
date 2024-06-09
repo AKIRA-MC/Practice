@@ -14,6 +14,7 @@ import java.io.IOException;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
 public class EngineRankedStatisticData implements RankedStatisticData, DataSerializable {
     private int elo = 1400;
     private int highestElo = 1400;
@@ -52,5 +53,11 @@ public class EngineRankedStatisticData implements RankedStatisticData, DataSeria
         downRankElo = input.readInt();
         upRankMatch = input.readBoolean();
         downRankMatch = input.readBoolean();
+    }
+
+    @Override
+    public EngineRankedStatisticData clone() {
+        return new EngineRankedStatisticData(elo, highestElo, wins, matches, winStreak, highestWinStreak, upRankElo,
+                downRankElo, upRankMatch, downRankMatch);
     }
 }

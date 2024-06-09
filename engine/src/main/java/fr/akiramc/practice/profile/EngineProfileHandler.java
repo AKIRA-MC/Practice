@@ -52,7 +52,7 @@ public class EngineProfileHandler implements ProfileHandler {
                     profileData -> profileData.getStatistics(kit).getMatches() > 0));
         }
         this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection,
-                ProfileData::calculateGlobalElo,
+                ProfileData::getGlobalElo,
                 profileData -> profileData.getGlobalMatches() > 0);
 
         PluginManager pluginManager = Bukkit.getPluginManager();
@@ -133,5 +133,9 @@ public class EngineProfileHandler implements ProfileHandler {
 
     public void savePersistentProfileData(ProfileData profileData) {
         profileDataCollection.saveProfileData((EngineProfileData) profileData).subscribe();
+    }
+
+    public void savePersistentProfileDataSync(ProfileData profileData) {
+        profileDataCollection.saveProfileData((EngineProfileData) profileData).block();
     }
 }

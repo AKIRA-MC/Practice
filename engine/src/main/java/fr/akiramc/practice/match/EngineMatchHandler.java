@@ -195,6 +195,12 @@ public class EngineMatchHandler implements MatchHandler {
     }
 
     @Override
+    public void forceSaveMatchSync(Match match) {
+        EngineMatch engineMatch = (EngineMatch) match;
+        this.matchCollection.saveMatch(engineMatch).doOnError(Throwable::printStackTrace).block();
+    }
+
+    @Override
     public EngineMatch getMatch(Location location) {
         return this.matches.stream().filter(match -> match.getArena().getPositions().stream()
                 .filter(arenaPosition -> arenaPosition.getCenter().getWorld().equals(location.getWorld()))

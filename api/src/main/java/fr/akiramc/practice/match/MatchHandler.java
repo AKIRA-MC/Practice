@@ -28,6 +28,8 @@ public interface MatchHandler {
 
     void saveMatch(Match match);
 
+    void forceSaveMatchSync(Match match);
+
     Match getMatch(Location location);
 
     boolean isEloRecalculation();
