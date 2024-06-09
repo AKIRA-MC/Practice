@@ -54,6 +54,10 @@ public class EnginePracticeProfile implements PracticeProfile {
     private Kit leaderboardKit = null;
     private Hologram leaderboardHologram = null;
 
+    private List<Kit> lastQueueKits = new ArrayList<>();
+    private UUID lastDuelUniqueId = null;
+    private Kit lastDuelKit = null;
+
     private final List<Long> recentClicks = new ArrayList<>();
     private long lastBlockPlace = System.currentTimeMillis();
     private boolean cancelClicksPerSecond = false;
@@ -126,7 +130,10 @@ public class EnginePracticeProfile implements PracticeProfile {
         ItemHandler itemHandler = practiceEngine.getItemHandler();
         for (PracticeItem item : itemHandler.getItems()) {
             if (itemHandler.isApplicable(item, this)) {
-                player.getInventory().setItem(item.getSlot(this, player), item.getItemStack());
+                ItemStack itemStack = item.getItemStack(this, player);
+                if (itemStack != null) {
+                    player.getInventory().setItem(item.getSlot(this, player), item.getItemStack(this, player));
+                }
             }
         }
     }

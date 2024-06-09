@@ -21,8 +21,8 @@ public class SettingsPracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
-        return "§6§lParamètres";
+    public String getName(PracticeProfile profile, Player player) {
+        return "§c§lParamètres";
     }
 
     @Override

@@ -30,7 +30,7 @@ public class QueuePracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
+    public String getName(PracticeProfile profile, Player player) {
         return "§6§lQueue";
     }
 

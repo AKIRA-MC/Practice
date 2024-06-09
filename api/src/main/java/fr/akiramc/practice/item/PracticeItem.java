@@ -10,9 +10,13 @@ import org.bukkit.inventory.ItemStack;
 import java.util.Collection;
 
 public interface PracticeItem {
-    default ItemStack getItemStack() {
-        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(getData()).setCoolName(getName());
+    default ItemStack getItemStack(PracticeProfile profile, Player player) {
+        String name = getName(profile, player);
+        if (name == null) {
+            return null;
+        }
 
+        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(getData()).setCoolName(name);
         if (hasGlow()) {
             itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
         }
@@ -30,7 +34,7 @@ public interface PracticeItem {
         return false;
     }
 
-    String getName();
+    String getName(PracticeProfile profile, Player player);
 
     void onClick(PracticeProfile profile, Player player);
 

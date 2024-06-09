@@ -2,8 +2,8 @@ package fr.akiramc.practice.item.list.party;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
+import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.party.menu.PartyInformationMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
@@ -19,12 +19,12 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public Material getMaterial() {
-        return Material.NETHER_STAR;
+        return Material.NAME_TAG;
     }
 
     @Override
-    public String getName() {
-        return "§6§lInformations";
+    public String getName(PracticeProfile profile, Player player) {
+        return "§f§lInformations";
     }
 
     @Override
@@ -34,7 +34,7 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 5;
+        return 6;
     }
 
     @Override

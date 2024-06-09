@@ -25,11 +25,12 @@ public class ItemListener implements Listener {
     public void onClick(InventoryClickEvent event) {
         Player player = (Player) event.getWhoClicked();
         ItemStack itemStack = event.getCurrentItem();
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
         if (event.getAction() == InventoryAction.HOTBAR_SWAP || event.getAction() == InventoryAction.HOTBAR_MOVE_AND_READD) {
             int key = event.getHotbarButton();
             ItemStack hotbarItem = player.getInventory().getItem(key);
-            if (hotbarItem != null && itemHandler.getItemByItemStack(hotbarItem) != null) {
+            if (hotbarItem != null && itemHandler.getItemByItemStack(profile, player, hotbarItem) != null) {
                 event.setCancelled(true);
                 return;
             }
@@ -56,7 +57,7 @@ public class ItemListener implements Listener {
             return;
         }
 
-        PracticeItem item = itemHandler.getItemByItemStack(itemStack);
+        PracticeItem item = itemHandler.getItemByItemStack(profile, player, itemStack);
         if (item == null) {
             return;
         }

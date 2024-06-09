@@ -23,8 +23,8 @@ public class MatchesPracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
-        return "§6§lSpectateur";
+    public String getName(PracticeProfile profile, Player player) {
+        return "§3§lSpectateur";
     }
 
     @Override

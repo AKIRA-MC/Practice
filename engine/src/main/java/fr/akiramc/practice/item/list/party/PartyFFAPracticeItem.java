@@ -27,8 +27,8 @@ public class PartyFFAPracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
-        return "§f§lParty FFA";
+    public String getName(PracticeProfile profile, Player player) {
+        return "§6§lParty FFA";
     }
 
     @Override

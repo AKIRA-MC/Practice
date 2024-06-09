@@ -23,7 +23,7 @@ public class PartyDuelPracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
+    public String getName(PracticeProfile profile, Player player) {
         return "§c§lParty Duel";
     }
 

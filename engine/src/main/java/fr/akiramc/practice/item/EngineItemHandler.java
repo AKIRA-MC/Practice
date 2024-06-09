@@ -8,6 +8,7 @@ import fr.akiramc.practice.item.list.spectator.SpecQuitPracticeItem;
 import fr.akiramc.practice.item.list.spectator.SpecTeleportPracticeItem;
 import fr.akiramc.practice.item.listeners.ItemListener;
 import fr.akiramc.practice.profile.PracticeProfile;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.PluginManager;
 
@@ -35,6 +36,7 @@ public class EngineItemHandler implements ItemHandler {
                 new LeaderboardsPracticeItem(practiceEngine),
                 new SettingsPracticeItem(practiceEngine),
                 new QueuePracticeItem(practiceEngine),
+                new RematchItem(practiceEngine),
 
                 // party
                 new PartyInfoPracticeItem(practiceEngine),
@@ -56,8 +58,15 @@ public class EngineItemHandler implements ItemHandler {
     }
 
     @Override
-    public PracticeItem getItemByItemStack(ItemStack itemStack) {
-        return items.stream().filter(item -> item.getItemStack().isSimilar(itemStack)).findFirst().orElse(null);
+    public PracticeItem getItemByItemStack(PracticeProfile profile, Player player, ItemStack itemStack) {
+        if (profile == null) {
+            return null;
+        }
+
+        return items.stream().filter(item -> {
+            ItemStack stack = item.getItemStack(profile, player);
+            return stack != null && stack.isSimilar(itemStack);
+        }).findFirst().orElse(null);
     }
 
     @Override

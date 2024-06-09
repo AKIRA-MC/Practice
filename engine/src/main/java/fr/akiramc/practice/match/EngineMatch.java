@@ -494,6 +494,9 @@ public class EngineMatch implements Match, DataSerializable {
             player.teleport(position.getCenter().clone().add(0, 1, 0));
             spectator.refreshInventory();
             spectator.clearQueues();
+            spectator.setLastDuelUniqueId(null);
+            spectator.setLastDuelKit(null);
+            spectator.getLastQueueKits().clear();
 
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player matchPlayerPlayer = matchPlayer.getPlayer();

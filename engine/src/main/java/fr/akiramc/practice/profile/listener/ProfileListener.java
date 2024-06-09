@@ -22,7 +22,9 @@ import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -76,7 +78,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
             if (wrapper.getAction() == DiggingAction.START_DIGGING) {
                 EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
-                 practiceProfile.setCancelClicksPerSecond(true);
+                practiceProfile.setCancelClicksPerSecond(true);
             } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
                 EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
                 practiceProfile.setCancelClicksPerSecond(false);
@@ -135,14 +137,17 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
             BukkitAPI.getPlayerHandler().getPlayer(player).clearInventory();
 
-            player.teleport(offlinePlayerData.getZombie().getLocation());
+            Zombie zombie = offlinePlayerData.getZombie();
+            player.teleport(zombie.getLocation());
             player.getInventory().setContents(offlinePlayerData.getInventory());
             player.getInventory().setArmorContents(offlinePlayerData.getArmor());
             player.addPotionEffects(offlinePlayerData.getPotionEffects());
             player.setFoodLevel(offlinePlayerData.getFoodLevel());
-            player.setHealth(offlinePlayerData.getZombie().getHealth());
             player.setSaturation(offlinePlayerData.getSaturation());
-            player.setFireTicks(0);
+            player.setFireTicks(zombie.getFireTicks());
+            ((CraftPlayer) player).getHandle().setAbsorptionHearts(offlinePlayerData.getAbsorptionHearts());
+            player.setMaxHealth(offlinePlayerData.getMaxHealth());
+            player.setHealth(zombie.getHealth());
 
             profile.setMatch(match);
 

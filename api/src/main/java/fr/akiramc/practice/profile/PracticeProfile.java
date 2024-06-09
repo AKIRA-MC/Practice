@@ -1,6 +1,5 @@
 package fr.akiramc.practice.profile;
 
-import com.google.common.collect.Lists;
 import fr.akiramc.bukkit.player.BukkitPlayer;
 import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.kit.Kit;
@@ -8,7 +7,6 @@ import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
-import fr.akiramc.shared.profile.Profile;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -52,6 +50,16 @@ public interface PracticeProfile {
     void setSpectatingMatch(Match match);
 
     boolean isSpectating();
+
+    List<Kit> getLastQueueKits();
+
+    UUID getLastDuelUniqueId();
+
+    void setLastDuelUniqueId(UUID uuid);
+
+    Kit getLastDuelKit();
+
+    void setLastDuelKit(Kit kit);
 
     void teleportToSpawn();
 

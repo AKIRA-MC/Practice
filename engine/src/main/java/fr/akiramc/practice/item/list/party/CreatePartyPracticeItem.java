@@ -22,8 +22,8 @@ public class CreatePartyPracticeItem implements PracticeItem {
     }
 
     @Override
-    public String getName() {
-        return "§6§lCréer une Party";
+    public String getName(PracticeProfile profile, Player player) {
+        return "§a§lCréer une Party";
     }
 
     @Override

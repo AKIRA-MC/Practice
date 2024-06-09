@@ -46,6 +46,15 @@ public class EngineDuelRequest implements DuelRequest {
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target);
         targetPracticeProfile.addDuelRequest(this);
 
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+        if (practiceProfile.getLastDuelKit() != null) {
+            practiceProfile.setLastDuelKit(null);
+            practiceProfile.setLastDuelUniqueId(null);
+            if (practiceProfile.isInLobby()) {
+                practiceProfile.refreshInventory();
+            }
+        }
+
         player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
                 (targetPracticeProfile.isInParty() ? "la party de " : "") +
                 targetProfile.getDisplayPrefix().substring(0, 2) + targetProfile.getDisplayName() +
