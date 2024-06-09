@@ -13,7 +13,7 @@ import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.shared.API;
+import fr.akiramc.practice.profile.queue.ProfileQueue;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -71,6 +71,22 @@ public class MatchTask extends BukkitRunnable {
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
         PracticeProfile profile = matchPlayer.getProfile();
         BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
+
+        profile.setLastDuelUniqueId(null);
+        profile.setLastDuelKit(null);
+        profile.getLastQueueKits().clear();
+
+        if (match.isRanked()) {
+            profile.getLastQueueKits().addAll(profile.getQueues().stream().map(ProfileQueue::getKit).toList());
+            profile.getLastQueueKits().add(match.getKit());
+        } else if (match.getMatchPlayers().size() == 2) {
+            match.getMatchPlayers().stream().filter(mp -> !mp.getUniqueId().equals(player.getUniqueId())).findFirst()
+                    .map(MatchPlayer::getUniqueId).ifPresent(uuid -> {
+                        profile.setLastDuelUniqueId(uuid);
+                        profile.setLastDuelKit(match.getKit());
+                        profile.getLastQueueKits().clear();
+                    });
+        }
 
         player.closeInventory();
         bukkitPlayer.clearInventory();
