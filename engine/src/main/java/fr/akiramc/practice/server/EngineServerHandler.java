@@ -30,6 +30,8 @@ import org.bukkit.*;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.ShapelessRecipe;
+import org.bukkit.material.MaterialData;
 import org.bukkit.plugin.PluginManager;
 import spg.lgdev.knockback.KnockbackCommand;
 
@@ -59,6 +61,11 @@ public class EngineServerHandler implements ServerHandler {
         this.registerListeners();
         this.registerButtonOverrider();
         this.registerOther();
+
+        ShapelessRecipe recipe = new ShapelessRecipe(new ItemStack(Material.MUSHROOM_SOUP));
+        recipe.addIngredient(1, Material.BOWL);
+        recipe.addIngredient(1, new MaterialData(Material.INK_SACK, (byte) 3));
+        Bukkit.addRecipe(recipe);
 
         // remove (it restores the imanity spigot knockback command)
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
