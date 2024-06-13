@@ -67,7 +67,7 @@ public class RematchItem implements PracticeItem {
                 profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
             }
             profile.getLastQueueKits().clear();
-            player.sendMessage(CC.prefix("Vous avez rejoins toutes vos §aqueues §fprécédentes."));
+            player.sendMessage(CC.prefix("Vous avez rejoint toutes vos §aqueues §fprécédentes."));
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
     }
