@@ -2,11 +2,17 @@ package fr.akiramc.practice.match.listener;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
+import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
@@ -104,6 +110,35 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
                     }
                 }
             }, 100, TimeUnit.MILLISECONDS);
+        }
+    }
+
+    @Override
+    public void onPacketSend(PacketSendEvent event) {
+        Player player = (Player) event.getPlayer();
+
+        if (event.getPacketType() == PacketType.Play.Server.MULTI_BLOCK_CHANGE) {
+            WrapperPlayServerMultiBlockChange wrapper = new WrapperPlayServerMultiBlockChange(event);
+            WrapperPlayServerMultiBlockChange.EncodedBlock[] blockPositions = wrapper.getBlocks();
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            Match match = practiceProfile.getMatch();
+            if (match == null) {
+                return;
+            }
+
+            for (WrapperPlayServerMultiBlockChange.EncodedBlock blockPosition : blockPositions) {
+                WrappedBlockState state = blockPosition.getBlockState(ClientVersion.V_1_8);
+                StateType stateType = state.getType();
+
+                if (!stateType.isSolid() && match.getArena().isGlassBorders()) {
+                    Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
+                    if (match.getPosition().getWalls().contains(location)) {
+                        StateType newStateType = StateTypes.LIGHT_BLUE_STAINED_GLASS;
+                        WrappedBlockState newBlockState = newStateType.createBlockState(ClientVersion.V_1_8);
+                        blockPosition.setBlockId(newBlockState.getGlobalId());
+                    }
+                }
+            }
         }
     }
 

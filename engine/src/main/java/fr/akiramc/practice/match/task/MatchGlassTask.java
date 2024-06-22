@@ -51,7 +51,8 @@ public class MatchGlassTask extends BukkitRunnable {
                     || profile.getClientSideBlocks().contains(player.getLocation().getBlock().getLocation())) {
                 Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(player.getLocation().toVector()).normalize();
                 if (!matchPlayer.isDead()) {
-                    Bukkit.getScheduler().runTask(practiceEngine, () -> player.teleport(player.getLocation().add(vector)));
+                    Location toTeleport = player.getLocation().add(vector).add(0, 0.2, 0);
+                    Bukkit.getScheduler().runTask(practiceEngine, () -> player.teleport(toTeleport));
                 }
             }
 
