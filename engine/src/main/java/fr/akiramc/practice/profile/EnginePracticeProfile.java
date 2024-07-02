@@ -1,5 +1,6 @@
 package fr.akiramc.practice.profile;
 
+import com.google.common.collect.Sets;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.player.BukkitPlayer;
@@ -58,7 +59,7 @@ public class EnginePracticeProfile implements PracticeProfile {
     private UUID lastDuelUniqueId = null;
     private Kit lastDuelKit = null;
 
-    private final List<Long> recentClicks = new ArrayList<>();
+    private final Set<Long> recentClicks = Sets.newConcurrentHashSet();
     private long lastBlockPlace = System.currentTimeMillis();
     private boolean cancelClicksPerSecond = false;
 
