@@ -27,17 +27,16 @@ public class EloRecalculation {
         MatchHandler matchHandler = practiceEngine.getMatchHandler();
 
         matchHandler.setEloRecalculation(true);
+        Bukkit.getOnlinePlayers().forEach(player -> {
+            ProfileData profile = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+            if (profile != null) {
+                practiceEngine.getProfileHandler().savePersistentProfileDataSync(profile);
+            }
+
+            Bukkit.getScheduler().runTask(practiceEngine, () -> player.kickPlayer("Elo recalculation in progress..."));
+        });
 
         practiceEngine.getExecutorService().schedule(() -> {
-            Bukkit.getOnlinePlayers().forEach(player -> {
-                ProfileData profile = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-                if (profile != null) {
-                    practiceEngine.getProfileHandler().savePersistentProfileDataSync(profile);
-                }
-
-                Bukkit.getScheduler().runTask(practiceEngine, () -> player.kickPlayer("Elo recalculation in progress..."));
-            });
-
             List<Long> performedResets = new ArrayList<>();
 
             long startTime = System.currentTimeMillis();
