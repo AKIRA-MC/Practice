@@ -2,17 +2,11 @@ package fr.akiramc.practice.match.listener;
 
 import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
-import com.github.retrooper.packetevents.protocol.world.states.WrappedBlockState;
-import com.github.retrooper.packetevents.protocol.world.states.type.StateType;
-import com.github.retrooper.packetevents.protocol.world.states.type.StateTypes;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
@@ -22,10 +16,7 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
-import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
@@ -114,35 +105,6 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
     }
 
     @Override
-    public void onPacketSend(PacketSendEvent event) {
-        Player player = (Player) event.getPlayer();
-
-        if (event.getPacketType() == PacketType.Play.Server.MULTI_BLOCK_CHANGE) {
-            WrapperPlayServerMultiBlockChange wrapper = new WrapperPlayServerMultiBlockChange(event);
-            WrapperPlayServerMultiBlockChange.EncodedBlock[] blockPositions = wrapper.getBlocks();
-            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-            Match match = practiceProfile.getMatch();
-            if (match == null) {
-                return;
-            }
-
-            for (WrapperPlayServerMultiBlockChange.EncodedBlock blockPosition : blockPositions) {
-                WrappedBlockState state = blockPosition.getBlockState(ClientVersion.V_1_8);
-                StateType stateType = state.getType();
-
-                if (!stateType.isSolid() && match.getArena().isGlassBorders()) {
-                    Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
-                    if (match.getPosition().getWalls().contains(location)) {
-                        StateType newStateType = StateTypes.LIGHT_BLUE_STAINED_GLASS;
-                        WrappedBlockState newBlockState = newStateType.createBlockState(ClientVersion.V_1_8);
-                        blockPosition.setBlockId(newBlockState.getGlobalId());
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
@@ -174,6 +136,11 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
                 Block placedBlock = location.getBlock().getRelative(blockFace);
                 player.sendBlockChange(placedBlock.getLocation(), placedBlock.getType(), placedBlock.getData());
+                return;
+            }
+
+            World world = location.getWorld();
+            if (!world.isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
                 return;
             }
 
