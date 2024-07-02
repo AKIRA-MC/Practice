@@ -30,22 +30,45 @@ public class DuelMatchAddon extends SidebarAddon {
                 new KeyValueSidebarEntry(sidebar, "Ping") {
                     @Override
                     public String getValueFor(Player player) {
-                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        int pingA;
+                        int pingB;
+                        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
                         if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
                             return null;
                         }
 
-                        Player otherPlayer = match.getMatchPlayers().stream()
-                                .map(MatchPlayer::getPlayer)
-                                .filter(target -> target != null && !target.equals(player))
-                                .findFirst()
-                                .orElse(null);
-                        PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
-                                .getProfile(otherPlayer.getUniqueId());
+                        if (practiceProfile.isSpectating()) {
+                            if (match.getTeamA().getMatchPlayers().size() != 1 || match.getTeamB().getMatchPlayers().size() != 1) {
+                                return null;
+                            }
 
-                        int pingA = practiceProfile.getPing();
-                        int pingB = targetProfile == null ? 0 : targetProfile.getPing();
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            if (playerA == null || playerB == null) {
+                                return null;
+                            }
+
+                            PracticeProfile profileA = practiceEngine.getProfileHandler().getProfile(playerA.getUniqueId());
+                            PracticeProfile profileB = practiceEngine.getProfileHandler().getProfile(playerB.getUniqueId());
+                            if (profileA == null || profileB == null) {
+                                return null;
+                            }
+
+                            pingA = profileA.getPing();
+                            pingB = profileB.getPing();
+                        } else {
+                            Player otherPlayer = match.getMatchPlayers().stream()
+                                    .map(MatchPlayer::getPlayer)
+                                    .filter(target -> target != null && !target.equals(player))
+                                    .findFirst()
+                                    .orElse(null);
+                            PracticeProfile targetProfile = otherPlayer == null ? null : practiceEngine.getProfileHandler()
+                                    .getProfile(otherPlayer.getUniqueId());
+
+                            pingA = practiceProfile.getPing();
+                            pingB = targetProfile == null ? 0 : targetProfile.getPing();
+                        }
 
                         return ChatColor.GREEN.toString() + pingA + " §8┃ " + ChatColor.RED + pingB;
                     }
