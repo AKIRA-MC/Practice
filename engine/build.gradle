@@ -1,0 +1,36 @@
+repositories {
+    maven {
+        url 'https://maven.citizensnpcs.co/repo'
+    }
+
+    maven {
+        url 'https://repo.akiramc.fr/client/'
+        credentials {
+            username = findProperty("akiraBaseUsername") ?: ""
+            password = findProperty("akiraBasePassword") ?: ""
+        }
+    }
+
+    maven {
+        url 'https://repo.akiramc.fr/base/'
+        credentials {
+            username = findProperty("akiraBaseUsername") ?: ""
+            password = findProperty("akiraBasePassword") ?: ""
+        }
+    }
+}
+
+dependencies {
+    implementation project(":api")
+
+    compileOnly "net.citizensnpcs:citizensapi:2.0.30-SNAPSHOT"
+    implementation "net.citizensnpcs:citizens-main:2.0.30-CUSTOM"
+
+    compileOnly "fr.akiramc:shared-api:2.0.0"
+    compileOnly "fr.akiramc:shared-client:2.0.0"
+    compileOnly "fr.akiramc:bukkit-api:2.0.0"
+    compileOnly "fr.akiramc:bukkit-engine:2.0.0"
+
+    compileOnly "net.kyori:adventure-platform-bukkit:4.3.0"
+    compileOnly "fr.akiramc:spigot:1.8.8"
+}
