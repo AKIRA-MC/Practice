@@ -224,7 +224,7 @@ public class EngineMatch implements Match, DataSerializable {
 
             if (player != null) {
                 SitUtil.sit(player, false);
-                player.sendMessage(CC.prefix(teamBMessage));
+                player.sendMessage(CC.prefix(teamBMessage, CC.AKIRA_PREFIX));
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
             }
         }
@@ -355,13 +355,13 @@ public class EngineMatch implements Match, DataSerializable {
 
             if (isFFA) {
                 MatchPlayer winner = winningTeam.getAlivePlayers().get(0);
-                this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match."));
+                this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match.", CC.AKIRA_PREFIX));
 
                 this.getTeamA().removeMatchPlayer(winner);
                 this.getTeamB().addMatchPlayer(winner);
             } else if (party) {
                 this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
-                        (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f."));
+                        (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f.", CC.AKIRA_PREFIX));
             } else {
                 RankedStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
                 RankedStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
@@ -370,7 +370,7 @@ public class EngineMatch implements Match, DataSerializable {
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
                         "(-" + eloChanges + ")" : "";
                 this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + winnerEloString + " §fa gagné le match contre §c" +
-                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f."));
+                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.", CC.AKIRA_PREFIX));
             }
 
             practiceEngine.getMatchHandler().saveMatch(this);
@@ -382,7 +382,7 @@ public class EngineMatch implements Match, DataSerializable {
                 });
             }
 
-            TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]"));
+            TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]", CC.AKIRA_PREFIX));
             textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
             this.broadcast(textComponent);
 
@@ -466,7 +466,7 @@ public class EngineMatch implements Match, DataSerializable {
                 continue;
             }
             StringBuilder message = new StringBuilder(CC.prefix((matchPlayer.getTeam().equals(team) ? "§a" : "§c") +
-                    matchPlayer.getName() + " §f" + deathReason));
+                    matchPlayer.getName() + " §f" + deathReason, CC.AKIRA_PREFIX));
             if (killer != null) {
                 message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
                         .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§c❤§8)");

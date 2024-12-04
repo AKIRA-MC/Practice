@@ -105,12 +105,12 @@ public class SpectatorMenu extends PaginatedMenu {
         public void clicked(Player player, ClickType clickType) {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
             if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {
-                player.sendMessage(CC.error("Vous ne pouvez pas rejoindre un match en étant en jeu."));
+                player.sendMessage(CC.prefix("§cVous ne pouvez pas rejoindre un match en étant en jeu.", CC.AKIRA_PREFIX));
                 return;
             }
 
             if (match == null) {
-                player.sendMessage(CC.error("Ce joueur n'est pas en jeu."));
+                player.sendMessage(CC.prefix("§cCe joueur n'est pas en jeu.", CC.AKIRA_PREFIX));
                 return;
             }
 

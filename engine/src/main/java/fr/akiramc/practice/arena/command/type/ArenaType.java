@@ -20,7 +20,7 @@ public class ArenaType implements PType<Arena> {
         Arena arena = arenaHandler.getArena(string);
 
         if (arena == null) {
-            sender.sendMessage(CC.error("Cette arène n'existe pas."));
+            sender.sendMessage(CC.prefix("§cCette arène n'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 

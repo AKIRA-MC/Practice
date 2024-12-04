@@ -58,7 +58,7 @@ public class EngineDuelRequest implements DuelRequest {
         player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
                 (targetPracticeProfile.isInParty() ? "la party de " : "") +
                 targetProfile.getDisplayPrefix().substring(0, 2) + targetProfile.getDisplayName() +
-                " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() + "§f."));
+                " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() + "§f.", CC.AKIRA_PREFIX));
         TextComponent clickMe = this.getClickableComponent(player, targetPracticeProfile, profile);
 
         target.spigot().sendMessage(clickMe);
@@ -68,7 +68,7 @@ public class EngineDuelRequest implements DuelRequest {
         TextComponent clickMe = new TextComponent(CC.prefix((targetPracticeProfile.isInParty() ? "La party de " : "") +
                 profile.getDisplayPrefix().substring(0, 2) + profile.getDisplayName() +
                 (targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "") +
-                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() + "§f. §a[§2§l✔ §aAccepter]"));
+                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() + "§f. §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
         clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
         return clickMe;
     }

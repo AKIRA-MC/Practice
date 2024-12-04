@@ -27,12 +27,12 @@ public class PartyCommand {
     public void createParty(Player sender) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (practiceProfile.getMatch() != null || practiceProfile.getSpectatingMatch() != null) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas créer de party pour le moment."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas créer de party pour le moment.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous êtes déjà dans une party."));
+            sender.sendMessage(CC.prefix("§cVous êtes déjà dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -43,47 +43,47 @@ public class PartyCommand {
     public void partyInfo(Player sender, @Param(name = "joueur", baseValue = "self") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Cette partie n'existe pas."));
+            sender.sendMessage(CC.prefix("§cCette partie n'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
 
         Party party = practiceProfile.getParty();
-        sender.sendMessage(HelpCommand.getEmptyLine());
+        sender.sendMessage("!!");
         sender.sendMessage(" §8» §6Joueurs: §e" + party.getMembers().size() + "§8/§e20");
         sender.sendMessage(" §8» §6Leader: §e" + party.getLeader().getName());
         List<PartyMember> validMembers = party.getMembers().stream().filter(member -> !member.isLeader()).toList();
         if (!validMembers.isEmpty()) {
             sender.sendMessage(" §8» §6Membres: §e" + String.join("§8, §e", validMembers.stream().map(PartyMember::getName).toList()));
         }
-        sender.sendMessage(HelpCommand.getEmptyLine());
+        sender.sendMessage("!!");
     }
 
     @SubCommand(names = "invite", description = "Inviter un joueur dans la partie", priority = 3)
     public void invitePlayer(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (!practiceProfile.getParty().getLeader().getUniqueId().equals(sender.getUniqueId())) {
-            sender.sendMessage(CC.error("Vous n'êtes pas le leader de la party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas le leader de la party.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (practiceProfile.getParty().getInvites().containsKey(target.getUniqueId())) {
-            sender.sendMessage(CC.error("Ce joueur a déjà été invité."));
+            sender.sendMessage(CC.prefix("§cCe joueur a déjà été invité.", CC.AKIRA_PREFIX));
             return;
         }
 
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (targetPracticeProfile.isInParty()) {
-            sender.sendMessage(CC.error("Ce joueur est déjà dans une party."));
+            sender.sendMessage(CC.prefix("§cCe joueur est déjà dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (!targetPracticeProfile.isInLobby()) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas dans le lobby."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas dans le lobby.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -91,38 +91,38 @@ public class PartyCommand {
 
         Profile leaderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         TextComponent textComponent = new TextComponent(CC.prefix(leaderProfile.getDisplayPrefix().substring(0, 2) + leaderProfile.getDisplayName() +
-                " §fvous a invité dans sa §dparty§f. §a[§2§l✔ §aAccepter]"));
+                " §fvous a invité dans sa §dparty§f. §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/party join " + sender.getName()));
         target.spigot().sendMessage(textComponent);
-        sender.sendMessage(CC.prefix("Vous venez d'inviter §e" + target.getName() + " §fdans votre party."));
+        sender.sendMessage(CC.prefix("Vous venez d'inviter §e" + target.getName() + " §fdans votre party.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = {"join", "accept"}, description = "Rejoindre une partie", priority = 4)
     public void joinParty(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous êtes déjà dans une party."));
+            sender.sendMessage(CC.prefix("§cVous êtes déjà dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!targetPracticeProfile.isInParty()) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas dans une party."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         Party party = targetPracticeProfile.getParty();
         party.refreshInvites();
         if (!party.getInvites().containsKey(sender.getUniqueId())) {
-            sender.sendMessage(CC.error("Vous n'avez pas été invité dans cette party."));
+            sender.sendMessage(CC.prefix("§cVous n'avez pas été invité dans cette party.", CC.AKIRA_PREFIX));
             return;
         }
 
         party.removeInvite(sender.getUniqueId());
         party.addPlayer(new EnginePartyMember(sender, (EngineParty) party, false));
 
-        sender.sendMessage(CC.prefix("Vous venez de rejoindre la party de §e" + target.getName() + "§f."));
-        party.sendMessage(CC.prefix("§a" + sender.getName() + " §fa rejoint la party."));
+        sender.sendMessage(CC.prefix("Vous venez de rejoindre la party de §e" + target.getName() + "§f.", CC.AKIRA_PREFIX));
+        party.sendMessage(CC.prefix("§a" + sender.getName() + " §fa rejoint la party.", CC.AKIRA_PREFIX));
 
         practiceProfile.setParty(party);
         if (practiceProfile.isInLobby()) {
@@ -134,14 +134,14 @@ public class PartyCommand {
     public void leaveParty(Player sender) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         Party party = practiceProfile.getParty();
         PartyMember partyMember = party.getPartyMember(sender.getUniqueId());
         if (partyMember.isLeader()) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas quitter la party car vous êtes le leader."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas quitter la party car vous êtes le leader.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -151,38 +151,38 @@ public class PartyCommand {
             practiceProfile.refreshInventory();
         }
 
-        sender.sendMessage(CC.error("Vous venez de quitter la party."));
-        party.sendMessage(CC.prefix("§c" + sender.getName() + " §fa quitté la party."));
+        sender.sendMessage(CC.prefix("§cVous venez de quitter la party.", CC.AKIRA_PREFIX));
+        party.sendMessage(CC.prefix("§c" + sender.getName() + " §fa quitté la party.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "kick", description = "Expulser un joueur de la partie", priority = 6)
     public void kickPlayer(Player sender, @Param(name = "joueur") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (!practiceProfile.getParty().getLeader().getUniqueId().equals(sender.getUniqueId())) {
-            sender.sendMessage(CC.error("Vous n'êtes pas le leader de la party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas le leader de la party.", CC.AKIRA_PREFIX));
             return;
         }
 
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!targetPracticeProfile.isInParty()) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas dans une party."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 
         Party party = practiceProfile.getParty();
         PartyMember partyMember = party.getPartyMember(target.getUniqueId());
         if (partyMember == null) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas dans votre party."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas dans votre party.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (partyMember.isLeader()) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas expulser le leader de la party."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas expulser le leader de la party.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -192,15 +192,15 @@ public class PartyCommand {
             targetPracticeProfile.refreshInventory();
         }
 
-        party.sendMessage(CC.prefix("§c" + target.getName() + " §fa été expulsé de la party."));
-        target.sendMessage(CC.prefix("Vous avez été expulsé de la party."));
+        party.sendMessage(CC.prefix("§c" + target.getName() + " §fa été expulsé de la party.", CC.AKIRA_PREFIX));
+        target.sendMessage(CC.prefix("Vous avez été expulsé de la party.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "disband", description = "Supprimer une partie", priority = 7)
     public void disbandParty(Player sender) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.error("Vous n'êtes pas dans une party."));
+            sender.sendMessage(CC.prefix("§cVous n'êtes pas dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 

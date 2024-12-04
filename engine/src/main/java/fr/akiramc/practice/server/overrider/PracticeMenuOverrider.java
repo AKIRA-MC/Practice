@@ -20,7 +20,7 @@ public class PracticeMenuOverrider implements MenuOverrider {
     }
 
     @Override
-    public Class<? extends Menu> getMatchHistoryMenu() {
+    public Class<? extends Menu> getMatchMatchMenu() {
         return MatchHistoryMenu.class;
     }
 

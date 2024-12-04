@@ -112,15 +112,17 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
 
             if (practiceProfile.getMatch() != null) {
-                if (player.getItemInHand().getType() == Material.MUSHROOM_SOUP) {
-                    if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
-                        return;
-                    }
+                Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                    if (player.getItemInHand().getType() == Material.MUSHROOM_SOUP) {
+                        if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
+                            return;
+                        }
 
-                    event.setCancelled(true);
-                    player.setItemInHand(new ItemStack(Material.BOWL));
-                    player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
-                }
+                        event.setCancelled(true);
+                        player.setItemInHand(new ItemStack(Material.BOWL));
+                        player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+                    }
+                });
             }
 
             Vector3i blockPosition = wrapper.getBlockPosition();
@@ -147,8 +149,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             Location actualLocation = location.getBlock().getRelative(blockFace).getLocation();
             Match match = practiceProfile.getMatch();
             if (match != null && match.getArena().getMaxHeight() != 0 && player.getItemInHand().getType().isSolid()) {
-                match.getPosition().getHighestY(new Location(actualLocation.getWorld(),
-                        actualLocation.getX(), 100, actualLocation.getZ()));
+                match.getPosition().getHighestY(new Location(actualLocation.getWorld(), actualLocation.getX(), 100, actualLocation.getZ()));
             }
         }
 
@@ -179,7 +180,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             int highestY = match.getPosition().getHighestY(new Location(location.getWorld(), location.getX(), 100, location.getZ()));
             if (location.getY() > highestY + match.getArena().getMaxHeight()) {
                 event.setCancelled(true);
-                player.sendMessage(CC.error("Vous avez atteint la hauteur maximale de la map."));
+                player.sendMessage(CC.prefix("§cVous avez atteint la hauteur maximale de la map.", CC.AKIRA_PREFIX));
             }
         }
     }
@@ -188,7 +189,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
     public void unChunkUnload(ChunkUnloadEvent event) {
         Chunk chunk = event.getChunk();
 
-        for (Zombie zombie : chunk.getWorld().getEntitiesByClass(Zombie.class)) {
+        // pue la merde refaire
+        for (Zombie zombie : chunk.getEntities(Zombie.class)) {
             if (zombie.getLocation().getChunk().equals(chunk)) {
                 event.setCancelled(true);
                 break;
@@ -322,7 +324,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             fullPlayerHealth -= event.getFinalDamage();
             if (fullPlayerHealth > 0) {
                 shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
-                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f."));
+                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
             }
         }
     }

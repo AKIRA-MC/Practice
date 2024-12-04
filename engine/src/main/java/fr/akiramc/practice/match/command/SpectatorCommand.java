@@ -19,7 +19,7 @@ public class SpectatorCommand {
     public void spectatorCommand(Player sender, @Param(name = "player", baseValue = "self") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender);
         if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas rejoindre un match en étant en jeu."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas rejoindre un match en étant en jeu.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -28,19 +28,19 @@ public class SpectatorCommand {
                 sender.sendMessage(CC.usage("spec", "<joueur>"));
                 return;
             }
-            sender.sendMessage(CC.error("Vous avez quitté le mode §4spectateur§c."));
+            sender.sendMessage(CC.prefix("§cVous avez quitté le mode §4spectateur§c.", CC.AKIRA_PREFIX));
             practiceProfile.getSpectatingMatch().removeSpectator(practiceProfile, false);
             return;
         }
 
         PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
         if (!targetProfile.isPlaying()) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas en jeu."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas en jeu.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (practiceProfile.isPlaying()) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas être en jeu ou en groupe pour regarder un match."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas être en jeu ou en groupe pour regarder un match.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -51,7 +51,7 @@ public class SpectatorCommand {
 
         Match targetMatch = targetProfile.getMatch();
         if (targetMatch == null) {
-            sender.sendMessage(CC.error("Ce joueur n'est pas en jeu."));
+            sender.sendMessage(CC.prefix("§cCe joueur n'est pas en jeu.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -67,7 +67,7 @@ public class SpectatorCommand {
     public void matchesCommand(Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
         if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {
-            player.sendMessage(CC.error("Vous ne pouvez pas rejoindre un match en étant en jeu."));
+            player.sendMessage(CC.prefix("§cVous ne pouvez pas rejoindre un match en étant en jeu.", CC.AKIRA_PREFIX));
             return;
         }
 

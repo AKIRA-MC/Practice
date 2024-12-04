@@ -25,12 +25,12 @@ public class DuelKitMenu extends SimpleKitMenu {
     @Override
     public void onClick(Player player, Kit kit) {
         if (targetProfile.getPlayer() == null) {
-            player.sendMessage(CC.error("Ce joueur n'est plus en ligne."));
+            player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (targetProfile.getMatch() != null || targetProfile.getSpectatingMatch() != null) {
-            player.sendMessage(CC.error("Ce joueur est déjà en match."));
+            player.sendMessage(CC.prefix("§cCe joueur est déjà en match.", CC.AKIRA_PREFIX));
             return;
         }
 

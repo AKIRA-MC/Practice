@@ -145,7 +145,7 @@ public class MatchOverviewPlayerMenu extends Menu {
                 lore.add(" §8» §cAucun effet de potion");
             }
             lore.add(" ");
-            return new ItemBuilder(Material.BREWING_STAND_ITEM).setName("§e§lEffets de potions").hideItemFlags().setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BREWING_STAND_ITEM).setName("§6§lEffets de potions").hideItemFlags().setLore(lore).toItemStack();
         }
     }
 }

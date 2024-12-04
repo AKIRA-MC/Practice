@@ -119,7 +119,7 @@ public class MatchTask extends BukkitRunnable {
 
                 if (player != null) {
                     if (match.getStartTimer() != 0) {
-                        player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes"));
+                        player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
                     }
                     Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
                     player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
@@ -155,7 +155,7 @@ public class MatchTask extends BukkitRunnable {
 
             ArenaPosition arena = match.getPosition();
             if (!player.getWorld().equals(arena.getCenter().getWorld()) || player.getLocation().distance(arena.getCenter()) > 333) {
-                player.sendMessage(CC.error("Vous avez été téléporté au centre de l'arène car vous étiez trop loin"));
+                player.sendMessage(CC.prefix("§cVous avez été téléporté au centre de l'arène car vous étiez trop loin", CC.AKIRA_PREFIX));
                 player.teleport(arena.getCenter());
             }
         }

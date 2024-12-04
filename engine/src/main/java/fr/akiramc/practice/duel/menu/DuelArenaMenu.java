@@ -29,7 +29,7 @@ public class DuelArenaMenu extends AbstractArenaMenu {
         Player target = targetProfile.getPlayer();
 
         if (target == null) {
-            player.sendMessage(CC.error("Ce joueur n'est plus en ligne."));
+            player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
             return;
         }
 

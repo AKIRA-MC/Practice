@@ -3,7 +3,6 @@ package fr.akiramc.practice;
 import com.google.common.util.concurrent.ListeningScheduledExecutorService;
 import com.google.common.util.concurrent.MoreExecutors;
 import fr.akiramc.bukkit.BukkitEngine;
-import fr.akiramc.bukkit.util.concurrent.CombinedExecutor;
 import fr.akiramc.practice.arena.EngineArenaHandler;
 import fr.akiramc.practice.duel.EngineDuelHandler;
 import fr.akiramc.practice.item.EngineItemHandler;
@@ -14,6 +13,7 @@ import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.season.EngineSeasonHandler;
 import fr.akiramc.practice.server.EngineServerHandler;
+import fr.akiramc.shared.util.concurrent.CombinedExecutor;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -38,7 +38,7 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     public void onEnable() {
         Practice.setImplementation(instance = this);
 
-        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(BukkitEngine.getInstance(), "Practice"));
+        this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(BukkitEngine.getInstance().getClientAPI(), "Practice"));
         this.serverHandler = new EngineServerHandler(this);
         this.kitHandler = new EngineKitHandler(this);
         this.arenaHandler = new EngineArenaHandler(this);

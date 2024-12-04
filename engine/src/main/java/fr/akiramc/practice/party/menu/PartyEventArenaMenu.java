@@ -38,13 +38,13 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
         Party party = profile.getParty();
         List<PracticeProfile> validPlayers = party.getValidPlayers();
         if (validPlayers.size() < 2) {
-            player.sendMessage(CC.error("Il faut au moins 2 joueurs dans votre groupe."));
+            player.sendMessage(CC.prefix("§cIl faut au moins 2 joueurs dans votre groupe.", CC.AKIRA_PREFIX));
             return;
         }
 
         ArenaPosition arenaPosition = arena.getFreePosition();
         if (arenaPosition == null) {
-            player.sendMessage(CC.error("Il n'y a plus de place dans cette arène."));
+            player.sendMessage(CC.prefix("§cIl n'y a plus de place dans cette arène.", CC.AKIRA_PREFIX));
             return;
         }
 

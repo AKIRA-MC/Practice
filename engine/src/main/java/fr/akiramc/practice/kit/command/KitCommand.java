@@ -31,10 +31,10 @@ public class KitCommand {
         Collection<Kit> kits = kitHandler.getKits();
 
         player.sendMessage("§7§m-----------------------------------");
-        player.sendMessage(CC.prefix("Il y a un total de §a" + kits.size() + " §fkits."));
+        player.sendMessage(CC.prefix("Il y a un total de §a" + kits.size() + " §fkits.", CC.AKIRA_PREFIX));
         player.sendMessage(" ");
         for (Kit kit : kits) {
-            player.sendMessage(CC.prefix("§e" + kit.getName()));
+            player.sendMessage(CC.prefix("§e" + kit.getName(), CC.AKIRA_PREFIX));
         }
         player.sendMessage("§7§m-----------------------------------");
     }
@@ -52,14 +52,14 @@ public class KitCommand {
 
             profileData.getSavedInventories().remove(kit.getName());
             profileHandler.saveProfileData(profileData);
-        }, Throwable::printStackTrace, () -> player.sendMessage(CC.prefix("§aLes kits ont été réinitialisés.")));
+        }, Throwable::printStackTrace, () -> player.sendMessage(CC.prefix("§aLes kits ont été réinitialisés.", CC.AKIRA_PREFIX)));
     }
 
     @SubCommand(names = "create", description = "Créer un kit", weight = RankWeight.ADMIN)
     public void createKit(Player player, @Param(name = "name") String name, @Param(name = "icon") Material icon,
                           @Param(name = "data", baseValue = "0") int data) {
         if (kitHandler.getKit(name) != null) {
-            player.sendMessage(CC.error("Ce kit existe déjà."));
+            player.sendMessage(CC.prefix("§cCe kit existe déjà.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -68,7 +68,7 @@ public class KitCommand {
         kitHandler.addKit(engineKit);
         kitHandler.saveKit(engineKit);
 
-        player.sendMessage(CC.prefix("Le kit §e" + name + " §fa été créé avec §asuccès§f."));
+        player.sendMessage(CC.prefix("Le kit §e" + name + " §fa été créé avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "setdescription", description = "Change la description d'un kit", weight = RankWeight.ADMIN)
@@ -76,15 +76,15 @@ public class KitCommand {
         kit.setDescription(description);
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("La description du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f."));
-        player.sendMessage(CC.prefix("§8[" + ChatColor.translateAlternateColorCodes('&', kit.getDescription()) + "§8]"));
+        player.sendMessage(CC.prefix("La description du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§8[" + ChatColor.translateAlternateColorCodes('&', kit.getDescription()) + "§8]", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "delete", description = "Supprimer un kit", weight = RankWeight.ADMIN)
     public void deleteKit(Player player, @Param(name = "name") Kit kit) {
         kitHandler.removeKit(kit);
 
-        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été supprimé avec §asuccès§f."));
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été supprimé avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "seticon", description = "Change l'icône d'un kit", weight = RankWeight.ADMIN)
@@ -92,7 +92,7 @@ public class KitCommand {
         kit.setIcon(icon);
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("L'icône du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f."));
+        player.sendMessage(CC.prefix("L'icône du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "toggleranked", description = "Mettre un kit en ranked", weight = RankWeight.ADMIN)
@@ -101,7 +101,7 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
-                (kit.isRanked() ? "ranked" : "unranked") + "§f."));
+                (kit.isRanked() ? "ranked" : "unranked") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "togglequeue", description = "Mettre un kit en quue", weight = RankWeight.ADMIN)
@@ -110,7 +110,7 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
-                (kit.isQueue() ? "queue" : "non queue") + "§f."));
+                (kit.isQueue() ? "queue" : "non queue") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "togglenohunger", description = "Mettre un kit en nohunger", weight = RankWeight.ADMIN)
@@ -119,7 +119,7 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
-                (kit.isNoHunger() ? "nohunger" : "hunger") + "§f."));
+                (kit.isNoHunger() ? "nohunger" : "hunger") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "toggleshowhealth", description = "Mettre un kit en showhealth", weight = RankWeight.ADMIN)
@@ -128,7 +128,7 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
-                (kit.isShowHealth() ? "showhealth" : "nohealth") + "§f."));
+                (kit.isShowHealth() ? "showhealth" : "nohealth") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "setitems", description = "Change les items d'un kit", weight = RankWeight.ADMIN)
@@ -136,7 +136,7 @@ public class KitCommand {
         kit.setItems(player.getInventory().getContents());
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("Les items du kit §e" + kit.getName() + " §font été changés avec §asuccès§f."));
+        player.sendMessage(CC.prefix("Les items du kit §e" + kit.getName() + " §font été changés avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "setarmor", description = "Change l'armure d'un kit", weight = RankWeight.ADMIN)
@@ -144,7 +144,7 @@ public class KitCommand {
         kit.setArmor(player.getInventory().getArmorContents());
         kitHandler.saveKit(kit);
 
-        player.sendMessage(CC.prefix("L'armure du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f."));
+        player.sendMessage(CC.prefix("L'armure du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "getinv", description = "Recevoir l'inventaire d'un kit", weight = RankWeight.ADMIN)
@@ -152,7 +152,7 @@ public class KitCommand {
         player.getInventory().setContents(kit.getItems());
         player.getInventory().setArmorContents(kit.getArmor());
 
-        player.sendMessage(CC.prefix("Vous avez reçu l'inventaire du kit §e" + kit.getName() + "§f."));
+        player.sendMessage(CC.prefix("Vous avez reçu l'inventaire du kit §e" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "togglenaturalregen", description = "Mettre un kit en naturalregen", weight = RankWeight.ADMIN)
@@ -161,20 +161,20 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
-                (kit.isNaturalRegen() ? "naturalregen" : "nohealth") + "§f."));
+                (kit.isNaturalRegen() ? "naturalregen" : "nohealth") + "§f.", CC.AKIRA_PREFIX));
     }
 
     @SubCommand(names = "info", description = "Informations sur un kit", weight = RankWeight.ADMIN)
     public void info(Player player, @Param(name = "name") Kit kit) {
         player.sendMessage("§7§m-----------------------------------");
-        player.sendMessage(CC.prefix("§e" + kit.getName()));
+        player.sendMessage(CC.prefix("§e" + kit.getName(), CC.AKIRA_PREFIX));
         player.sendMessage(" ");
-        player.sendMessage(CC.prefix("§eIcon: §f" + kit.getIcon().name()));
-        player.sendMessage(CC.prefix("§eRanked: §f" + kit.isRanked()));
-        player.sendMessage(CC.prefix("§eNoHunger: §f" + kit.isNoHunger()));
-        player.sendMessage(CC.prefix("§eShowHealth: §f" + kit.isShowHealth()));
-        player.sendMessage(CC.prefix("§eItems: §f" + kit.getItems().length));
-        player.sendMessage(CC.prefix("§eArmor: §f" + kit.getArmor().length));
+        player.sendMessage(CC.prefix("§eIcon: §f" + kit.getIcon().name(), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§eRanked: §f" + kit.isRanked(), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§eNoHunger: §f" + kit.isNoHunger(), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§eShowHealth: §f" + kit.isShowHealth(), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§eItems: §f" + kit.getItems().length, CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§eArmor: §f" + kit.getArmor().length, CC.AKIRA_PREFIX));
         player.sendMessage("§7§m-----------------------------------");
     }
 }

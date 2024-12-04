@@ -263,7 +263,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             Player player = Bukkit.getPlayer(this.uniqueId);
             if (player != null) {
                 EloRank eloRank = EloRank.getRank(stats.getElo());
-                player.sendMessage(CC.prefix("§fVous avez downrank en §6" + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
+                player.sendMessage(CC.prefix("§fVous avez downrank en §6" + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
             }
         } else {
             int newElo = stats.getElo() - eloChanges;
@@ -290,7 +290,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
             API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
                 EloRank eloRank = EloRank.getRank(elo + 100);
                 Bukkit.broadcastMessage(CC.prefix(profile.getDisplayPrefix().substring(0, 2) + this.getDisplayName() + " §fa atteint le rang " +
-                        eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
+                        eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
             });
         }
 
@@ -300,7 +300,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         EloRank eloRank = EloRank.getRank(elo + 100);
-        player.sendMessage(CC.prefix("§fVous avez atteint le rang " + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f."));
+        player.sendMessage(CC.prefix("§fVous avez atteint le rang " + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
     @Override

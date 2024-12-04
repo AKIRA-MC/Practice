@@ -39,25 +39,25 @@ public class EngineDuelHandler implements DuelHandler {
         PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
 
         if (!target.isOnline()) {
-            player.sendMessage(CC.error("Ce joueur n'est plus en ligne."));
+            player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
             return false;
         }
 
         if (profile.getMatch() != null || profile.getSpectatingMatch() != null) {
-            player.sendMessage(CC.error("Vous ne pouvez pas duel un joueur en étant en match."));
+            player.sendMessage(CC.prefix("§cVous ne pouvez pas duel un joueur en étant en match.", CC.AKIRA_PREFIX));
             return false;
         }
 
         if (targetProfile.getMatch() != null || targetProfile.getSpectatingMatch() != null) {
-            player.sendMessage(CC.error("Ce joueur est déjà en match."));
+            player.sendMessage(CC.prefix("§cCe joueur est déjà en match.", CC.AKIRA_PREFIX));
             return false;
         }
 
         if (targetProfile.isInParty() && !profile.isInParty()) {
-            player.sendMessage(CC.error("Vous devez être en groupe pour pouvoir duel ce joueur."));
+            player.sendMessage(CC.prefix("§cVous devez être en groupe pour pouvoir duel ce joueur.", CC.AKIRA_PREFIX));
             return false;
         } else if (!targetProfile.isInParty() && profile.isInParty()) {
-            player.sendMessage(CC.error("Ce joueur doit être en groupe pour pouvoir duel ce joueur."));
+            player.sendMessage(CC.prefix("§cCe joueur doit être en groupe pour pouvoir duel ce joueur.", CC.AKIRA_PREFIX));
             return false;
         }
 
@@ -66,7 +66,7 @@ public class EngineDuelHandler implements DuelHandler {
             for (PartyMember member : party.getMembers()) {
                 PracticeProfile memberProfile = practiceEngine.getProfileHandler().getProfile(member.getUniqueId());
                 if (!memberProfile.isInLobby()) {
-                    player.sendMessage(CC.error("Uns des membres de votre groupe n'est pas dans le lobby."));
+                    player.sendMessage(CC.prefix("§cUns des membres de votre groupe n'est pas dans le lobby.", CC.AKIRA_PREFIX));
                     return false;
                 }
             }
@@ -77,7 +77,7 @@ public class EngineDuelHandler implements DuelHandler {
             for (PartyMember member : party.getMembers()) {
                 PracticeProfile memberProfile = practiceEngine.getProfileHandler().getProfile(member.getUniqueId());
                 if (!memberProfile.isInLobby()) {
-                    player.sendMessage(CC.error("Uns des membres de ce groupe n'est pas dans le lobby."));
+                    player.sendMessage(CC.prefix("§cUns des membres de ce groupe n'est pas dans le lobby.", CC.AKIRA_PREFIX));
                     return false;
                 }
             }
@@ -85,7 +85,7 @@ public class EngineDuelHandler implements DuelHandler {
 
         if (request) {
             if (targetProfile.hasDuelRequest(profile.getUniqueId())) {
-                player.sendMessage(CC.error("Vous avez déjà envoyé une demande de duel à ce joueur."));
+                player.sendMessage(CC.prefix("§cVous avez déjà envoyé une demande de duel à ce joueur.", CC.AKIRA_PREFIX));
                 return false;
             }
         }

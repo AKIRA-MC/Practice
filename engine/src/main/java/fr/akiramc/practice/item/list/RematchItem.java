@@ -49,7 +49,7 @@ public class RematchItem implements PracticeItem {
         ProfileSettings profileSettings = profileData.getSettings();
 
         if (!profile.isInLobby()) {
-            player.sendMessage(CC.error("Vous devez être dans le lobby pour rejoindre une queue."));
+            player.sendMessage(CC.prefix("§cVous devez être dans le lobby pour rejoindre une queue.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -71,7 +71,7 @@ public class RematchItem implements PracticeItem {
                 profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
             }
             profile.getLastQueueKits().clear();
-            player.sendMessage(CC.prefix("Vous avez rejoint toutes vos §aqueues §fprécédentes."));
+            player.sendMessage(CC.prefix("Vous avez rejoint toutes vos §aqueues §fprécédentes.", CC.AKIRA_PREFIX));
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
     }

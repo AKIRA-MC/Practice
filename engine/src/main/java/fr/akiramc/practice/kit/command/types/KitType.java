@@ -20,7 +20,7 @@ public class KitType implements PType<Kit> {
         Kit kit = kitHandler.getKit(string);
 
         if (kit == null) {
-            sender.sendMessage(CC.error("Ce kit n'existe pas."));
+            sender.sendMessage(CC.prefix("§cCe kit n'existe pas.", CC.AKIRA_PREFIX));
             return null;
         }
 

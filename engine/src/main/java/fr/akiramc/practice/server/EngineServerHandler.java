@@ -25,6 +25,7 @@ import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
 import fr.akiramc.practice.server.overrider.PracticeMenuOverrider;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.shared.API;
+import fr.akiramc.spigot.knockback.KnockbackCommand;
 import lombok.Getter;
 import org.bukkit.*;
 import org.bukkit.entity.Player;
@@ -33,7 +34,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.material.MaterialData;
 import org.bukkit.plugin.PluginManager;
-import spg.lgdev.knockback.KnockbackCommand;
 
 @Getter
 public class EngineServerHandler implements ServerHandler {
@@ -67,7 +67,6 @@ public class EngineServerHandler implements ServerHandler {
         recipe.addIngredient(1, new MaterialData(Material.INK_SACK, (byte) 3));
         Bukkit.addRecipe(recipe);
 
-        // remove (it restores the imanity spigot knockback command)
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
             BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);

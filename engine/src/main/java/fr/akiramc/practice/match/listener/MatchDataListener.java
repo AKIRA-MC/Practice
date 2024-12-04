@@ -96,7 +96,7 @@ public class MatchDataListener implements Listener {
 
                 event.setCancelled(true);
                 player.getInventory().addItem(new ItemStack(Material.ENDER_PEARL));
-                player.sendMessage(CC.error("Vous êtes en cooldown de " + (remainingSeconds + 1) + " secondes."));
+                player.sendMessage(CC.prefix("§cVous êtes en cooldown de " + (remainingSeconds + 1) + " secondes.", CC.AKIRA_PREFIX));
                 return;
             }
 

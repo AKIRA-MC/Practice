@@ -86,6 +86,20 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         }
     }
 
+    @EventHandler
+    public void onBreak2(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        profile.setCancelClicksPerSecond(false);
+    }
+
+    @EventHandler
+    public void onWorldChange(PlayerChangedWorldEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        profile.setCancelClicksPerSecond(false);
+    }
+
     @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
         UUID uniqueId = event.getUniqueId();

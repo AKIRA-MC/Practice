@@ -3,21 +3,18 @@ package fr.akiramc.practice.season;
 import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.kit.Kit;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public enum Season {
     ONE(1, "I", List.of(
-            "Légendes",
+            "AllStars",
             "UHC",
-            "FinalUHC",
             "CaveUHC",
-            "NetherUHC",
-            "NoDebuff",
+            "FinalUHC",
             "HG",
-            "SkyWars"
-    ), 0, 1719248400000L);
+            "NetherUHC",
+            "BuildUHC"
+    ), 1695402000000L, 1739498400000L);
 
     private final int id;
     private final String name;

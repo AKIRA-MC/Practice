@@ -58,7 +58,7 @@ public class ManageMatchMenu extends SmallPaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             if (match.isNullified()) {
-                player.sendMessage(CC.error("Ce match est déjà nullifié."));
+                player.sendMessage(CC.prefix("§cCe match est déjà nullifié.", CC.AKIRA_PREFIX));
                 return;
             }
 
@@ -67,7 +67,7 @@ public class ManageMatchMenu extends SmallPaginatedMenu {
             practiceEngine.getMatchHandler().saveMatch(match);
 
             BukkitAPI.getMenuHandler().openMenu(player, oldMenu);
-            player.sendMessage(CC.prefix("Le match a été §anullifié§f."));
+            player.sendMessage(CC.prefix("Le match a été §anullifié§f.", CC.AKIRA_PREFIX));
         }
     }
 }

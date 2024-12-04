@@ -65,16 +65,16 @@ public class QueuePracticeItem implements PracticeItem {
                 ProfileSettings profileSettings = profileData.getSettings();
 
                 if (!profile.isInLobby()) {
-                    player.sendMessage(CC.error("Vous devez être dans le lobby pour rejoindre une queue."));
+                    player.sendMessage(CC.prefix("§cVous devez être dans le lobby pour rejoindre une queue.", CC.AKIRA_PREFIX));
                     return;
                 }
 
                 if (queue == null) {
                     profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
-                    player.sendMessage(CC.prefix("Vous avez §arejoint§f la queue du kit §a" + kit.getName()));
+                    player.sendMessage(CC.prefix("Vous avez §arejoint§f la queue du kit §a" + kit.getName(), CC.AKIRA_PREFIX));
                 } else {
                     profile.removeQueue(queue);
-                    player.sendMessage(CC.error("Vous avez quitté la queue du kit §4" + kit.getName() + "§c."));
+                    player.sendMessage(CC.prefix("§cVous avez quitté la queue du kit §4" + kit.getName() + "§c.", CC.AKIRA_PREFIX));
                 }
             }
         });

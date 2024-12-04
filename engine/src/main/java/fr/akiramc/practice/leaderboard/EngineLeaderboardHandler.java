@@ -187,7 +187,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         Kit kit = profile.getLeaderboardKit();
         HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
                 .line(new TextLine("§8§m+----------------------+"))
-                .line(new TextLine(CC.prefix("Classement §6§l" + (kit == null ? "Global" : kit.getName()) + " ")))
+                .line(new TextLine(CC.prefix("Classement §6§l" + (kit == null ? "Global" : kit.getName()) + " ", CC.AKIRA_PREFIX)))
                 .line(SpacerLine.createSmall());
 
         List<EngineLeaderboardData> leaderboardDataList = kit == null ? this.globalLeaderboard : this.kitLeaderboards.get(kit);

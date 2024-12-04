@@ -71,7 +71,7 @@ public class EngineParty implements Party {
     public void disband() {
         this.partyHandler.removeParty(this);
 
-        this.sendMessage(CC.error("La partie a été supprimée."));
+        this.sendMessage(CC.prefix("§cLa partie a été supprimée.", CC.AKIRA_PREFIX));
 
         this.members.forEach((uuid, partyMember) -> {
             Player player = partyMember.getPlayer();

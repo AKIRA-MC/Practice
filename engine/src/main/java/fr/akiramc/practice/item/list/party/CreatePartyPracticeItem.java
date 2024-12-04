@@ -30,7 +30,7 @@ public class CreatePartyPracticeItem implements PracticeItem {
     public void onClick(PracticeProfile profile, Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
         if (practiceProfile.getParty() != null) {
-            player.sendMessage(CC.error("Vous êtes déjà dans une party."));
+            player.sendMessage(CC.prefix("§cVous êtes déjà dans une party.", CC.AKIRA_PREFIX));
             return;
         }
 

@@ -31,13 +31,13 @@ public class MatchCommand {
         try {
             uuid = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
-            sender.sendMessage(CC.error("L'id de ce match est invalide."));
+            sender.sendMessage(CC.prefix("§cL'id de ce match est invalide.", CC.AKIRA_PREFIX));
             return;
         }
 
         matchHandler.loadMatch(uuid, match -> {
             if (match == null) {
-                sender.sendMessage(CC.error("Ce match n'existe pas."));
+                sender.sendMessage(CC.prefix("§cCe match n'existe pas.", CC.AKIRA_PREFIX));
                 return;
             }
 

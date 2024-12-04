@@ -34,7 +34,7 @@ public class PartySplitPracticeItem implements PracticeItem {
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         if (profile.getParty().getValidPlayers().size() < 2) {
-            player.sendMessage(CC.error("Il faut au moins 2 joueurs dans votre groupe."));
+            player.sendMessage(CC.prefix("§cIl faut au moins 2 joueurs dans votre groupe.", CC.AKIRA_PREFIX));
             return;
         }
 

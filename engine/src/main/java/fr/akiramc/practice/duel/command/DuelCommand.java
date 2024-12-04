@@ -28,7 +28,7 @@ public class DuelCommand {
         PracticeProfile targetProfile = duelHandler.getPracticeEngine().getProfileHandler().getProfile(target);
 
         if (target.equals(sender)) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas vous défier vous même."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas vous défier vous même.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -41,7 +41,7 @@ public class DuelCommand {
         }
 
         if (profile.isInParty() && !profile.getParty().getPartyMember(sender.getUniqueId()).isLeader()) {
-            sender.sendMessage(CC.error("Vous devez être le leader de votre party pour défier un joueur."));
+            sender.sendMessage(CC.prefix("§cVous devez être le leader de votre party pour défier un joueur.", CC.AKIRA_PREFIX));
             return;
         }
 
@@ -59,23 +59,23 @@ public class DuelCommand {
 
         EngineDuelRequest duelRequest = profile.getDuelRequest(targetProfile.getUniqueId());
         if (duelRequest == null) {
-            sender.sendMessage(CC.error("Vous n'avez pas reçu de demande de duel de la part de ce joueur."));
+            sender.sendMessage(CC.prefix("§cVous n'avez pas reçu de demande de duel de la part de ce joueur.", CC.AKIRA_PREFIX));
             return;
         }
 
         EngineArenaPosition arenaPosition = duelRequest.getArena().getFreePosition();
         if (arenaPosition == null) {
-            sender.sendMessage(CC.error("Il n'y a plus de place dans cette arène."));
+            sender.sendMessage(CC.prefix("§cIl n'y a plus de place dans cette arène.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (targetProfile.isInParty() && !targetProfile.getParty().getPartyMember(targetProfile.getUniqueId()).isLeader()) {
-            sender.sendMessage(CC.error("Vous devez être le leader de votre party pour accepter un duel."));
+            sender.sendMessage(CC.prefix("§cVous devez être le leader de votre party pour accepter un duel.", CC.AKIRA_PREFIX));
             return;
         }
 
         if (targetProfile.equals(profile)) {
-            sender.sendMessage(CC.error("Vous ne pouvez pas vous défier vous même."));
+            sender.sendMessage(CC.prefix("§cVous ne pouvez pas vous défier vous même.", CC.AKIRA_PREFIX));
             return;
         }
 
