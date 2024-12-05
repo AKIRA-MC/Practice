@@ -1,10 +1,12 @@
 package fr.akiramc.practice.kit;
 
+import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @Getter
@@ -15,6 +17,7 @@ public class EngineKit implements Kit {
     private String name;
     private Material icon;
     private short data;
+    private String headValue = "none";
     private String description;
 
     private boolean naturalRegen = false;
@@ -22,6 +25,7 @@ public class EngineKit implements Kit {
     private boolean ranked = false;
     private boolean queue = false;
 
+    private boolean canCraft = false;
     private boolean canBeFFA = true;
     private boolean noHunger = false;
     private boolean showHealth = false;
@@ -39,7 +43,14 @@ public class EngineKit implements Kit {
     }
 
     @Override
-    public ItemStack getIconStack() {
+    public ItemStack getIconStack(Player player) {
+        if (!this.headValue.isEmpty()) {
+            try {
+                return Heads.valueOf(this.headValue).createItemStack(player);
+            } catch (Exception ignored) {
+            }
+        }
+
         return new ItemBuilder(this.icon, 1).setDurability(this.data).hideItemFlags().toItemStack();
     }
 

@@ -51,6 +51,7 @@ public class MatchTask extends BukkitRunnable {
                 .filter(itemStack -> itemStack != null && itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
                 .toList();
         practiceEngine.getMatchHandler().addMatch(match);
+        match.getPosition().setFree(false);
 
         for (MatchPlayer matchPlayer : match.getTeamA().getMatchPlayers()) {
             this.initPlayer(matchPlayer, match.getPosition().getSpawn1(), enchantedItems);
@@ -122,7 +123,9 @@ public class MatchTask extends BukkitRunnable {
                         player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
                     }
                     Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
-                    player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
+                    if (match.getStartTimer() <= 3) {
+                        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
+                    }
                 }
             }
 

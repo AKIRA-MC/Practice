@@ -146,7 +146,7 @@ public class PracticeStatsMenu extends Menu {
 
             int highestElo = stats.getHighestElo();
             EloRank highestRank = EloRank.getRank(highestElo);
-            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setLore(
+            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(
                     "§8» §7Ranking: §f" + profileData.getRanking(kit),
                     "§8» §7ELO: " + rank.getColor() + elo,
                     "§8» §7Highest ELO: " + highestRank.getColor() + highestElo,
