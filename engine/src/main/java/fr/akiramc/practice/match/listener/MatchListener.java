@@ -15,6 +15,7 @@ import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.utils.Metadata;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -30,6 +31,8 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.*;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.PrepareItemCraftEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -54,7 +57,9 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         if (match != null) {
             match.getInteractionData().getDroppedItems().add(event.getEntity());
         } else {
-            event.getEntity().remove();
+            if (!event.getEntity().hasMetadata(Metadata.NO_PICKUP)) {
+                event.getEntity().remove();
+            }
         }
     }
 
