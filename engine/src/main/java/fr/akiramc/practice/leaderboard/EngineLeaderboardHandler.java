@@ -65,20 +65,16 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     @Override
     public void updateLeaderboards() {
         iterations++;
-        try {
-            this.updateGlobalLeaderboard();
-            this.updateKitLeaderboards();
+        this.updateGlobalLeaderboard();
+        this.updateKitLeaderboards();
 
-            if (iterations % 3 == 0) {
-                this.refreshFakeEntities();
-            }
+        if (iterations % 3 == 0 || iterations == 1) {
+            this.refreshFakeEntities();
+        }
 
-            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                EnginePracticeProfile profile = this.practiceEngine.getProfileHandler().getProfile(onlinePlayer);
-                showLeaderboard(profile, onlinePlayer);
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            EnginePracticeProfile profile = this.practiceEngine.getProfileHandler().getProfile(onlinePlayer);
+            showLeaderboard(profile, onlinePlayer);
         }
     }
 
