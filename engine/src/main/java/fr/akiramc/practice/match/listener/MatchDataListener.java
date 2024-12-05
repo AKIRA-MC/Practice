@@ -22,6 +22,7 @@ import org.bukkit.event.entity.*;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
@@ -46,6 +47,8 @@ public class MatchDataListener implements Listener {
 
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
         if (!match.isStarted()) {
+            ItemStack itemStack = player.getItemInHand();
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> player.setItemInHand(itemStack), 1);
             event.setCancelled(true);
             return;
         }
@@ -97,6 +100,35 @@ public class MatchDataListener implements Listener {
                 event.setCancelled(true);
                 player.getInventory().addItem(new ItemStack(Material.ENDER_PEARL));
                 player.sendMessage(CC.prefix("§cVous êtes en cooldown de " + (remainingSeconds + 1) + " secondes.", CC.AKIRA_PREFIX));
+                return;
+            }
+
+            matchPlayer.setLastPearl(System.currentTimeMillis());
+        }
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        ItemStack itemStack = event.getItem();
+
+        if (match == null || itemStack == null) {
+            if (itemStack != null && itemStack.getType() == Material.ENDER_PEARL) {
+                event.setCancelled(true);
+            }
+            return;
+        }
+
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+        if (itemStack.getType() == Material.ENDER_PEARL) {
+            if (matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN > System.currentTimeMillis()) {
+                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN - System.currentTimeMillis()) / 1000);
+
+                event.setCancelled(true);
+                player.sendMessage(CC.prefix("§cVous êtes en cooldown de " + (remainingSeconds + 1) + " secondes.", CC.AKIRA_PREFIX));
+                player.setItemInHand(player.getItemInHand());
                 return;
             }
 
