@@ -34,6 +34,8 @@ public interface ArenaPosition {
 
     boolean isFree();
 
+    void setFree(boolean free);
+
     Cuboid getCuboid();
 
     Collection<Location> getWalls();

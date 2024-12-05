@@ -28,6 +28,7 @@ public class EngineArenaPosition implements ArenaPosition {
 
     private transient Cuboid cuboid;
     private transient List<Location> walls;
+    private boolean free = true;
 
     public EngineArenaPosition() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -51,7 +52,7 @@ public class EngineArenaPosition implements ArenaPosition {
             return false;
         }
 
-        return practiceEngine.getMatchHandler().getMatches().stream().noneMatch(match -> match.getPosition().equals(this));
+        return free;
     }
 
     @Override
