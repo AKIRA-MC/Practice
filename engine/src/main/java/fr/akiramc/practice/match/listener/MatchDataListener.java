@@ -202,7 +202,6 @@ public class MatchDataListener implements Listener {
         }
 
         matchPlayer.setCurrentCombo(0);
-        matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2D));
         matchDamager.setDamageDealt(matchDamager.getDamageDealt() + (event.getFinalDamage() / 2D));
         matchDamager.setHits(matchDamager.getHits() + 1);
         matchDamager.setCurrentCombo(matchDamager.getCurrentCombo() + 1);
@@ -248,10 +247,32 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2D));
         matchShooter.setDamageDealt(matchShooter.getDamageDealt() + (event.getFinalDamage() / 2D));
         matchPlayer.setTakenArrows(matchPlayer.getTakenArrows() + 1);
         matchShooter.setShotArrows(matchShooter.getShotArrows() + 1);
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile playerProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        if (playerProfile.getMatch() == null) {
+            return;
+        }
+
+        EngineMatch match = (EngineMatch) playerProfile.getMatch();
+        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
+
+        if (matchPlayer == null) {
+            return;
+        }
+
+        if (match.isStarted()) {
+            matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2));
+        }
     }
 
     @EventHandler
