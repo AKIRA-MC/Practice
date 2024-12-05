@@ -199,50 +199,47 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public void createUpRankAnimation(EloRank eloRank, Player player) {
-        new Scheduler.Builder()
-                .asTimerTask(3)
-                .addSupplierCanceller(() -> !player.isOnline())
-                .asTask(new ActionRunnable() {
-                    private int i = 15 * 3;
+        new Scheduler.Builder().asTimerTask(3).addSupplierCanceller(() -> !player.isOnline()).asTask(new ActionRunnable() {
+            private int i = 15 * 3;
 
-                    @Override
-                    public void run() {
-                        if (i == 0) {
-                            this.cancel();
-                            return;
-                        }
+            @Override
+            public void run() {
+                if (i == 0) {
+                    this.cancel();
+                    return;
+                }
 
-                        if (i % 6 == 0) {
-                            spawnFireworks(player.getEyeLocation());
-                        }
+                if (i % 6 == 0) {
+                    spawnFireworks(player.getEyeLocation());
+                }
 
-                        Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(eloRank.getItemStack())
-                                .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
-                        item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
-                        Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
-                        item.setVelocity(randomVector);
-                        item.getNearbyEntities(20, 20, 20).stream()
-                                .filter(entity -> entity instanceof Player)
-                                .map(entity -> (Player) entity)
-                                .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
-                        Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 70);
-                        i--;
-                    }
+                Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(eloRank.getItemStack())
+                        .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
+                item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
+                Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
+                item.setVelocity(randomVector);
+                item.getNearbyEntities(20, 20, 20).stream()
+                        .filter(entity -> entity instanceof Player)
+                        .map(entity -> (Player) entity)
+                        .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
+                Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 70);
+                i--;
+            }
 
-                    public void spawnFireworks(Location location) {
-                        Firework fw = (Firework) location.getWorld().spawnEntity(location, EntityType.FIREWORK);
-                        FireworkMeta fwm = fw.getFireworkMeta();
+            public void spawnFireworks(Location location) {
+                Firework fw = (Firework) location.getWorld().spawnEntity(location, EntityType.FIREWORK);
+                FireworkMeta fwm = fw.getFireworkMeta();
 
-                        fwm.setPower(1);
-                        fwm.addEffect(FireworkEffect.builder().withColor(Color.RED).flicker(true).build());
+                fwm.setPower(1);
+                fwm.addEffect(FireworkEffect.builder().withColor(Color.RED).flicker(true).build());
 
-                        fw.setFireworkMeta(fwm);
-                        fw.detonate();
+                fw.setFireworkMeta(fwm);
+                fw.detonate();
 
-                        Firework fw2 = (Firework) location.getWorld().spawnEntity(location, EntityType.FIREWORK);
-                        fw2.setFireworkMeta(fwm);
-                    }
-                }).run();
+                Firework fw2 = (Firework) location.getWorld().spawnEntity(location, EntityType.FIREWORK);
+                fw2.setFireworkMeta(fwm);
+            }
+        }).run();
     }
 
     @Override
