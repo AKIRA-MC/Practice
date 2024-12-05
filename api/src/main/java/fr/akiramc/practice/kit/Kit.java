@@ -26,6 +26,10 @@ public interface Kit {
 
     void setNoHunger(boolean noHunger);
 
+    boolean isCanCraft();
+
+    void setCanCraft(boolean craft);
+
     boolean isShowHealth();
 
     void setShowHealth(boolean showHealth);

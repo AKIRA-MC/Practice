@@ -213,6 +213,17 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
     }
 
     @EventHandler
+    public void onItemPrepare(CraftItemEvent event) {
+        Player player = (Player) event.getWhoClicked();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        Match match = practiceProfile.getMatch();
+
+        if (match != null && !match.getKit().isCanCraft()) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
     public void onHeal(EntityRegainHealthEvent event) {
         if (!(event.getEntity() instanceof Player player)) {
             return;
