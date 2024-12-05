@@ -447,7 +447,6 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer) {
-        String deathReason = DeathUtils.getDeathMessage(player);
 
         for (MatchPlayer otherMatchPlayer : this.matchPlayers) {
             MatchTeam team = otherMatchPlayer.getTeam();
@@ -456,14 +455,31 @@ public class EngineMatch implements Match, DataSerializable {
             if (otherPlayer == null) {
                 continue;
             }
-            StringBuilder message = new StringBuilder(CC.prefix((matchPlayer.getTeam().equals(team) ? "§a" : "§c") +
-                    matchPlayer.getName() + " §f" + deathReason, CC.AKIRA_PREFIX));
-            if (killer != null) {
-                message.append(" par ").append(matchPlayer.getTeam().equals(team) ? "§c" : "§a").append(killer.getName())
-                        .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§c❤§8)");
-            }
-            otherPlayer.sendMessage(message.toString());
+
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, matchPlayer.getTeam().equals(team) ? "§c" : "§a"));
         }
+
+        for (PracticeProfile spectator : this.spectators) {
+            Player otherPlayer = spectator.getPlayer();
+            if (otherPlayer == null) {
+                continue;
+            }
+
+            String color = matchPlayer.getTeam().equals(teamA) ? "§c" : "§a";
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color));
+        }
+    }
+
+    private String getDeathMessage(MatchPlayer matchPlayer, Player player, Player killer, String teamColor) {
+        String deathReason = DeathUtils.getDeathMessage(player);
+
+        StringBuilder message = new StringBuilder(CC.prefix(teamColor + matchPlayer.getName() + " §f" + deathReason, CC.AKIRA_PREFIX));
+        if (killer != null) {
+            message.append(" par ").append(teamColor.equals("§c") ? "§a" : "§c").append(killer.getName())
+                    .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§c❤§8)");
+        }
+
+        return message.toString();
     }
 
     @Override
@@ -478,6 +494,13 @@ public class EngineMatch implements Match, DataSerializable {
             this.spectators.add(spectator);
             spectator.setSpectatingMatch(this);
 
+            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+                Player matchPlayerPlayer = matchPlayer.getPlayer();
+                if (matchPlayerPlayer != null) {
+                    matchPlayerPlayer.hidePlayer(player);
+                }
+            }
+
             player.setAllowFlight(true);
             player.setFlying(true);
             player.teleport(position.getCenter().clone().add(0, 1, 0));
@@ -486,13 +509,6 @@ public class EngineMatch implements Match, DataSerializable {
             spectator.setLastDuelUniqueId(null);
             spectator.setLastDuelKit(null);
             spectator.getLastQueueKits().clear();
-
-            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
-                Player matchPlayerPlayer = matchPlayer.getPlayer();
-                if (matchPlayerPlayer != null) {
-                    matchPlayerPlayer.hidePlayer(player);
-                }
-            }
         }
     }
 
