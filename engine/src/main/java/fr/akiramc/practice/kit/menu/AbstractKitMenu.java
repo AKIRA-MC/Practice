@@ -40,9 +40,9 @@ public interface AbstractKitMenu {
                 lore.add(" §8» §7En Queue: §e" + queueingSize);
                 lore.add(" ");
             }
-            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§f§l» §eSélectionner ce kit");
+            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cVous êtes déjà en queue" : "§6§l» §eSélectionner ce kit");
 
-            ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack()).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
+            ItemBuilder itemBuilder = new ItemBuilder(kit.getIconStack(player)).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
                     .setName("§6§l" + kit.getName()).setLore(lore);
             if (isInQueue && abstractKitMenu.isQueueMenu()) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);

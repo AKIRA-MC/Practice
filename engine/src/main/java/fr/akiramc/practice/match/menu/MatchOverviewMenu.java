@@ -84,7 +84,7 @@ public class MatchOverviewMenu extends Menu {
     public class MatchInformationButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return practiceEngine.getMatchHandler().getMatchOverviewItem(match);
+            return practiceEngine.getMatchHandler().getMatchOverviewItem(player, match);
         }
     }
 

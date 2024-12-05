@@ -4,6 +4,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
@@ -14,7 +15,7 @@ import java.util.function.Consumer;
 public interface MatchHandler {
     Collection<Match> getMatches();
 
-    ItemStack getMatchOverviewItem(Match match);
+    ItemStack getMatchOverviewItem(Player player, Match match);
 
     void addMatch(Match match);
 

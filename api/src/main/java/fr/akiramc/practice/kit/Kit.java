@@ -1,6 +1,7 @@
 package fr.akiramc.practice.kit;
 
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public interface Kit {
@@ -16,7 +17,7 @@ public interface Kit {
 
     void setData(short data);
 
-    ItemStack getIconStack();
+    ItemStack getIconStack(Player player);
 
     boolean isRanked();
 

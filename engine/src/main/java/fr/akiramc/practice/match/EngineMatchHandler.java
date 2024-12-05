@@ -99,7 +99,7 @@ public class EngineMatchHandler implements MatchHandler {
     }
 
     @Override
-    public ItemStack getMatchOverviewItem(Match match) {
+    public ItemStack getMatchOverviewItem(Player player, Match match) {
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
                 "§8┃ Informations:",
@@ -125,7 +125,7 @@ public class EngineMatchHandler implements MatchHandler {
             lore.add(" ");
         }
 
-        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack()).hideItemFlags().setName("§6§lMatch " + match.getId()).setLore(lore);
+        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack(player)).hideItemFlags().setName("§6§lMatch " + match.getId()).setLore(lore);
         if (match.isRanked()) {
             builder.addEnchant(Enchantment.DURABILITY, 1);
         }

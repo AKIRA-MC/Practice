@@ -71,7 +71,7 @@ public class SpectatorMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             String type = match.isRanked() ? "§cRanked" : "§aUnranked";
-            ItemBuilder itemBuilder = new ItemBuilder(match.getKit().getIconStack()).setName("§6§l" + match.getKit().getName()).hideItemFlags();
+            ItemBuilder itemBuilder = new ItemBuilder(match.getKit().getIconStack(player)).setName("§6§l" + match.getKit().getName()).hideItemFlags();
             List<String> lore = new ArrayList<>(List.of(
                     " ",
                     "§8┃ Informations:",
