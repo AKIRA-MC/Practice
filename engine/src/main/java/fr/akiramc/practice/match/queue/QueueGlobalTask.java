@@ -45,9 +45,8 @@ public class QueueGlobalTask extends BukkitRunnable {
                     EngineProfileQueue queueA = (EngineProfileQueue) queueingProfile.getQueue(kit);
                     EngineProfileQueue queueB = (EngineProfileQueue) profile.getQueue(kit);
 
-                    if (isValid(queueA, queueB)) {
-                        matchHandler.createMatch(queueA, queueB);
-                        return;
+                    if (isValid(queueA, queueB) && matchHandler.createMatch(queueA, queueB)) {
+                        break;
                     }
                 }
             }

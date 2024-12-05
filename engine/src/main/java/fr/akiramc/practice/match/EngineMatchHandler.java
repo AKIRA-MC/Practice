@@ -222,7 +222,7 @@ public class EngineMatchHandler implements MatchHandler {
     }
 
     @Override
-    public void createMatch(ProfileQueue queueA, ProfileQueue queueB) {
+    public boolean createMatch(ProfileQueue queueA, ProfileQueue queueB) {
         EnginePracticeProfile profileA = (EnginePracticeProfile) queueA.getPracticeProfile();
         EnginePracticeProfile profileB = (EnginePracticeProfile) queueB.getPracticeProfile();
         EngineKit kit = (EngineKit) queueA.getKit();
@@ -230,16 +230,16 @@ public class EngineMatchHandler implements MatchHandler {
         Player playerB = profileB.getPlayer();
 
         if (playerB == null || playerA == null) {
-            return;
+            return false;
         }
 
         EngineArena arena = practiceEngine.getArenaHandler().getRandomArena(kit);
         if (arena == null) {
-            return;
+            return false;
         }
         EngineArenaPosition position = arena.getFreePosition();
         if (position == null) {
-            return;
+            return false;
         }
 
         profileA.removeQueue(queueA);
@@ -256,6 +256,7 @@ public class EngineMatchHandler implements MatchHandler {
         match.setTeamA(teamA);
         match.setTeamB(teamB);
         match.createStartTask();
+        return true;
     }
 
     @Override
