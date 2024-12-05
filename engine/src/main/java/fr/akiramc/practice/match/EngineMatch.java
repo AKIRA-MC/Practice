@@ -192,17 +192,6 @@ public class EngineMatch implements Match, DataSerializable {
 
         setupTeam(teamA, teamAMessage);
         setupTeam(teamB, teamBMessage);
-
-        /*KnockbackHandler knockbackHandler = iSpigot.INSTANCE.getKnockbackHandler();
-        Knockback knockback = knockbackHandler.getKnockbackProfile(kit.getName().toLowerCase());
-
-        if (knockback == null) {
-            knockback = knockbackHandler.getKnockbackProfile("akira");
-        }
-
-        for (MatchPlayer player : this.matchPlayers) {
-            knockbackHandler.applyKnockbackProfile(player.getPlayer(), knockback);
-        }*/
     }
 
     private String getStartMessage(EngineMatchTeam teamB, MatchPlayer leaderBPlayer, Profile leaderB, ProfileData leaderBData, String base) {
