@@ -58,6 +58,10 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
         if (split) {
             for (int i = 0; i < validPlayers.size(); i++) {
                 PracticeProfile practiceProfile = validPlayers.get(i);
+                if (practiceProfile.isSpectating()) {
+                    practiceProfile.getSpectatingMatch().removeSpectator(practiceProfile, false);
+                }
+
                 if (i % 2 == 0) {
                     EngineMatchPlayer matchPlayer = new EngineMatchPlayer(practiceEngine, match, teamA,
                             practiceProfile.getName(), practiceProfile.getUniqueId());
@@ -79,6 +83,10 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
             teamB.setName("FFAB");
 
             for (PracticeProfile practiceProfile : validPlayers) {
+                if (practiceProfile.isSpectating()) {
+                    practiceProfile.getSpectatingMatch().removeSpectator(practiceProfile, false);
+                }
+
                 EngineMatchPlayer matchPlayer = new EngineMatchPlayer(practiceEngine, match, teamA,
                         practiceProfile.getName(), practiceProfile.getUniqueId());
                 teamA.addMatchPlayer(matchPlayer);

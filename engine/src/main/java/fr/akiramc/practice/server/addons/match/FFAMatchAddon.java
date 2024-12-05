@@ -30,7 +30,7 @@ public class FFAMatchAddon extends SidebarAddon {
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
-                        if (match == null || !match.isFFA()) {
+                        if (match == null || !match.isFFA() || practiceProfile.isSpectating()) {
                             return null;
                         }
 

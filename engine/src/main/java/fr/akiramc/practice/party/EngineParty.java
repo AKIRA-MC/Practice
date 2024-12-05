@@ -49,7 +49,9 @@ public class EngineParty implements Party {
 
     @Override
     public List<PracticeProfile> getValidPlayers() {
-        return this.members.values().stream().map(PartyMember::getProfile).filter(PracticeProfile::isInLobby).collect(Collectors.toList());
+        return this.members.values().stream().map(PartyMember::getProfile)
+                .filter(practiceProfile -> practiceProfile.isInLobby() || practiceProfile.isSpectating())
+                .collect(Collectors.toList());
     }
 
     @Override
