@@ -75,11 +75,10 @@ public class PracticeNametagAdapter implements NametagAdapter {
             }
 
             Rank rank = profile.getDisplayRank();
-            ProfilePrestige prestige = profile.getPrestige();
 
             String prefixFormatted = profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : "");
             nametags.add(new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
-                    alphabetRank.get(rank) + prefixFormatted, " §8[§7" + prestige.getLevel() + "§8]", false, true,
+                    alphabetRank.get(rank) + prefixFormatted, "", false, true,
                     onlinePlayer.getName()));
         }
 
@@ -89,10 +88,10 @@ public class PracticeNametagAdapter implements NametagAdapter {
     @Override
     public HealthView showHealthBelowName(Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
-        if (practiceProfile.getMatch() == null) {
-            return null;
+        if (practiceProfile.isSpectating() && practiceProfile.getSpectatingMatch().getKit().isShowHealth()) {
+            return HealthView.HEALTH;
         }
 
-        return practiceProfile.getMatch().getKit().isShowHealth() ? HealthView.HEALTH : null;
+        return practiceProfile.getMatch() != null && practiceProfile.getMatch().getKit().isShowHealth() ? HealthView.HEALTH : null;
     }
 }
