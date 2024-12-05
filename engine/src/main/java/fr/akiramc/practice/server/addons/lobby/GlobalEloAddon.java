@@ -88,8 +88,19 @@ public class GlobalEloAddon extends SidebarAddon {
                         if (current <= 0) {
                             current = 0;
                         }
+                        ChatColor chatColor;
+                        if (current <= 25) {
+                            chatColor = ChatColor.RED;
+                        } else if (current <= 50) {
+                            chatColor = ChatColor.GOLD;
+                        } else if (current <= 75) {
+                            chatColor = ChatColor.YELLOW;
+                        } else {
+                            chatColor = ChatColor.GREEN;
+                        }
+
                         return " §8[" + ProgressBar.getSimpleProgressBar(current, 100, 25, '|',
-                                ChatColor.GREEN, ChatColor.GRAY) + "§8] §6" + percent + "%";
+                                chatColor, ChatColor.GRAY) + "§8] §6" + percent + "%";
                     }
                 },
                 new SidebarEntry(sidebar) {
