@@ -48,14 +48,14 @@ public class PartyCommand {
         }
 
         Party party = practiceProfile.getParty();
-        sender.sendMessage("!!");
+        sender.sendMessage("!! (refaire ce message)");
         sender.sendMessage(" §8» §6Joueurs: §e" + party.getMembers().size() + "§8/§e20");
         sender.sendMessage(" §8» §6Leader: §e" + party.getLeader().getName());
         List<PartyMember> validMembers = party.getMembers().stream().filter(member -> !member.isLeader()).toList();
         if (!validMembers.isEmpty()) {
             sender.sendMessage(" §8» §6Membres: §e" + String.join("§8, §e", validMembers.stream().map(PartyMember::getName).toList()));
         }
-        sender.sendMessage("!!");
+        sender.sendMessage("!! (refaire ce message)");
     }
 
     @SubCommand(names = "invite", description = "Inviter un joueur dans la partie", priority = 3)

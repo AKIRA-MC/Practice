@@ -96,7 +96,7 @@ public class LeaderboardsMenu extends Menu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(kit.getIconStack()).setName("§6§l" + kit.getName()).setLore(CC.CLICK_ME).toItemStack();
+            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(CC.CLICK_ME).toItemStack();
         }
 
         @Override

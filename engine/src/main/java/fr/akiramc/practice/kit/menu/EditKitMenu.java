@@ -76,7 +76,7 @@ public class EditKitMenu extends Menu {
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
         profileData.saveInventory(kit, player.getInventory().getContents());
         practiceEngine.getProfileHandler().saveProfileData(profileData);
-        player.sendMessage(CC.prefix("§aVotre inventaire a été sauvegardé.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("§aL'inventaire du kit §2" + kit.getName() + " §aa bien été sauvegardé.", CC.AKIRA_PREFIX));
 
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         profile.refreshInventory();
@@ -87,8 +87,8 @@ public class EditKitMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(0, new BackButton(oldMenu));
-        buttons.put(1, new ResetInventoryButton());
-        buttons.put(2, new QuitEditorButton());
+        buttons.put(1, new SaveEditorButton());
+        buttons.put(2, new ResetInventoryButton());
 
         return buttons;
     }
@@ -101,8 +101,12 @@ public class EditKitMenu extends Menu {
     private class ResetInventoryButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(14).setName("§6§lRéinitialiser").setLore("§f§l» §eRéinitialiser l'inventaire")
-                    .toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(14).setName("§6§lRéinitialiser").setLore(
+                    "§7Permet de §6réinitialiser",
+                    "§7votre inventaire du §bkit§7.",
+                    " ",
+                    "§6§l» §eRéinitialiser l'inventaire"
+            ).toItemStack();
         }
 
         @Override
@@ -112,17 +116,21 @@ public class EditKitMenu extends Menu {
         }
     }
 
-    private class QuitEditorButton extends Button {
+    private class SaveEditorButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lQuitter").setLore("§f§l» §eQuitter l'édition du kit")
-                    .toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§2§l✔ §a§lSauvegarder").setLore(
+                    "§7Permet de §asauvegarder§7",
+                    "§7l'inventaire du §bkit§7.",
+                    " ",
+                    "§6§l» §eSauvegarder le kit"
+            ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.setItemOnCursor(null);
-            player.closeInventory();
+            BukkitAPI.getMenuHandler().openMenu(player, oldMenu);
         }
     }
 }

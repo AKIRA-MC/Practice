@@ -100,7 +100,7 @@ public class MatchOverviewMenu extends Menu {
                     " §8» §7Dégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
                     " §8» §7Dégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤",
                     " ",
-                    "§f§l» §eVoir l'inventaire et les statistiques"
+                    "§6§l» §eVoir l'inventaire et les statistiques"
             ).setName("§6§l" + matchPlayer.getName()).setSkullOwner(matchPlayer.getName()).toItemStack();
         }
 

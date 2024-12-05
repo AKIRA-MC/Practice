@@ -72,7 +72,7 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(matchPlayer.getName())
                     .setName("§6§l" + matchPlayer.getName()).setLore(
-                            "§f§l» §eCliquez-ici pour vous téléporter"
+                            "§6§l» §eCliquez-ici pour vous téléporter"
                     ).toItemStack();
         }
 

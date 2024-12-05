@@ -51,7 +51,7 @@ public class ManageMatchMenu extends SmallPaginatedMenu {
                     " §8» §7Nullifié: " + (match.isNullified() ? "§aOui" : "§cNon"),
                     " §8» §7Nullifié Manuel: " + (manualNullified == null ? "§cNon" : "§a" + manualNullified),
                     " ",
-                    "§f§l» §eCliquez-ici pour nullifier le match."
+                    "§6§l» §eCliquez-ici pour nullifier le match."
             ).toItemStack();
         }
 
