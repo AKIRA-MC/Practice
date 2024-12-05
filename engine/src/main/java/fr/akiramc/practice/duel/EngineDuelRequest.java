@@ -35,7 +35,7 @@ public class EngineDuelRequest implements DuelRequest {
 
     @Override
     public boolean isValid() {
-        return System.currentTimeMillis() - sentTime < 30000;
+        return System.currentTimeMillis() - sentTime < 15_000;
     }
 
     @Override
