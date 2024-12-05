@@ -1,5 +1,8 @@
 package fr.akiramc.practice.match.data;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
@@ -7,23 +10,24 @@ import fr.akiramc.practice.Practice;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.craftbukkit.v1_8_R3.CraftChunk;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
+import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Method;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.zip.GZIPInputStream;
 
 public class MatchSchematic {
-    private File schematicFile;
-    private Method nbtCreateTagMethod;
-    private SchematicEvent defEvent = new SchematicEvent();
+    private final File schematicFile;
+    private final Method nbtCreateTagMethod;
+    private final SchematicEvent defEvent = new SchematicEvent();
 
     @SneakyThrows
     public MatchSchematic(File file) {
@@ -47,8 +51,7 @@ public class MatchSchematic {
             return;
         }
 
-        NBTInputStream nbtStream = new NBTInputStream(
-                new GZIPInputStream(new FileInputStream(schematicFile)));
+        NBTInputStream nbtStream = new NBTInputStream(new GZIPInputStream(new FileInputStream(schematicFile)));
 
         NamedTag rootTag = nbtStream.readNamedTag();
         nbtStream.close();
@@ -94,15 +97,13 @@ public class MatchSchematic {
             }
         }
 
-        List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class)
-                .getValue();
+        List<Tag> tileEntities = getChildTag(schematic, "TileEntities", ListTag.class).getValue();
         Map<BlockPosition, Map<String, Tag>> tileEntitiesMap = new HashMap<>();
 
         for (Tag tag : tileEntities) {
-            if (!(tag instanceof CompoundTag)) {
+            if (!(tag instanceof CompoundTag t)) {
                 continue;
             }
-            CompoundTag t = (CompoundTag) tag;
 
             int x = 0;
             int y = 0;
@@ -111,22 +112,14 @@ public class MatchSchematic {
             Map<String, Tag> values = new HashMap<>();
 
             for (Map.Entry<String, Tag> entry : t.getValue().entrySet()) {
+                if (!(entry.getValue() instanceof IntTag intTag)) {
+                    continue;
+                }
+
                 switch (entry.getKey()) {
-                    case "x" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            x = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
-                    case "y" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            y = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
-                    case "z" -> {
-                        if (entry.getValue() instanceof IntTag) {
-                            z = ((IntTag) entry.getValue()).getValue();
-                        }
-                    }
+                    case "x" -> x = intTag.getValue();
+                    case "y" -> y = intTag.getValue();
+                    case "z" -> z = intTag.getValue();
                 }
 
                 values.put(entry.getKey(), entry.getValue());
@@ -136,21 +129,21 @@ public class MatchSchematic {
             tileEntitiesMap.put(vec, values);
         }
 
-        if (log)
+        if (log) {
             Bukkit.getLogger().info("Starting paste of " + (width * height * length) + " blocks");
+        }
 
+        Map<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> encodedBlocks = new HashMap<>();
         long lastLog = System.currentTimeMillis();
-
-        //int maxReplaceY = toReplace.stream().mapToInt(Location::getBlockY).max().orElse(0);
-        //int minReplaceY = toReplace.stream().mapToInt(Location::getBlockY).min().orElse(0);
 
         for (Location location : toReplace) {
             int x = location.getBlockX() - loc.getBlockX();
             int y = location.getBlockY() - loc.getBlockY();
             int z = location.getBlockZ() - loc.getBlockZ();
 
-            if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length)
+            if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length) {
                 continue;
+            }
 
             int index = y * width * length + z * width + x;
             BlockPosition pt = new BlockPosition(x, y, z);
@@ -158,9 +151,9 @@ public class MatchSchematic {
 
             byte d = blockData[index];
             Material m = Material.getMaterial(blocks[index]);
-
-            if (m == Material.AIR && !hollow)
+            if (m == Material.AIR && !hollow) {
                 continue;
+            }
 
             BlockInfo info = defEvent.onPaste(l, new BlockInfo(m, d));
 
@@ -169,8 +162,9 @@ public class MatchSchematic {
                 d = info.data;
             }
 
-            if (info != null && info.material == Material.AIR && !hollow)
+            if (info != null && info.material == Material.AIR && !hollow) {
                 continue;
+            }
 
             if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
                 Material finalM = m;
@@ -181,6 +175,12 @@ public class MatchSchematic {
                 });
             } else {
                 BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
+
+                Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
+                List<WrapperPlayServerMultiBlockChange.EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
+                int globalId = (m.getId() << 4) | (d & 15);
+                list.add(new WrapperPlayServerMultiBlockChange.EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                encodedBlocks.put(chunkPosition, list);
             }
 
             if (tileEntitiesMap.containsKey(pt)) {
@@ -197,21 +197,32 @@ public class MatchSchematic {
                 }
             }
 
-            if (log) {
-                if (System.currentTimeMillis() - lastLog > 10000) {
-                    float paste = (float) (x * height * length + y * length + z);
-                    float total = (float) (width * height * length);
-                    float progression = paste / total;
-                    int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
-                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
-                            "(" + remaining + " seconds remaining)");
-                    lastLog = System.currentTimeMillis();
-                }
+            if (log && System.currentTimeMillis() - lastLog > 10_000) {
+                float paste = (float) (x * height * length + y * length + z);
+                float total = (float) (width * height * length);
+                float progression = paste / total;
+                int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
+                Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
+                        "(" + remaining + " seconds remaining)");
+                lastLog = System.currentTimeMillis();
             }
         }
 
-        if (log)
+        for (Map.Entry<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> entry : encodedBlocks.entrySet()) {
+            Vector3i chunkPosition = entry.getKey();
+            WrapperPlayServerMultiBlockChange.EncodedBlock[] encodedBlockList = entry.getValue().toArray(new WrapperPlayServerMultiBlockChange.EncodedBlock[0]);
+
+            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+            ((CraftChunk) chunk).getHandle().initLighting();
+            WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
+            loc.getWorld().getNearbyEntities(loc, 256, 256, 256).stream()
+                    .map(entity -> entity instanceof Player player ? player : null)
+                    .filter(Objects::nonNull).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
+        }
+
+        if (log) {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
+        }
 
         defEvent.onPasteEnd(width, length);
     }
@@ -220,10 +231,12 @@ public class MatchSchematic {
         if (!items.containsKey(key)) {
             throw new IllegalArgumentException("Schematic file is missing a \"" + key + "\" tag");
         }
+
         Tag tag = items.get(key);
         if (!expected.isInstance(tag)) {
             throw new IllegalArgumentException(key + " tag is not of tag type " + expected.getName());
         }
+
         return expected.cast(tag);
     }
 
@@ -231,54 +244,67 @@ public class MatchSchematic {
         if (foreign == null) {
             return null;
         }
-        if ((foreign instanceof CompoundTag)) {
+
+        if (foreign instanceof CompoundTag) {
             NBTTagCompound tag = new NBTTagCompound();
             for (Map.Entry<String, Tag> entry : ((CompoundTag) foreign).getValue().entrySet()) {
-                tag.set((String) entry.getKey(), fromNative((Tag) entry.getValue()));
+                tag.set(entry.getKey(), fromNative(entry.getValue()));
             }
             return tag;
         }
-        if ((foreign instanceof ByteTag)) {
-            return new NBTTagByte(((ByteTag) foreign).getValue());
+
+        if (foreign instanceof ByteTag byteTag) {
+            return new NBTTagByte(byteTag.getValue());
         }
-        if ((foreign instanceof ByteArrayTag)) {
-            return new NBTTagByteArray(((ByteArrayTag) foreign).getValue());
+
+        if (foreign instanceof ByteArrayTag byteArrayTag) {
+            return new NBTTagByteArray(byteArrayTag.getValue());
         }
-        if ((foreign instanceof DoubleTag)) {
-            return new NBTTagDouble(((DoubleTag) foreign).getValue());
+
+        if (foreign instanceof DoubleTag doubleTag) {
+            return new NBTTagDouble(doubleTag.getValue());
         }
-        if ((foreign instanceof FloatTag)) {
-            return new NBTTagFloat(((FloatTag) foreign).getValue());
+
+        if (foreign instanceof FloatTag floatTag) {
+            return new NBTTagFloat(floatTag.getValue());
         }
-        if ((foreign instanceof IntTag)) {
-            return new NBTTagInt(((IntTag) foreign).getValue());
+
+        if (foreign instanceof IntTag intTag) {
+            return new NBTTagInt(intTag.getValue());
         }
-        if ((foreign instanceof IntArrayTag)) {
-            return new NBTTagIntArray(((IntArrayTag) foreign).getValue());
+
+        if (foreign instanceof IntArrayTag intArrayTag) {
+            return new NBTTagIntArray(intArrayTag.getValue());
         }
-        if ((foreign instanceof ListTag foreignList)) {
+
+        if (foreign instanceof ListTag foreignList) {
             NBTTagList tag = new NBTTagList();
             for (Tag t : foreignList.getValue()) {
                 tag.add(fromNative(t));
             }
             return tag;
         }
-        if ((foreign instanceof LongTag)) {
-            return new NBTTagLong(((LongTag) foreign).getValue());
+
+        if (foreign instanceof LongTag longTag) {
+            return new NBTTagLong(longTag.getValue());
         }
-        if ((foreign instanceof ShortTag)) {
-            return new NBTTagShort(((ShortTag) foreign).getValue());
+
+        if (foreign instanceof ShortTag shortTag) {
+            return new NBTTagShort(shortTag.getValue());
         }
-        if ((foreign instanceof StringTag)) {
-            return new NBTTagString(((StringTag) foreign).getValue());
+
+        if (foreign instanceof StringTag stringTag) {
+            return new NBTTagString(stringTag.getValue());
         }
-        if ((foreign instanceof EndTag)) {
+
+        if (foreign instanceof EndTag) {
             try {
                 return (NBTBase) this.nbtCreateTagMethod.invoke(null, new Object[]{(byte) 0});
             } catch (Exception e) {
                 return null;
             }
         }
+
         throw new IllegalArgumentException("Don't know how to make NMS " + foreign.getClass().getCanonicalName());
     }
 
