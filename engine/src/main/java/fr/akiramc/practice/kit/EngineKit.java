@@ -44,7 +44,7 @@ public class EngineKit implements Kit {
 
     @Override
     public ItemStack getIconStack(Player player) {
-        if (!this.headValue.isEmpty()) {
+        if (!this.headValue.isEmpty() && !this.headValue.equals("none")) {
             try {
                 return Heads.valueOf(this.headValue).createItemStack(player);
             } catch (Exception ignored) {

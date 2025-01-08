@@ -177,4 +177,12 @@ public class KitCommand {
         player.sendMessage(CC.prefix("§eArmor: §f" + kit.getArmor().length, CC.AKIRA_PREFIX));
         player.sendMessage("§7§m-----------------------------------");
     }
+
+    @SubCommand(names = "setheadvalue", description = "Change la valeur de la tête d'un kit", weight = RankWeight.ADMIN)
+    public void setHeadValue(Player player, @Param(name = "name") Kit kit, @Param(name = "headValue") String headValue) {
+        kit.setHeadValue(headValue);
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("La valeur de la tête du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
+    }
 }

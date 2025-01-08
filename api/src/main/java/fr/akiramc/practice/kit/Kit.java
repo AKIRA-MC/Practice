@@ -13,6 +13,10 @@ public interface Kit {
 
     void setIcon(Material icon);
 
+    String getHeadValue();
+
+    void setHeadValue(String headValue);
+
     short getData();
 
     void setData(short data);
