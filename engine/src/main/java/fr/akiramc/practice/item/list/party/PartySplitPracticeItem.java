@@ -45,6 +45,14 @@ public class PartySplitPracticeItem implements PracticeItem {
             }
 
             @Override
+            public List<String> getCustomStartLore() {
+                return List.of(
+                        "§7Permet de choisir ce kit",
+                        "§7pour le fight."
+                );
+            }
+
+            @Override
             public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
                 return true;
             }

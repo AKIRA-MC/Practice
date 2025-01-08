@@ -9,6 +9,8 @@ import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 
+import java.util.List;
+
 public class DuelKitMenu extends SimpleKitMenu {
     private final PracticeProfile targetProfile;
 
@@ -20,6 +22,14 @@ public class DuelKitMenu extends SimpleKitMenu {
     @Override
     public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
         return true;
+    }
+
+    @Override
+    public List<String> getCustomStartLore() {
+        return List.of(
+                "§7Permet de choisir ce kit",
+                "§7pour le duel."
+        );
     }
 
     @Override

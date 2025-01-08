@@ -40,6 +40,14 @@ public class KitEditorPracticeItem implements PracticeItem {
             }
 
             @Override
+            public List<String> getCustomStartLore() {
+                return List.of(
+                        "§7Permet de modifier ton",
+                        "§7inventaire pour ce kit"
+                );
+            }
+
+            @Override
             public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
                 return kit.getItems().length > 0;
             }
