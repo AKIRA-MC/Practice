@@ -9,11 +9,10 @@ public enum Season {
     ONE(1, "I", List.of(
             "AllStars",
             "UHC",
-            "CaveUHC",
             "FinalUHC",
+            "CaveUHC",
             "HG",
-            "NetherUHC",
-            "BuildUHC"
+            "NetherUHC"
     ), 1695402000000L, 1739498400000L);
 
     private final int id;
