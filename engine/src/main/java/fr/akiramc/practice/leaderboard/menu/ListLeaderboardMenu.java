@@ -13,12 +13,14 @@ import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.menu.PracticeStatsMenu;
 import fr.akiramc.practice.season.Season;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.text.DecimalFormat;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +28,8 @@ import java.util.UUID;
 
 @RequiredArgsConstructor
 public class ListLeaderboardMenu extends PaginatedMenu {
+    public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.##");
+
     private final PracticeEngine practiceEngine;
     private final Season season;
     private final Collection<LeaderboardData> globalLeaderboard;
@@ -77,17 +81,25 @@ public class ListLeaderboardMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
             EloRank eloRank = EloRank.getRank(leaderboardData.getElo());
             EloRank highestRank = EloRank.getRank(leaderboardData.getHighestElo());
+            int losses = leaderboardData.getMatches() - leaderboardData.getWins();
+            if (losses <= 0) {
+                losses = 1;
+            }
+            double winRate = leaderboardData.getWins() / (double) (losses);
+            ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
             return new ItemBuilder(Material.SKULL_ITEM).setSkullOwner(leaderboardData.getUsername()).setDurability(SkullType.PLAYER.ordinal())
-                    .setName("§6§l" + leaderboardData.getUsername()).setLore(
-                            "§8» §7Ranking: §f" + i,
-                            "§8» §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
-                            "§8» §7Highest ELO: " + highestRank.getColor() + leaderboardData.getHighestElo(),
+                    .setName(leaderboardData.getPrefix() + leaderboardData.getUsername()).setLore(
+                            "§8▪ §7Ranking: §f" + i,
+                            "§8▪ §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
+                            "§8▪ §7Highest: " + highestRank.getColor() + leaderboardData.getHighestElo(),
                             " ",
-                            "§8» §7Matches: §f" + leaderboardData.getMatches(),
-                            "§8» §7Victoires: §f" + leaderboardData.getWins(),
+                            "§8▪ §7Matches: §e" + leaderboardData.getMatches(),
+                            "§8▪ §7Victoires: §e" + leaderboardData.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                             " ",
-                            "§8» §7Winstreak: §f" + leaderboardData.getWinStreak(),
-                            "§8» §7Best Winstreak: §f" + leaderboardData.getHighestWinStreak()
+                            "§8▪ §7Winstreak: §b" + leaderboardData.getWinStreak(),
+                            "§8▪ §7Highest: §b" + leaderboardData.getHighestWinStreak(),
+                            " ",
+                            "§6§l» §eOuvrir les stats"
                     ).toItemStack();
         }
 

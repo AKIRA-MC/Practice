@@ -10,16 +10,21 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
+import fr.akiramc.practice.leaderboard.LeaderboardData;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.season.Season;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @RequiredArgsConstructor
@@ -38,7 +43,7 @@ public class LeaderboardsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i : new int[]{1, 2, 6, 7, 9, 18, 17, 26}) {
+        for (int i = 0; i < 9 * 3; i++) {
             buttons.put(i, new GlassButton());
         }
 
@@ -50,19 +55,22 @@ public class LeaderboardsMenu extends Menu {
             buttons.put(i, new GlassButton(15));
         }
 
-        buttons.put(10, new GlobalButton());
+        buttons.put(4, new GlobalButton());
 
-        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
-
-        int i = 11;
-        int j = 19;
+        int i = 10;
         for (Kit kit : season.getKits()) {
             if (kit.isRanked()) {
                 buttons.put(i, new KitButton(kit));
                 i++;
-            } else {
-                buttons.put(j, new KitButton(kit));
-                j++;
+            }
+        }
+
+        buttons.put(i++, new GlassButton(8));
+
+        for (Kit kit : season.getKits()) {
+            if (!kit.isRanked()) {
+                buttons.put(i, new KitButton(kit));
+                i++;
             }
         }
 
@@ -72,7 +80,34 @@ public class LeaderboardsMenu extends Menu {
     private class GlobalButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lGlobal").setLore(CC.CLICK_ME).toItemStack();
+            List<String> lore = new ArrayList<>();
+            lore.add("§7Permet de voir le classement");
+            lore.add("§6Global§7 de tous les joueurs.");
+            lore.add(" ");
+            for (int i = 0; i < 3; i++) {
+                if (leaderboardHandler.getGlobalLeaderboard().size() <= i) {
+                    break;
+                }
+
+                ChatColor color = switch (i) {
+                    case 0 -> ChatColor.GOLD;
+                    case 1 -> ChatColor.GRAY;
+                    case 2 -> ChatColor.YELLOW;
+                    default -> ChatColor.WHITE;
+                };
+
+                LeaderboardData leaderboardData = leaderboardHandler.getGlobalLeaderboard().get(i);
+                EloRank eloRank = EloRank.getRank(leaderboardData.getElo());
+                lore.add(" " + color + (i + 1) + " §8» " + leaderboardData.getPrefix() + leaderboardData.getUsername() + " §8(" +
+                        eloRank.getColor() + leaderboardData.getElo() + "§8)");
+            }
+
+            if (!leaderboardHandler.getGlobalLeaderboard().isEmpty()) {
+                lore.add(" ");
+            }
+            lore.add(CC.CLICK_ME);
+
+            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(lore).toItemStack();
         }
 
         @Override
@@ -96,7 +131,36 @@ public class LeaderboardsMenu extends Menu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(CC.CLICK_ME).toItemStack();
+            List<String> lore = new ArrayList<>();
+            lore.add("§7Permet de voir le classement");
+            lore.add("§7de tous les joueurs pour le");
+            lore.add("§7kit §6" + kit.getName() + "§7.");
+            lore.add(" ");
+
+            for (int i = 0; i < 3; i++) {
+                if (leaderboardHandler.getKitLeaderboard(kit).size() <= i) {
+                    break;
+                }
+
+                ChatColor color = switch (i) {
+                    case 0 -> ChatColor.GOLD;
+                    case 1 -> ChatColor.GRAY;
+                    case 2 -> ChatColor.YELLOW;
+                    default -> ChatColor.WHITE;
+                };
+
+                LeaderboardData leaderboardData = leaderboardHandler.getKitLeaderboard(kit).get(i);
+                EloRank eloRank = EloRank.getRank(leaderboardData.getElo());
+                lore.add(" " + color + (i + 1) + " §8» " + leaderboardData.getPrefix() + leaderboardData.getUsername() + " §8(" +
+                        eloRank.getColor() + leaderboardData.getElo() + "§8)");
+            }
+
+            if (!leaderboardHandler.getKitLeaderboard(kit).isEmpty()) {
+                lore.add(" ");
+            }
+            lore.add(CC.CLICK_ME);
+
+            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(lore).toItemStack();
         }
 
         @Override

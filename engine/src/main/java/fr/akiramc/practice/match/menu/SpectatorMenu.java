@@ -1,10 +1,14 @@
 package fr.akiramc.practice.match.menu;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.util.TimeUtil;
@@ -24,9 +28,12 @@ import java.util.Map;
 public class SpectatorMenu extends PaginatedMenu {
     private final PracticeEngine practiceEngine;
 
+    private Kit onlyKit = null;
+    private boolean onlyCompetition = false;
+
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Matchs en cours";
+        return "Matches en cours";
     }
 
     @Override
@@ -39,6 +46,14 @@ public class SpectatorMenu extends PaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         for (Match match : practiceEngine.getMatchHandler().getMatches()) {
+            if (onlyCompetition && !match.isRanked()) {
+                continue;
+            }
+
+            if (onlyKit != null && !match.getKit().equals(onlyKit)) {
+                continue;
+            }
+
             buttons.put(buttons.size(), new SpectatorButton(match));
         }
 
@@ -49,7 +64,21 @@ public class SpectatorMenu extends PaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (practiceEngine.getMatchHandler().getMatches().isEmpty()) {
+        boolean matchFound = false;
+        for (Match match : practiceEngine.getMatchHandler().getMatches()) {
+            if (onlyCompetition && !match.isRanked()) {
+                continue;
+            }
+
+            if (onlyKit != null && !match.getKit().equals(onlyKit)) {
+                continue;
+            }
+
+            matchFound = true;
+            break;
+        }
+
+        if (!matchFound) {
             buttons.put(22, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
@@ -61,7 +90,88 @@ public class SpectatorMenu extends PaginatedMenu {
             });
         }
 
+        buttons.put(3, new OnlyCompetitiveButton());
+        buttons.put(4, new GlassButton());
+        buttons.put(5, new OnlyKitButton());
+
         return buttons;
+    }
+
+    @Override
+    public int getGlassColor() {
+        return 3;
+    }
+
+    private class OnlyKitButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.HOPPER).setName("§6§lFiltrer par kit").setLore(
+                    "§7Permet de §afiltrer§7 les matchs",
+                    "§7pour n'afficher que les matchs",
+                    "§7avec un kit spécifique",
+                    " ",
+                    " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : "§cAucun kit filtré"),
+                    " ",
+                    "§6§l» §eCliquez-ici pour changer le filtre"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, SpectatorMenu.this) {
+                @Override
+                public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
+                    return true;
+                }
+
+                @Override
+                public List<String> getCustomStartLore() {
+                    return List.of(
+                            "§7Permet de n'afficher que",
+                            "§7ce kit dans le menu",
+                            "§7spectateur."
+                    );
+                }
+
+                @Override
+                public String getPrePaginatedTitle(Player player) {
+                    return "Filtrer par kit";
+                }
+
+                @Override
+                public void onClick(Player player, Kit kit) {
+                    onlyKit = kit;
+
+                    BukkitAPI.getMenuHandler().openMenu(player, SpectatorMenu.this);
+                }
+            });
+        }
+    }
+
+    private class OnlyCompetitiveButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.GOLD_AXE).setName("§6§lMatchs compétitifs").setLore(
+                    "§7Permet de §afiltrer§7 les matchs",
+                    "§7pour n'afficher que les matchs",
+                    "§7compétitifs",
+                    " ",
+                    " §8» " + (onlyCompetition ? "§a" : "§7") + "Afficher les matchs compétitifs",
+                    " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
+                    " ",
+                    "§6§l» §eCliquez-ici pour changer le filtre"
+            ).hideItemFlags().toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            onlyCompetition = !onlyCompetition;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
     }
 
     @RequiredArgsConstructor
@@ -98,7 +208,12 @@ public class SpectatorMenu extends PaginatedMenu {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
             }
 
-            return itemBuilder.setLore(lore).toItemStack();
+            ItemStack itemStack = itemBuilder.setLore(lore).toItemStack();
+            if (itemStack.getType() == Material.GOLDEN_APPLE && match.isRanked()) {
+                itemStack.removeEnchantment(Enchantment.DURABILITY);
+                itemStack.setDurability((short) 1);
+            }
+            return itemStack;
         }
 
         @Override

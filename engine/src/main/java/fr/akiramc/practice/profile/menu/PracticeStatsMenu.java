@@ -4,25 +4,29 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
-import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.match.menu.MatchHistoryMenu;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.season.Season;
-import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.API;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+
+import static fr.akiramc.practice.leaderboard.menu.ListLeaderboardMenu.DECIMAL_FORMAT;
 
 @RequiredArgsConstructor
 public class PracticeStatsMenu extends Menu {
@@ -73,7 +77,7 @@ public class PracticeStatsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i : new int[]{1, 2, 6, 7, 9, 18, 17, 26}) {
+        for (int i = 0; i < 9 * 3; i++) {
             buttons.put(i, new GlassButton());
         }
 
@@ -85,20 +89,22 @@ public class PracticeStatsMenu extends Menu {
             buttons.put(i, new GlassButton(15));
         }
 
-        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
-
         if (profileData != null) {
-            buttons.put(10, new GlobalButton());
+            buttons.put(4, new GlobalButton());
 
-            int i = 11;
-            int j = 19;
+            int i = 10;
             for (Kit kit : season.getKits()) {
                 if (kit.isRanked()) {
                     buttons.put(i, new KitButton(kit));
                     i++;
-                } else {
-                    buttons.put(j, new KitButton(kit));
-                    j++;
+                }
+            }
+
+            buttons.put(i++, new GlassButton(8));
+            for (Kit kit : season.getKits()) {
+                if (!kit.isRanked()) {
+                    buttons.put(i, new KitButton(kit));
+                    i++;
                 }
             }
         }
@@ -118,18 +124,32 @@ public class PracticeStatsMenu extends Menu {
 
             int highestElo = profileData.getHighestGlobalElo();
             EloRank highestRank = EloRank.getRank(highestElo);
+            int losses = profileData.getGlobalMatches() - profileData.getGlobalWins();
+            if (losses <= 0) {
+                losses = 1;
+            }
+            double winRate = profileData.getGlobalWins() / (double) (losses);
+            ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
             return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lGlobal").setLore(
-                    "§8» §7Ranking: §f" + profileData.getGlobalRanking(),
-                    "§8» §7ELO: " + globalRank.getColor() + globalElo,
-                    "§8» §7Highest ELO: " + highestRank.getColor() + highestElo,
+                    "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
+                    "§8▪ §7ELO: " + globalRank.getColor() + globalElo,
+                    "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8» §7Matches: §f" + profileData.getGlobalMatches(),
-                    "§8» §7Victoires: §f" + profileData.getGlobalWins(),
+                    "§8▪ §7Matches: §e" + profileData.getGlobalMatches(),
+                    "§8▪ §7Victoires: §e" + profileData.getGlobalWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                     " ",
-                    "§8» §7Winstreak: §f" + profileData.getGlobalWinStreak(),
-                    "§8» §7Best Winstreak: §f" + profileData.getGlobalHighestWinStreak(),
-                    "§8» §7Playtime: §f" + TimeUtil.compactedDuration(profileData.getPlayTime())
+                    "§8▪ §7Winstreak: §b" + profileData.getGlobalWinStreak(),
+                    "§8▪ §7Highest: §b" + profileData.getGlobalHighestWinStreak(),
+                    "§8▪ §7Playtime: §a" + profileData.getPlayTimeFormatted(),
+                    " ",
+                    "§6§l» §eHistorique de parties"
             ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            API.getProfileHandler().loadProfile(profileData.getUniqueId(), profile -> BukkitAPI.getMenuHandler().openMenu(player,
+                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, null, true, true, null)));
         }
     }
 
@@ -146,17 +166,32 @@ public class PracticeStatsMenu extends Menu {
 
             int highestElo = stats.getHighestElo();
             EloRank highestRank = EloRank.getRank(highestElo);
+
+            int losses = stats.getMatches() - stats.getWins();
+            if (losses <= 0) {
+                losses = 1;
+            }
+            double winRate = stats.getWins() / (double) (losses);
+            ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
             return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(
-                    "§8» §7Ranking: §f" + profileData.getRanking(kit),
-                    "§8» §7ELO: " + rank.getColor() + elo,
-                    "§8» §7Highest ELO: " + highestRank.getColor() + highestElo,
+                    "§8▪ §7Ranking: §f" + profileData.getRanking(kit),
+                    "§8▪ §7ELO: " + rank.getColor() + elo,
+                    "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8» §7Matches: §f" + stats.getMatches(),
-                    "§8» §7Victoires: §f" + stats.getWins(),
+                    "§8▪ §7Matches: §e" + stats.getMatches(),
+                    "§8▪ §7Victoires: §e" + stats.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                     " ",
-                    "§8» §7Winstreak: §f" + stats.getWinStreak(),
-                    "§8» §7Best Winstreak: §f" + stats.getHighestWinStreak()
+                    "§8▪ §7Winstreak: §b" + stats.getWinStreak(),
+                    "§8▪ §7Highest: §b" + stats.getHighestWinStreak(),
+                    " ",
+                    "§6§l» §eHistorique de parties"
             ).hideItemFlags().toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            API.getProfileHandler().loadProfile(profileData.getUniqueId(), profile -> BukkitAPI.getMenuHandler().openMenu(player,
+                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, kit, true, true, null)));
         }
     }
 }

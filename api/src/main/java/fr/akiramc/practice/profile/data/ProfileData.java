@@ -17,10 +17,6 @@ public interface ProfileData {
 
     String getDisplayName();
 
-    Collection<UUID> getPlayedMatches();
-
-    void addPlayedMatch(UUID matchId);
-
     Map<Integer, ItemStack> getSavedInventory(Kit kit);
 
     void saveInventory(Kit kit, ItemStack[] content);
@@ -46,6 +42,8 @@ public interface ProfileData {
     long getPlayTime();
 
     void setPlayTime(long playTime);
+
+    String getPlayTimeFormatted();
 
     int getGlobalElo();
 

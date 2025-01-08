@@ -10,21 +10,24 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 public class MatchHistoryMenu extends PaginatedMenu {
@@ -33,14 +36,15 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private final Menu oldMenu;
     private final Profile profile;
 
-    private Queue<UUID> playedMatches = null;
-    private final Map<UUID, EngineMatch> loadedMatches = new HashMap<>();
     private boolean requesting = false;
+    private final Map<Integer, List<EngineMatch>> loadedMatches = new HashMap<>();
 
     private Kit onlyKit = null;
     private boolean reversed = true;
     private boolean onlyCompetition = false;
     private String targetSearch = null;
+
+    private int pages = -1;
 
     public MatchHistoryMenu(Menu oldMenu, Profile profile) {
         this.oldMenu = oldMenu;
@@ -54,18 +58,6 @@ public class MatchHistoryMenu extends PaginatedMenu {
         this.reversed = reversed;
         this.onlyCompetition = onlyCompetition;
         this.targetSearch = targetSearch;
-    }
-
-    public MatchHistoryMenu(Menu oldMenu, Profile profile, Kit onlyKit, boolean reversed, boolean onlyCompetition, String targetSearch,
-                            Queue<UUID> playedMatches, Map<UUID, EngineMatch> loadedMatches) {
-        this(oldMenu, profile);
-        this.onlyKit = onlyKit;
-        this.reversed = reversed;
-        this.onlyCompetition = onlyCompetition;
-        this.targetSearch = targetSearch;
-        this.playedMatches = playedMatches;
-        this.loadedMatches.putAll(loadedMatches);
-        this.alreadyRequested = true;
     }
 
     @Override
@@ -90,102 +82,60 @@ public class MatchHistoryMenu extends PaginatedMenu {
         }
 
         alreadyRequested = true;
-        practiceEngine.getExecutorService().execute(() -> {
-            ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(profile.getUniqueId());
-            if (profileData == null) {
-                this.playedMatches = new ConcurrentLinkedQueue<>();
-                manualUpdate(player);
-                return;
+        MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
+        matchCollection.countMatches(profile, onlyKit, onlyCompetition, targetSearch).subscribe(matches -> {
+            pages = (int) Math.ceil((double) matches / (7 * 3));
+
+            if (pages == 0) {
+                endRequest(player);
             }
-
-            List<UUID> loadedMatches = new ArrayList<>(profileData.getPlayedMatches());
-            if (reversed) {
-                Collections.reverse(loadedMatches);
-            }
-            this.playedMatches = new ConcurrentLinkedQueue<>(loadedMatches);
-            manualUpdate(player);
-
-            int i = 0;
-            requesting = true;
-            for (UUID id : playedMatches) {
-                if (!isOnPage(i)) {
-                    i++;
-                    continue;
-                }
-
-                Match match = practiceEngine.getMatchHandler().getMatch(id);
-                if (!isValid(match)) {
-                    playedMatches.remove(id);
-                    continue;
-                }
-
-                this.loadedMatches.put(id, (EngineMatch) match);
-                i++;
-            }
-            requesting = false;
-            manualUpdate(player);
         });
+
+        onPostChangePage(player, 1);
+    }
+
+    @Override
+    public int getPages(Player player) {
+        return pages <= 0 ? 1 : pages;
     }
 
     @Override
     public void onPostChangePage(Player player, int newPage) {
-        practiceEngine.getExecutorService().execute(() -> {
-            int i = 0;
-            requesting = true;
-            for (UUID id : new ArrayList<>(playedMatches)) {
-                if (!isOnPage(i)) {
-                    i++;
-                    continue;
-                }
+        if (loadedMatches.containsKey(newPage)) {
+            return;
+        }
 
-                if (loadedMatches.containsKey(id)) {
-                    i++;
-                    continue;
-                }
+        requesting = true;
+        MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
+        matchCollection.findMatches(profile, onlyKit, onlyCompetition, targetSearch, reversed, 7 * 3, (newPage - 1) * (7 * 3))
+                .buffer(7 * 3).subscribe(engineMatches -> {
+                    for (EngineMatch engineMatch : engineMatches) {
+                        for (MatchPlayer matchPlayer : engineMatch.getTeamA().getMatchPlayers()) {
+                            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                            String name = API.getProfileHandler().getUsername(engineMatchPlayer.getUniqueId());
+                            engineMatchPlayer.setName(name);
+                        }
 
-                Match match = practiceEngine.getMatchHandler().getMatch(id);
-                if (!isValid(match)) {
-                    playedMatches.remove(id);
-                    continue;
-                }
+                        for (MatchPlayer matchPlayer : engineMatch.getTeamB().getMatchPlayers()) {
+                            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                            String name = API.getProfileHandler().getUsername(engineMatchPlayer.getUniqueId());
+                            engineMatchPlayer.setName(name);
+                        }
+                    }
 
-                loadedMatches.put(id, (EngineMatch) match);
-                i++;
-            }
-            requesting = false;
-            manualUpdate(player);
-        });
+                    loadedMatches.put(newPage, new ArrayList<>(engineMatches));
+                    endRequest(player);
+                });
+    }
+
+    private void endRequest(Player player) {
+        requesting = false;
+        Bukkit.getScheduler().runTask(practiceEngine, () -> this.manualUpdate(player));
     }
 
     @Override
     public boolean onChangePage(Player player, int newPage) {
         return !requesting;
-    }
-
-    private boolean isValid(Match match) {
-        if (onlyCompetition && !match.isRanked()) {
-            return false;
-        }
-
-        if (onlyKit != null && !match.getKit().equals(onlyKit)) {
-            return false;
-        }
-
-        if (targetSearch != null) {
-            for (MatchPlayer matchPlayer : match.getLosingTeam().getMatchPlayers()) {
-                if (matchPlayer.getName().equalsIgnoreCase(targetSearch)) {
-                    return true;
-                }
-            }
-            for (MatchPlayer matchPlayer : match.getWinningTeam().getMatchPlayers()) {
-                if (matchPlayer.getName().equalsIgnoreCase(targetSearch)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        return true;
     }
 
     @Override
@@ -198,11 +148,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         buttons.put(8, new SearchPlayerButton());
 
-        if (playedMatches == null) {
-            return buttons;
-        }
-
-        if (this.playedMatches.isEmpty()) {
+        if (pages == 0) {
             buttons.put(22, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
@@ -220,32 +166,26 @@ public class MatchHistoryMenu extends PaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (playedMatches != null) {
-            for (UUID id : playedMatches) {
-                Button button = new MatchHistoryButton(id);
-                if (button.getItem(player) == null) {
-                    continue;
-                }
-
-                buttons.put(buttons.size(), button);
-            }
+        int page = getPage();
+        if (!loadedMatches.containsKey(page)) {
+            return buttons;
         }
+
+        List<EngineMatch> matches = loadedMatches.get(page);
+        for (int i = 0; i < matches.size(); i++) {
+            int slot = (page - 1) * 21 + i;
+            buttons.put(slot, new MatchHistoryButton(matches.get(i)));
+        }
+
         return buttons;
     }
 
     @RequiredArgsConstructor
     private class MatchHistoryButton extends Button {
-        private final UUID id;
+        private final EngineMatch match;
 
         @Override
         public ItemStack getItem(Player player) {
-            if (!loadedMatches.containsKey(id)) {
-                if (onlyCompetition || onlyKit != null || targetSearch != null)
-                    return null;
-                return new ItemBuilder(Material.AIR).toItemStack();
-            }
-
-            Match match = loadedMatches.get(id);
             ItemBuilder itemBuilder = new ItemBuilder(practiceEngine.getMatchHandler().getMatchOverviewItem(player, match));
             itemBuilder.addLoreLine("§6§l» §eCliquez-ici pour voir les détails");
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
@@ -257,17 +197,13 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            if (!loadedMatches.containsKey(id)) {
-                return;
-            }
-
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (profile.getRanks().hasPermission(RankWeight.RESP) && clickType == ClickType.DROP) {
-                BukkitAPI.getMenuHandler().openMenu(player, new ManageMatchMenu(practiceEngine, loadedMatches.get(id), MatchHistoryMenu.this));
+                BukkitAPI.getMenuHandler().openMenu(player, new ManageMatchMenu(practiceEngine, match, MatchHistoryMenu.this));
                 return;
             }
 
-            BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewMenu(practiceEngine, loadedMatches.get(id), MatchHistoryMenu.this));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewMenu(practiceEngine, match, MatchHistoryMenu.this));
         }
     }
 
@@ -287,21 +223,8 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
-            reverseQueue(playedMatches);
-            MatchHistoryMenu menu = new MatchHistoryMenu(oldMenu, profile, onlyKit, !reversed, onlyCompetition, targetSearch,
-                    playedMatches, loadedMatches);
-            BukkitAPI.getMenuHandler().openMenu(player, menu);
-            menu.onPostChangePage(player, 1);
-        }
-    }
-
-    private void reverseQueue(Queue<UUID> queue) {
-        Stack<UUID> stack = new Stack<>();
-        while (!queue.isEmpty()) {
-            stack.push(queue.poll());
-        }
-        while (!stack.isEmpty()) {
-            queue.add(stack.pop());
+            loadedMatches.clear();
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, !reversed, onlyCompetition, targetSearch));
         }
     }
 
@@ -317,11 +240,12 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
                     " ",
                     "§6§l» §eCliquez-ici pour changer le filtre"
-            ).toItemStack();
+            ).hideItemFlags().toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            loadedMatches.clear();
             BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, !onlyCompetition, targetSearch));
         }
     }
@@ -349,12 +273,21 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 }
 
                 @Override
+                public List<String> getCustomStartLore() {
+                    return List.of(
+                            "§7Permet de n'afficher que",
+                            "§7ce kit dans l'historique."
+                    );
+                }
+
+                @Override
                 public String getPrePaginatedTitle(Player player) {
                     return "Filtrer par kit";
                 }
 
                 @Override
                 public void onClick(Player player, Kit kit) {
+                    loadedMatches.clear();
                     BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, kit, reversed, onlyCompetition, targetSearch));
                 }
             });
@@ -373,8 +306,10 @@ public class MatchHistoryMenu extends PaginatedMenu {
                             "§6§l» §eCliquez-ici pour rechercher un joueur").toItemStack(),
                     "Rechercher un joueur",
                     "",
-                    (player, s) ->
-                            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s))
+                    (player, s) -> {
+                        loadedMatches.clear();
+                        BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s));
+                    }
             );
         }
     }
