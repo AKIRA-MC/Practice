@@ -230,6 +230,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         event.setQuitMessage(null);
 
         PracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+        practiceProfile.clearQueues();
         if (practiceProfile.getParty() != null) {
             Party party = practiceProfile.getParty();
             PartyMember partyMember = party.getPartyMember(player.getUniqueId());

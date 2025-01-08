@@ -94,17 +94,19 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public void addQueue(ProfileQueue queue) {
+        practiceEngine.getMatchHandler().addQueuePlayer(this, queue.getKit());
         this.queues.add((EngineProfileQueue) queue);
     }
 
     @Override
     public void removeQueue(ProfileQueue queue) {
+        practiceEngine.getMatchHandler().removeQueuePlayer(this, queue.getKit());
         this.queues.remove((EngineProfileQueue) queue);
     }
 
     @Override
     public void clearQueues() {
-        this.queues.clear();
+        new ArrayList<>(queues).forEach(this::removeQueue);
     }
 
     @Override
