@@ -43,6 +43,24 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     private final PracticeEngine practiceEngine;
     private final EngineProfileHandler profileHandler;
 
+    @EventHandler
+    public void onInteract2(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player);
+
+        if (!ClientAPI.DEV) {
+            return;
+        }
+        if (profile.isInLobby() && event.getItem() != null && event.getItem().getType() == Material.DIAMOND_SWORD) {
+            EngineKit kit = practiceEngine.getKitHandler().getKit("FinalUHC");
+            if (profile.getQueue(kit) != null) {
+                return;
+            }
+
+            profile.addQueue(new EngineProfileQueue(profile, kit, true));
+        }
+    }
+
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
