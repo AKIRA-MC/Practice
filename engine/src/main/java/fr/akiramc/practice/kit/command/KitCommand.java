@@ -178,6 +178,15 @@ public class KitCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
+    @SubCommand(names = "togglecrafting", description = "Mettre un kit en craftable", weight = RankWeight.ADMIN)
+    public void toggleCrafting(Player player, @Param(name = "name") Kit kit) {
+        kit.setCanCraft(!kit.isCanCraft());
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (kit.isCanCraft() ? "craftable" : "uncraftable") + "§f.", CC.AKIRA_PREFIX));
+    }
+
     @SubCommand(names = "setheadvalue", description = "Change la valeur de la tête d'un kit", weight = RankWeight.ADMIN)
     public void setHeadValue(Player player, @Param(name = "name") Kit kit, @Param(name = "headValue") String headValue) {
         kit.setHeadValue(headValue);

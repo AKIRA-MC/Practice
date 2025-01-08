@@ -75,7 +75,7 @@ public class EngineMatchHandler implements MatchHandler {
         this.eloRecalculationProcess = new EloRecalculation(practiceEngine);
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
-        commandHandler.registerCommands(new MatchCommand(practiceEngine, this));
+        commandHandler.registerCommands(new MatchesCommands(practiceEngine, this));
         commandHandler.registerCommands(new SpectatorCommand(practiceEngine));
 
         practiceEngine.getExecutorService().scheduleAtFixedRate(() -> {

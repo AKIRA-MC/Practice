@@ -3,11 +3,12 @@ package fr.akiramc.practice.leaderboard;
 import fr.akiramc.practice.kit.Kit;
 
 import java.util.Collection;
+import java.util.List;
 
 public interface LeaderboardHandler {
     void updateLeaderboards();
 
-    Collection<LeaderboardData> getGlobalLeaderboard();
+    List<LeaderboardData> getGlobalLeaderboard();
 
-    Collection<LeaderboardData> getKitLeaderboard(Kit kit);
+    List<LeaderboardData> getKitLeaderboard(Kit kit);
 }
