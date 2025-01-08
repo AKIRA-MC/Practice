@@ -14,16 +14,15 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.server.addons.lobby.GlobalEloAddon;
 import fr.akiramc.practice.server.addons.lobby.PracticeInfoAddon;
 import fr.akiramc.practice.server.addons.lobby.ProfileInformationAddon;
-import fr.akiramc.practice.server.addons.match.DuelMatchAddon;
-import fr.akiramc.practice.server.addons.match.FFAMatchAddon;
-import fr.akiramc.practice.server.addons.match.MatchInfoAddon;
-import fr.akiramc.practice.server.addons.match.SplitMatchAddon;
+import fr.akiramc.practice.server.addons.match.*;
 import fr.akiramc.practice.server.command.WorldCommand;
 import fr.akiramc.practice.server.generator.VoidGenerator;
 import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
+import fr.akiramc.practice.server.nametag.PracticeTabAdapter;
 import fr.akiramc.practice.server.overrider.PracticeMenuOverrider;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
+import fr.akiramc.practice.tablist.TablistHandler;
 import fr.akiramc.shared.API;
 import fr.akiramc.spigot.knockback.KnockbackCommand;
 import lombok.Getter;
@@ -39,14 +38,18 @@ import org.bukkit.plugin.PluginManager;
 public class EngineServerHandler implements ServerHandler {
     private final PracticeEngine practiceEngine;
 
+    private final TablistHandler tablistHandler;
+
     private final World world;
     private final World arenasWorld;
     private final World arenasNetherWorld;
 
     private final Location spawnLocation;
 
+
     public EngineServerHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
+        this.tablistHandler = new TablistHandler(practiceEngine);
 
         this.arenasWorld = new WorldCreator("arenas").createWorld();
         this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
@@ -55,7 +58,7 @@ public class EngineServerHandler implements ServerHandler {
 
         this.loadWorldSettings();
         this.registerAddons();
-        this.registerNametagAdapter();
+        this.registerAdapters();
         this.registerUpdater();
         this.registerCommands();
         this.registerListeners();
@@ -107,8 +110,10 @@ public class EngineServerHandler implements ServerHandler {
         }
     }
 
-    private void registerNametagAdapter() {
+    private void registerAdapters() {
         BukkitAPI.getNametagHandler().registerAdapter(new PracticeNametagAdapter(practiceEngine));
+
+        tablistHandler.registerAdapter(new PracticeTabAdapter(practiceEngine), 20);
     }
 
     private void registerAddons() {
