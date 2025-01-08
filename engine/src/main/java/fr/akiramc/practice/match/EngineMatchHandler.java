@@ -26,6 +26,7 @@ import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -145,7 +146,13 @@ public class EngineMatchHandler implements MatchHandler {
         if (match.isRanked()) {
             builder.addEnchant(Enchantment.DURABILITY, 1);
         }
-        return builder.toItemStack();
+
+        ItemStack itemStack = builder.toItemStack();
+        if (itemStack.getType() == Material.GOLDEN_APPLE && match.isRanked()) {
+            itemStack.removeEnchantment(Enchantment.DURABILITY);
+            itemStack.setDurability((short) 1);
+        }
+        return itemStack;
     }
 
     @Override
@@ -225,16 +232,7 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public List<PracticeProfile> getQueueingProfiles(Kit kit) {
-        List<PracticeProfile> profiles = new ArrayList<>();
-
-        for (PracticeProfile onlineProfile : practiceEngine.getProfileHandler().getOnlineProfiles()) {
-            ProfileQueue queue = onlineProfile.getQueue(kit);
-            if (queue != null) {
-                profiles.add(onlineProfile);
-            }
-        }
-
-        return profiles;
+        return new ArrayList<>(queues.getOrDefault(kit, new ArrayList<>()));
     }
 
     @Override
@@ -277,10 +275,13 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public int getEloChanges(int winnerElo, int loserElo) {
-        int k = 31;
+        int k = 36;
         double expectedOutcome = 1.0 / (1 + Math.pow(10, (double) (loserElo - winnerElo) / 400));
         int changes = (int) Math.round(k * (1 - expectedOutcome));
 
+        if (changes >= 30) {
+            changes = 30;
+        }
         return changes == 0 ? 1 : changes;
     }
 }

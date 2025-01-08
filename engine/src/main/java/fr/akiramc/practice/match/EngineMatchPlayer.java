@@ -235,10 +235,10 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
                 player.spigot().respawn();
                 if (match.isFinished()) {
                     practiceProfile.teleportToSpawn();
+                    practiceProfile.refreshInventory();
                 } else {
                     match.addSpectator(practiceProfile);
                 }
-                practiceProfile.refreshInventory();
             }, 30);
         }
     }
