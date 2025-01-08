@@ -30,6 +30,10 @@ public class LeaderboardFakeEntity {
             fakeEntity = null;
         }
 
+        if (data.getSkinSignature() == null) {
+            return;
+        }
+
         fakeEntity = BukkitAPI.getEffectHandler().getFakeEntityHandler().spawnHumanEntity(location);
         fakeEntity.setSkin(new Skin(data.getSkinValue(), data.getSkinSignature()));
 
@@ -39,7 +43,7 @@ public class LeaderboardFakeEntity {
         ChatColor secondary = place == 1 ? ChatColor.DARK_AQUA : place == 2 ? ChatColor.GOLD : ChatColor.GRAY;
         if (hologram == null) {
             hologram = new HologramBuilder(location.clone().add(0, 2.1, 0))
-                    .line(new TextLine("§8» " + primary + "§lGlobal " + secondary + "§l#" + primary + "§l" + place + " §8«  "))
+                    .line(new TextLine("§8» " + primary + "§lGlobal " + secondary + "§l#" + primary + "§l" + place + " §8«"))
                     .line(new TextLine("§c..."))
                     .build();
         }

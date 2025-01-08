@@ -21,6 +21,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
@@ -113,8 +114,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 continue;
             }
 
-            String value = i > 3 ? null : profile.getTextureValue();
-            String signature = i > 3 ? null : profile.getTextureSignature();
+            String value = i > 10 ? null : profile.getTextureValue();
+            String signature = i > 10 ? null : profile.getTextureSignature();
 
             String prefix = profile.getRanks().getColor();
             EngineLeaderboardData leaderboardData = new EngineLeaderboardData(uniqueId,
@@ -155,8 +156,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                     continue;
                 }
 
-                String value = i > 3 ? null : profile.getTextureValue();
-                String signature = i > 3 ? null : profile.getTextureSignature();
+                String value = i > 10 ? null : profile.getTextureValue();
+                String signature = i > 10 ? null : profile.getTextureSignature();
 
                 RankedStatisticData stats = profileData.getStatistics(kit);
                 String prefix = profile.getRanks().getColor();
@@ -182,8 +183,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     public void showLeaderboard(EnginePracticeProfile profile, Player player) {
         Kit kit = profile.getLeaderboardKit();
         HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
-                .line(new TextLine("§8§m+----------------------+"))
-                .line(new TextLine(CC.prefix("Classement §6§l" + (kit == null ? "Global" : kit.getName()) + " ", CC.AKIRA_PREFIX)))
+                .line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"))
+                .line(new TextLine("§e§l» §fLeaderboard §6§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))
                 .line(SpacerLine.createSmall());
 
         List<EngineLeaderboardData> leaderboardDataList = kit == null ? this.globalLeaderboard : this.kitLeaderboards.get(kit);
@@ -198,9 +199,15 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
 
             EngineLeaderboardData data = leaderboardDataList.get(i);
             EloRank eloRank = EloRank.getRank(data.getElo());
-            builder.line(new TextLine("§f" + (i + 1) + "§8. " + data.getPrefix() + data.getUsername() + " §8» " + eloRank.getColor() + data.getElo()));
+            ChatColor color = switch (i) {
+                case 0 -> ChatColor.GOLD;
+                case 1 -> ChatColor.GRAY;
+                case 2 -> ChatColor.YELLOW;
+                default -> ChatColor.WHITE;
+            };
+            builder.line(new TextLine(color.toString() + (i + 1) + " §8» " + data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor() + data.getElo() + "§8)"));
         }
-        builder.line(new TextLine("§8§m+----------------------+"));
+        builder.line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"));
 
         Hologram nonRenderedHologram = builder.getNonRenderedHologram();
         Hologram hologram = profile.getLeaderboardHologram();
@@ -221,12 +228,12 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     }
 
     @Override
-    public Collection<LeaderboardData> getGlobalLeaderboard() {
-        return Collections.unmodifiableCollection(this.globalLeaderboard);
+    public List<LeaderboardData> getGlobalLeaderboard() {
+        return Collections.unmodifiableList(this.globalLeaderboard);
     }
 
     @Override
-    public Collection<LeaderboardData> getKitLeaderboard(Kit kit) {
-        return Collections.unmodifiableCollection(this.kitLeaderboards.get(kit));
+    public List<LeaderboardData> getKitLeaderboard(Kit kit) {
+        return Collections.unmodifiableList(this.kitLeaderboards.get(kit));
     }
 }
