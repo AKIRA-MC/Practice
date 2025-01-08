@@ -37,7 +37,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     private final EngineProfileSettings settings = new EngineProfileSettings();
 
-    private final List<UUID> playedMatches = new ArrayList<>();
     private final Map<String, List<ItemData>> savedInventories = new HashMap<>();
     private final Map<String, EngineRankedStatisticData> rankedStatistics = new HashMap<>();
 
@@ -73,16 +72,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         return profile.getDisguise().isDisguised() ? profile.getDisguise().getName() : name;
-    }
-
-    @Override
-    public Collection<UUID> getPlayedMatches() {
-        return Collections.unmodifiableCollection(playedMatches);
-    }
-
-    @Override
-    public void addPlayedMatch(UUID matchId) {
-        playedMatches.add(matchId);
     }
 
     @Override
@@ -328,6 +317,37 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     }
 
     @Override
+    public String getPlayTimeFormatted() {
+        return formatTime(playTime);
+    }
+
+    public static String formatTime(long timeInMillis) {
+        final long SECOND = 1000;
+        final long MINUTE = 60 * SECOND;
+        final long HOUR = 60 * MINUTE;
+        final long DAY = 24 * HOUR;
+
+        long days = timeInMillis / DAY;
+        long remainder = timeInMillis % DAY;
+        long hours = remainder / HOUR;
+        remainder = remainder % HOUR;
+        long minutes = remainder / MINUTE;
+        remainder = remainder % MINUTE;
+        long seconds = remainder / SECOND;
+
+        if (days > 0) {
+            return String.format("%dd %dh", days, hours);
+        } else if (hours > 0) {
+            return String.format("%dh %dm", hours, minutes);
+        } else if (minutes > 0) {
+            return String.format("%dm %ds", minutes, seconds);
+        } else {
+            return String.format("%ds", seconds);
+        }
+    }
+
+
+    @Override
     public int getGlobalRanking() {
         return practiceEngine.getProfileHandler().getGlobalRanking().getRanking(this.uniqueId);
     }
@@ -338,12 +358,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         output.writeLong(uniqueId.getLeastSignificantBits());
 
         ObjectDataHelper.writeString(output, name);
-
-        output.writeInt(playedMatches.size());
-        for (UUID playedMatch : playedMatches) {
-            output.writeLong(playedMatch.getMostSignificantBits());
-            output.writeLong(playedMatch.getLeastSignificantBits());
-        }
 
         output.writeInt(savedInventories.size());
         for (Map.Entry<String, List<ItemData>> entry : savedInventories.entrySet()) {
@@ -388,11 +402,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
     public void readData(ObjectDataInput input) throws IOException {
         this.uniqueId = new UUID(input.readLong(), input.readLong());
         this.name = ObjectDataHelper.readString(input);
-
-        int playedMatchesSize = input.readInt();
-        for (int i = 0; i < playedMatchesSize; i++) {
-            playedMatches.add(new UUID(input.readLong(), input.readLong()));
-        }
 
         int savedInventoriesSize = input.readInt();
         for (int i = 0; i < savedInventoriesSize; i++) {
