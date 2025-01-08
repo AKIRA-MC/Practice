@@ -11,6 +11,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -52,6 +53,7 @@ public class EditKitMenu extends Menu {
                 .filter(itemStack -> itemStack != null && itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
                 .toList();
         Map<Integer, ItemStack> savedInventory = profileData.getSavedInventory(kit);
+        player.getInventory().clear();
         if (savedInventory.isEmpty()) {
             player.getInventory().setContents(kit.getItems());
         } else {
@@ -74,7 +76,7 @@ public class EditKitMenu extends Menu {
     public void onClose(Player player) {
         player.setItemOnCursor(null);
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-        profileData.saveInventory(kit, player.getInventory().getContents());
+        profileData.saveInventory(kit, player.getInventory().getContents().clone());
         practiceEngine.getProfileHandler().saveProfileData(profileData);
         player.sendMessage(CC.prefix("§aL'inventaire du kit §2" + kit.getName() + " §aa bien été sauvegardé.", CC.AKIRA_PREFIX));
 
@@ -119,7 +121,7 @@ public class EditKitMenu extends Menu {
     private class SaveEditorButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§2§l✔ §a§lSauvegarder").setLore(
+            return new ItemBuilder(Material.INK_SACK).setDurability(10).setName("§2§l✔ §a§lSauvegarder").setLore(
                     "§7Permet de §asauvegarder§7",
                     "§7l'inventaire du §bkit§7.",
                     " ",

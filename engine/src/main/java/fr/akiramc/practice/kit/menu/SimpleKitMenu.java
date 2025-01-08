@@ -22,6 +22,11 @@ public abstract class SimpleKitMenu extends PaginatedMenu implements AbstractKit
     }
 
     @Override
+    public int getGlassColor() {
+        return 3;
+    }
+
+    @Override
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
@@ -38,6 +43,11 @@ public abstract class SimpleKitMenu extends PaginatedMenu implements AbstractKit
         }
 
         return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     public abstract boolean isValid(PracticeProfile profile, Player player, Kit kit);
