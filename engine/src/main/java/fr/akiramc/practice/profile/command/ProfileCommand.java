@@ -6,7 +6,9 @@ import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.data.EngineProfileData;
+import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -27,17 +29,20 @@ public class ProfileCommand {
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu("Réinitialisation de statistiques", null, null,
-                player -> {
-                    profileData.setStatsResetTokens(profileData.getStatsResetTokens() - 1);
-                    profileData.getStatsResets().add(System.currentTimeMillis());
-                    profileData.resetStats();
-                    practiceEngine.getProfileHandler().saveProfileData(profileData);
+        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu("Réinitialisation de statistiques", null, null, player -> {
+            profileData.setStatsResetTokens(profileData.getStatsResetTokens() - 1);
+            profileData.getStatsResets().add(System.currentTimeMillis());
+            profileData.resetStats();
+            profileData.setPlayTime(0L);
+            for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
+                profileData.getStatistics(kit).setHighestElo(1400);
+            }
+            practiceEngine.getProfileHandler().saveProfileData(profileData);
 
-                    player.closeInventory();
-                    player.sendMessage(CC.prefix("Vos statistiques ont été réinitialisées avec succès.", CC.AKIRA_PREFIX));
-                    player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 2f);
-                }));
+            player.closeInventory();
+            player.sendMessage(CC.prefix("Vos statistiques ont été réinitialisées avec succès.", CC.AKIRA_PREFIX));
+            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 2f);
+        }));
     }
 
     @Command(names = "setstatsreset", weight = RankWeight.ADMIN)
