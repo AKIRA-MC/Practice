@@ -8,6 +8,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
@@ -18,10 +19,13 @@ import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
@@ -64,12 +68,16 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             if (player == null) {
                 return;
             }
 
-            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player);
+            if (practiceProfile == null) {
+                return;
+            }
+
             long lastBlockPlaced = practiceProfile.getLastBlockPlace();
             if (practiceProfile.isPlaying() && !practiceProfile.isCancelClicksPerSecond() && System.currentTimeMillis() - lastBlockPlaced > 50) {
                 practiceProfile.getRecentClicks().add(System.currentTimeMillis());
@@ -78,27 +86,33 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             if (player == null || wrapper.getBlockPosition().getY() >= 255) {
                 return;
             }
 
             EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
+                return;
+            }
+
             practiceProfile.setLastBlockPlace(System.currentTimeMillis());
         }
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             if (player == null) {
+                return;
+            }
+            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
                 return;
             }
 
             if (wrapper.getAction() == DiggingAction.START_DIGGING) {
-                EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
                 practiceProfile.setCancelClicksPerSecond(true);
             } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
-                EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
                 practiceProfile.setCancelClicksPerSecond(false);
             }
         }
