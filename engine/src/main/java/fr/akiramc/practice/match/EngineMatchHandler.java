@@ -11,7 +11,7 @@ import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.collection.MatchCollection;
-import fr.akiramc.practice.match.command.MatchCommand;
+import fr.akiramc.practice.match.command.MatchesCommands;
 import fr.akiramc.practice.match.command.SpectatorCommand;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
@@ -54,6 +54,8 @@ public class EngineMatchHandler implements MatchHandler {
     private final EloRecalculation eloRecalculationProcess;
     private boolean eloRecalculation = false;
 
+    private final Map<Kit, List<PracticeProfile>> queues = new HashMap<>();
+
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -91,6 +93,20 @@ public class EngineMatchHandler implements MatchHandler {
             }
             this.playersInQueue = queuePlayersSize;
         }, 0, 500, TimeUnit.MILLISECONDS);
+    }
+
+    @Override
+    public void addQueuePlayer(PracticeProfile profile, Kit kit) {
+        List<PracticeProfile> profiles = queues.computeIfAbsent(kit, k -> new ArrayList<>());
+        profiles.add(profile);
+    }
+
+    @Override
+    public void removeQueuePlayer(PracticeProfile profile, Kit kit) {
+        List<PracticeProfile> profiles = queues.get(kit);
+        if (profiles != null) {
+            profiles.remove(profile);
+        }
     }
 
     @Override

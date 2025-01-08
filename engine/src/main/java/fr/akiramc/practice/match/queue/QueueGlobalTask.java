@@ -6,7 +6,6 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
-import fr.akiramc.shared.API;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -42,11 +41,18 @@ public class QueueGlobalTask extends BukkitRunnable {
                         continue;
                     }
 
+                    if (!profile.isInLobby() || !queueingProfile.isInLobby()) {
+                        continue;
+                    }
+
                     EngineProfileQueue queueA = (EngineProfileQueue) queueingProfile.getQueue(kit);
                     EngineProfileQueue queueB = (EngineProfileQueue) profile.getQueue(kit);
+                    if (queueA == null || queueB == null) {
+                        continue;
+                    }
 
                     if (isValid(queueA, queueB) && matchHandler.createMatch(queueA, queueB)) {
-                        break;
+                        return;
                     }
                 }
             }
@@ -78,11 +84,7 @@ public class QueueGlobalTask extends BukkitRunnable {
         int seconds = (int) ((System.currentTimeMillis() - oldestQueueJoin) / 1000);
         int maxEloDifference = 250 + seconds * 75;
 
-        if (Math.abs(eloDifference) > maxEloDifference) {
-            return false;
-        }
-
-        return true;
+        return Math.abs(eloDifference) <= maxEloDifference;
     }
 
     private int getMaxPingRange(ProfileData dataA, ProfileData dataB) {

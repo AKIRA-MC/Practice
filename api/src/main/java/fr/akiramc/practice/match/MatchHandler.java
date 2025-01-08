@@ -13,6 +13,10 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 public interface MatchHandler {
+    void addQueuePlayer(PracticeProfile profile, Kit kit);
+
+    void removeQueuePlayer(PracticeProfile profile, Kit kit);
+
     Collection<Match> getMatches();
 
     ItemStack getMatchOverviewItem(Player player, Match match);
@@ -39,7 +43,7 @@ public interface MatchHandler {
 
     List<PracticeProfile> getQueueingProfiles(Kit kit);
 
-    void createMatch(ProfileQueue queueA, ProfileQueue queueB);
+    boolean createMatch(ProfileQueue queueFA, ProfileQueue queueB);
 
     int getEloChanges(int winnerElo, int loserElo);
 }
