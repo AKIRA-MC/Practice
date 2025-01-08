@@ -1,9 +1,5 @@
 repositories {
     maven {
-        url 'https://maven.citizensnpcs.co/repo'
-    }
-
-    maven {
         url 'https://repo.akiramc.fr/client/'
         credentials {
             username = findProperty("akiraBaseUsername") ?: ""
@@ -18,13 +14,16 @@ repositories {
             password = findProperty("akiraBasePassword") ?: ""
         }
     }
+
+    maven {
+        url 'https://repo.viaversion.com'
+    }
 }
 
 dependencies {
     implementation project(":api")
 
-    compileOnly "net.citizensnpcs:citizensapi:2.0.30-SNAPSHOT"
-    implementation "net.citizensnpcs:citizens-main:2.0.30-CUSTOM"
+    compileOnly 'com.viaversion:viaversion-api:5.1.1'
 
     compileOnly "fr.akiramc:shared-api:2.0.0"
     compileOnly "fr.akiramc:shared-client:2.0.0"

@@ -1,15 +1,19 @@
 package fr.akiramc.practice.server.nametag;
 
+import com.viaversion.viaversion.api.Via;
+import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
+import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
 import fr.akiramc.bukkit.nametag.BufferedNametag;
 import fr.akiramc.bukkit.nametag.HealthView;
 import fr.akiramc.bukkit.nametag.NametagAdapter;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.profile.modules.prestige.ProfilePrestige;
 import fr.akiramc.shared.rank.Rank;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -36,12 +40,14 @@ public class PracticeNametagAdapter implements NametagAdapter {
 
     @Override
     public List<BufferedNametag> getPlate(Player player) {
-        List<BufferedNametag> nametags = new ArrayList<>();
+        Map<String, BufferedNametag> nametags = new HashMap<>();
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
 
         Match match = practiceProfile.getMatch();
         MatchPlayer matchPlayer = match == null ? null : match.getMatchPlayer(player.getUniqueId());
-        Match spectatingMatch = practiceProfile.getSpectatingMatch();
+        EngineMatch spectatingMatch = (EngineMatch) practiceProfile.getSpectatingMatch();
+        boolean oneSeven = Via.getAPI().getPlayerProtocolVersion(player).olderThan(ProtocolVersion.v1_8);
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
 
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             Profile profile = API.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
@@ -50,15 +56,24 @@ public class PracticeNametagAdapter implements NametagAdapter {
             }
 
             PracticeProfile onlinePracticeProfile = practiceEngine.getProfileHandler().getProfile(onlinePlayer);
+            if (onlinePracticeProfile == null) {
+                continue;
+            }
+
             if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(match)) {
                 MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
                 String color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? "§a" : "§c";
+                boolean teamMatch = match.getMatchPlayers().size() >= 3 && !match.isFFA();
+
                 if (match.isFFA() && !otherMatchPlayer.equals(matchPlayer)) {
                     color = "§c";
                 }
-                nametags.add(new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
-                        otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
-                continue;
+
+                if (teamMatch || !oneSeven) {
+                    nametags.put(onlinePlayer.getName(), new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
+                            otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
+                    continue;
+                }
             }
 
             if (practiceProfile.isSpectating()) {
@@ -68,7 +83,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
                     if (spectatingMatch.isFFA()) {
                         color = "§c";
                     }
-                    nametags.add(new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
+                    nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
                             true, true, onlinePlayer.getName()));
                     continue;
                 }
@@ -76,13 +91,29 @@ public class PracticeNametagAdapter implements NametagAdapter {
 
             Rank rank = profile.getDisplayRank();
 
-            String prefixFormatted = profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : "");
-            nametags.add(new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
-                    alphabetRank.get(rank) + prefixFormatted, "", false, true,
-                    onlinePlayer.getName()));
+            if (onlinePracticeProfile.isSpectating()) {
+                nametags.put(onlinePlayer.getName(), new BufferedNametag("-zz" + onlinePlayer.getUniqueId().toString().substring(0, 6), "§7§o",
+                        "", true, true, onlinePlayer.getName()));
+            } else {
+                String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() ? profile.getDisplayPrefix().substring(0, 2) :
+                        profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : "");
+
+                nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
+                        alphabetRank.get(rank) + prefixFormatted, "", false, true,
+                        onlinePlayer.getName()));
+
+            }
         }
 
-        return nametags;
+        if (practiceProfile.isSpectating() && spectatingMatch.getReplayProcess() != null) {
+            for (EngineHumanFakeEntity value : spectatingMatch.getReplayProcess().getFakeEntities().values()) {
+                String name = value.getGameProfile().getName();
+                nametags.put(name, new BufferedNametag("-" + value.getUniqueId().toString().substring(0, 6),
+                        value.getTeamPrefix(), "", true, true, name));
+            }
+        }
+
+        return nametags.values().stream().toList();
     }
 
     @Override
