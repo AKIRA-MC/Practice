@@ -109,7 +109,7 @@ public class EngineMatch implements Match, DataSerializable {
         output.writeLong(uniqueId.getLeastSignificantBits());
 
         ObjectDataHelper.writeString(output, kit.getName());
-        ObjectDataHelper.writeString(output, arena.getName());
+        ObjectDataHelper.writeString(output, arena == null ? "$unknown" : arena.getName());
 
         teamA.writeData(output);
         teamB.writeData(output);
@@ -133,7 +133,12 @@ public class EngineMatch implements Match, DataSerializable {
         this.uniqueId = new UUID(input.readLong(), input.readLong());
 
         this.kit = practiceEngine.getKitHandler().getKit(ObjectDataHelper.readString(input));
-        this.arena = practiceEngine.getArenaHandler().getArena(ObjectDataHelper.readString(input));
+        String arenaName = ObjectDataHelper.readString(input);
+        if (arenaName.equals("$unknown")) {
+            this.arena = null;
+        } else {
+            this.arena = practiceEngine.getArenaHandler().getArena(arenaName);
+        }
 
         this.teamA = new EngineMatchTeam(practiceEngine, this);
         this.teamA.readData(input);
@@ -472,7 +477,6 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer) {
-
         for (MatchPlayer otherMatchPlayer : this.matchPlayers) {
             MatchTeam team = otherMatchPlayer.getTeam();
 
@@ -534,6 +538,7 @@ public class EngineMatch implements Match, DataSerializable {
             spectator.setLastDuelUniqueId(null);
             spectator.setLastDuelKit(null);
             spectator.getLastQueueKits().clear();
+            player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 0, false, false));
         }
     }
 
