@@ -142,6 +142,13 @@ public class MatchSchematic {
             int z = location.getBlockZ() - loc.getBlockZ();
 
             if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length) {
+                Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+                BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), 0, (byte) 0);
+
+                Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
+                List<WrapperPlayServerMultiBlockChange.EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
+                list.add(new WrapperPlayServerMultiBlockChange.EncodedBlock(0, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
+                encodedBlocks.put(chunkPosition, list);
                 continue;
             }
 
@@ -156,7 +163,6 @@ public class MatchSchematic {
             }
 
             BlockInfo info = defEvent.onPaste(l, new BlockInfo(m, d));
-
             if (info != null) {
                 m = info.material;
                 d = info.data;

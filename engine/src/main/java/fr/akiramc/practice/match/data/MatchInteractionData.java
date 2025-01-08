@@ -33,6 +33,10 @@ public class MatchInteractionData {
     private void pasteArena() {
         MatchSchematic schematic = new MatchSchematic(new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
                 match.getArena().getSchematicName() + ".schematic"));
-        schematic.pasteAsync(match.getPosition().getPasteLocation(), false, true, placedBlocks);
+        schematic.pasteAsync(match.getPosition().getPasteLocation(), false, true, new ArrayList<>(placedBlocks));
+
+        this.placedBlocks.clear();
+        this.projectiles.clear();
+        this.droppedItems.clear();
     }
 }
