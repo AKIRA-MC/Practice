@@ -11,6 +11,7 @@ import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.replay.ReplayHandler;
 import fr.akiramc.practice.season.EngineSeasonHandler;
 import fr.akiramc.practice.server.EngineServerHandler;
 import fr.akiramc.shared.util.concurrent.CombinedExecutor;
@@ -34,6 +35,8 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     private EngineItemHandler itemHandler;
     private EngineLeaderboardHandler leaderboardHandler;
 
+    private ReplayHandler replayHandler;
+
     @Override
     public void onEnable() {
         Practice.setImplementation(instance = this);
@@ -49,6 +52,8 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
         this.duelHandler = new EngineDuelHandler(this);
         this.itemHandler = new EngineItemHandler(this);
         this.leaderboardHandler = new EngineLeaderboardHandler(this);
+
+        this.replayHandler = new ReplayHandler(this);
     }
 
     @Override

@@ -44,6 +44,6 @@ public class SpecQuitPracticeItem implements PracticeItem {
 
     @Override
     public Collection<ItemState> getStates() {
-        return List.of(ItemState.SPEC);
+        return List.of(ItemState.SPEC, ItemState.REPLAY);
     }
 }

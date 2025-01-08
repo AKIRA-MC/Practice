@@ -27,6 +27,36 @@ public class DuelMatchAddon extends SidebarAddon {
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         return Arrays.asList(
+                new SidebarEntry(sidebar) {
+                    @Override
+                    public String getLine(Player player, List<String> list, int i, int i1) {
+                        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
+                        if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
+                            return null;
+                        }
+
+                        if (practiceProfile.isSpectating()) {
+                            if (match.getTeamA().getMatchPlayers().size() != 1 || match.getTeamB().getMatchPlayers().size() != 1) {
+                                return null;
+                            }
+
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            if (playerA == null || playerB == null) {
+                                return null;
+                            }
+
+                            PracticeProfile profileA = practiceEngine.getProfileHandler().getProfile(playerA.getUniqueId());
+                            PracticeProfile profileB = practiceEngine.getProfileHandler().getProfile(playerB.getUniqueId());
+                            if (profileA == null || profileB == null) {
+                                return null;
+                            }
+                        }
+
+                        return "§6┃ §f§lDuel";
+                    }
+                },
                 new KeyValueSidebarEntry(sidebar, "Ping") {
                     @Override
                     public String getValueFor(Player player) {

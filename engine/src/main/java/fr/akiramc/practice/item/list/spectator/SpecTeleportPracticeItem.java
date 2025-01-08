@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.menu.MatchSpectatorMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class SpecTeleportPracticeItem implements PracticeItem {
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         if (profile.isSpectating()) {
-            BukkitAPI.getMenuHandler().openMenu(player, new MatchSpectatorMenu(practiceEngine, profile.getSpectatingMatch()));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchSpectatorMenu(practiceEngine, (EngineMatch) profile.getSpectatingMatch()));
         }
     }
 
@@ -41,6 +42,6 @@ public class SpecTeleportPracticeItem implements PracticeItem {
 
     @Override
     public Collection<ItemState> getStates() {
-        return List.of(ItemState.SPEC);
+        return List.of(ItemState.SPEC, ItemState.REPLAY);
     }
 }

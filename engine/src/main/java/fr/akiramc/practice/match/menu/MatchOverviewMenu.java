@@ -6,12 +6,18 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.ArenaPosition;
+import fr.akiramc.practice.arena.EngineArenaPosition;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
+import fr.akiramc.practice.replay.MatchReplay;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.entity.Player;
@@ -38,6 +44,8 @@ public class MatchOverviewMenu extends Menu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         buttons.put(4, new MatchInformationButton());
+
+        buttons.put(8, new ReplayButton());
 
         MatchTeam winningTeam = match.getWinningTeam();
         for (int i = 0, j = 10; i < winningTeam.getMatchPlayers().size(); i++, j++) {
@@ -107,6 +115,44 @@ public class MatchOverviewMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             BukkitAPI.getMenuHandler().openMenu(player, new MatchOverviewPlayerMenu(match, matchPlayer, MatchOverviewMenu.this));
+        }
+    }
+
+    private class ReplayButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            return new ItemBuilder(Material.GREEN_RECORD).setName("§6§lReplay").setLore(
+                    "§7Permet de regarder le replay",
+                    "§7de ce match.",
+                    " ",
+                    "§6§l» §eCliquez-ici pour y accéder"
+            ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            player.closeInventory();
+            practiceEngine.getReplayHandler().exists(match.getUniqueId(), exists -> {
+                if (!exists) {
+                    player.sendMessage(CC.prefix("§cLe replay de ce match n'existe pas.", CC.AKIRA_PREFIX));
+                    return;
+                }
+
+                practiceEngine.getReplayHandler().loadReplay(match.getUniqueId(), replay -> {
+                    if (match.getArena() == null) {
+                        player.sendMessage(CC.prefix("§cL'arène de ce match n'existe pas.", CC.AKIRA_PREFIX));
+                        return;
+                    }
+
+                    EngineArenaPosition position = (EngineArenaPosition) match.getArena().getFreePosition();
+                    if (position == null) {
+                        player.sendMessage(CC.prefix("§cIl n'y a pas de position libre pour regarder le replay.", CC.AKIRA_PREFIX));
+                        return;
+                    }
+
+                    Bukkit.getScheduler().runTask(practiceEngine, () -> new MatchReplay(practiceEngine, (EngineMatch) match, position, replay, player));
+                });
+            });
         }
     }
 }

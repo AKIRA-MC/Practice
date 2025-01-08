@@ -28,7 +28,17 @@ public class ProfileInformationAddon extends SidebarAddon {
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         return Arrays.asList(
-                new KeyValueSidebarEntry(sidebar, "Grade") {
+                new SidebarEntry(sidebar) {
+                    @Override
+                    public String getLine(Player player, List<String> slots, int position, int remainingSize) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        if (!practiceProfile.isInLobby()) {
+                            return null;
+                        }
+
+                        return "§6┃ §f§lMon Profil  ";
+                    }
+                }, new KeyValueSidebarEntry(sidebar, "Grade") {
                     @Override
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());

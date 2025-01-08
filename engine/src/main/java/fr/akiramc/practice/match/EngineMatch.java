@@ -12,12 +12,15 @@ import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.task.MatchTask;
+import fr.akiramc.practice.match.task.ReplayTask;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.profile.elo.EloRanking;
+import fr.akiramc.practice.replay.MatchReplay;
+import fr.akiramc.practice.replay.Replay;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -29,6 +32,8 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -49,6 +54,8 @@ public class EngineMatch implements Match, DataSerializable {
 
     private transient MatchTask matchTask;
 
+    private transient ReplayTask replayTask;
+
     private transient final List<MatchPlayer> matchPlayers = new ArrayList<>();
 
     private transient EngineArenaPosition position;
@@ -68,12 +75,16 @@ public class EngineMatch implements Match, DataSerializable {
     private transient boolean finished = false;
     private transient int startTimer = 5;
 
+    private transient Replay replay;
+
     private int duration = 0;
     private long startTime = System.currentTimeMillis();
 
     private boolean nullified = false;
     private UUID manualNullified = null;
     private UUID nullifyPlayer = null;
+
+    private transient MatchReplay replayProcess = null;
 
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -88,7 +99,8 @@ public class EngineMatch implements Match, DataSerializable {
         this.ranked = ranked;
         this.isFFA = isFFA;
         this.matchTask = new MatchTask(practiceEngine, this);
-
+        this.replay = new Replay(getUniqueId(), this);
+        this.replayTask = new ReplayTask(practiceEngine, this, replay);
     }
 
     @Override
@@ -229,6 +241,16 @@ public class EngineMatch implements Match, DataSerializable {
         return null;
     }
 
+    public MatchTeam getTeam(UUID uniqueId) {
+        for (MatchPlayer matchPlayer : teamA.getMatchPlayers()) {
+            if (matchPlayer.getUniqueId().equals(uniqueId)) {
+                return teamA;
+            }
+        }
+
+        return teamB;
+    }
+
     @Override
     public void testEnd() {
         if (this.isFFA) {
@@ -246,6 +268,7 @@ public class EngineMatch implements Match, DataSerializable {
     public void endMatch() {
         practiceEngine.getMatchHandler().removeMatch(this);
         this.matchTask.cancel();
+        this.replayTask.cancel();
 
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
@@ -265,6 +288,7 @@ public class EngineMatch implements Match, DataSerializable {
             }
         }
 
+        replayTask.run();
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player player = matchPlayer.getPlayer();
@@ -365,10 +389,10 @@ public class EngineMatch implements Match, DataSerializable {
             }
 
             practiceEngine.getMatchHandler().saveMatch(this);
+            practiceEngine.getReplayHandler().saveReplay(replay);
             for (MatchPlayer matchPlayer : matchPlayers) {
                 profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
-                    profileData.setPlayTime(profileData.getPlayTime() + this.duration);
-                    profileData.addPlayedMatch(this.uniqueId);
+                    profileData.setPlayTime(profileData.getPlayTime() + (this.duration * 1000L));
                     profileHandler.saveProfileData(profileData);
                 });
             }
@@ -443,6 +467,7 @@ public class EngineMatch implements Match, DataSerializable {
 
     public void createStartTask() {
         this.matchTask.start();
+        this.replayTask.start();
     }
 
     @Override
@@ -527,6 +552,10 @@ public class EngineMatch implements Match, DataSerializable {
 
                 Bukkit.getOnlinePlayers().forEach(onlinePlayer -> onlinePlayer.showPlayer(player));
             }
+        }
+
+        if (replayProcess != null) {
+            replayProcess.cancel(true);
         }
     }
 }

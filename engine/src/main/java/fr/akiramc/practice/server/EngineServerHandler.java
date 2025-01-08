@@ -134,6 +134,7 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new DuelMatchAddon(practiceEngine));
         sidebar.registerAddon(new FFAMatchAddon(practiceEngine));
         sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
+        sidebar.registerAddon(new ReplayMatchAddon(practiceEngine));
     }
 
     private void registerButtonOverrider() {

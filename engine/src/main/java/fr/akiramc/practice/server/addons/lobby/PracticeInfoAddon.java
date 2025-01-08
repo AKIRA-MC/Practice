@@ -26,7 +26,17 @@ public class PracticeInfoAddon extends SidebarAddon {
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         return Arrays.asList(
-                new KeyValueSidebarEntry(sidebar, "Connectés") {
+                new SidebarEntry(sidebar) {
+                    @Override
+                    public String getLine(Player player, List<String> slots, int position, int remainingSize) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        if (!practiceProfile.isInLobby()) {
+                            return null;
+                        }
+
+                        return "§2┃ §f§lServeur  ";
+                    }
+                },     new KeyValueSidebarEntry(sidebar, "Connectés") {
                     @Override
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());

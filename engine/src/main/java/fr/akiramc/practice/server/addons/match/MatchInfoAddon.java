@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.util.TimeUtil;
@@ -26,16 +27,29 @@ public class MatchInfoAddon extends SidebarAddon {
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         return Arrays.asList(
-                new KeyValueSidebarEntry(sidebar, "Durée") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
                         if (match == null) {
                             return null;
                         }
 
-                        return ChatColor.YELLOW + TimeUtil.niceTime(match.getDuration());
+                        return "§6┃ §f§lMatch";
+                    }
+                },
+                new KeyValueSidebarEntry(sidebar, "Durée") {
+                    @Override
+                    public String getValueFor(Player player) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        EngineMatch match = (EngineMatch) (practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch());
+                        if (match == null) {
+                            return null;
+                        }
+
+                        int more = match.getReplayProcess() != null ? 5 : 0;
+                        return ChatColor.YELLOW + TimeUtil.niceTime(match.getDuration() + more);
                     }
                 },
                 new KeyValueSidebarEntry(sidebar, "Arène") {

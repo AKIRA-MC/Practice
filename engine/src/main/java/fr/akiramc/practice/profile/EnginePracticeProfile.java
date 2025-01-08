@@ -63,6 +63,9 @@ public class EnginePracticeProfile implements PracticeProfile {
     private long lastBlockPlace = System.currentTimeMillis();
     private boolean cancelClicksPerSecond = false;
 
+    private ItemStack[] latestArmor = new ItemStack[4];
+    private ItemStack latestItem = new ItemStack(Material.AIR);
+
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
@@ -137,6 +140,14 @@ public class EnginePracticeProfile implements PracticeProfile {
                 }
             }
         }
+
+        if (spectatingMatch != null) {
+            player.setAllowFlight(true);
+            player.setFlying(true);
+        } else {
+            player.setAllowFlight(false);
+            player.setFlying(false);
+        }
     }
 
     @Override
@@ -179,6 +190,14 @@ public class EnginePracticeProfile implements PracticeProfile {
     @Override
     public boolean isSpectating() {
         return spectatingMatch != null;
+    }
+
+    @Override
+    public void setMatch(Match match) {
+        this.match = match;
+
+        latestArmor = new ItemStack[4];
+        latestItem = new ItemStack(Material.AIR);
     }
 
     @Override

@@ -27,6 +27,18 @@ public class SplitMatchAddon extends SidebarAddon {
     @Override
     public Iterable<? extends SidebarEntry> registerEntries(Sidebar sidebar, List<SidebarEntry> currentEntries) {
         return Arrays.asList(
+                new SidebarEntry(sidebar) {
+                    @Override
+                    public String getLine(Player player, List<String> list, int i, int i1) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
+                        if (match == null || match.isFFA() || match.getMatchPlayers().size() <= 2) {
+                            return null;
+                        }
+
+                        return "§6┃ §f§lParty Split";
+                    }
+                },
                 new KeyValueSidebarEntry(sidebar, "Ping") {
                     @Override
                     public String getValueFor(Player player) {

@@ -7,6 +7,8 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.replay.action.ReplayAction;
+import fr.akiramc.practice.replay.action.list.PlayerDamageAction;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -271,6 +273,19 @@ public class MatchDataListener implements Listener {
         }
 
         if (match.isStarted()) {
+            List<PlayerDamageAction> playerDamageActions = match.getReplay().getAction(ReplayAction.PLAYER_DAMAGE);
+            if (playerDamageActions == null) {
+                playerDamageActions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.PLAYER_DAMAGE, playerDamageActions);
+            }
+
+            boolean sharpness = event instanceof EntityDamageByEntityEvent event1 && event1.getDamager() instanceof Player damager &&
+                    damager.getItemInHand().containsEnchantment(Enchantment.DAMAGE_ALL);
+            boolean critical = event instanceof EntityDamageByEntityEvent event1 && event1.getDamager() instanceof Player damager &&
+                    damager.getFallDistance() > 0.0F && !damager.isOnGround() && !damager.hasPotionEffect(PotionEffectType.BLINDNESS) &&
+                    damager.getVehicle() == null;
+            playerDamageActions.add(new PlayerDamageAction(player.getUniqueId(), sharpness, critical));
+
             matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2));
         }
     }

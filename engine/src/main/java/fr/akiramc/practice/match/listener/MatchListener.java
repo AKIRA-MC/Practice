@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.event.PacketListenerAbstract;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
+import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
@@ -15,34 +16,40 @@ import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.replay.action.ReplayAction;
+import fr.akiramc.practice.replay.action.list.*;
+import fr.akiramc.practice.replay.action.list.block.BlockAction;
+import fr.akiramc.practice.replay.action.list.block.GlobalAction;
 import fr.akiramc.practice.utils.Metadata;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.server.v1_8_R3.BlockLadder;
+import net.minecraft.server.v1_8_R3.EntityPotion;
 import org.bukkit.*;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
+import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
-import org.bukkit.entity.Arrow;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Player;
-import org.bukkit.entity.Zombie;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftThrownPotion;
+import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockExplodeEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.*;
 import org.bukkit.event.entity.*;
 import org.bukkit.event.inventory.CraftItemEvent;
-import org.bukkit.event.inventory.PrepareItemCraftEvent;
-import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.*;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.PotionMeta;
+import org.bukkit.material.Bed;
+import org.bukkit.material.MaterialData;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
@@ -72,7 +79,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
 
@@ -111,10 +118,36 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
+        if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
+            Player player = event.getPlayer();
+            if (player == null) {
+                return;
+            }
+
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
+                return;
+            }
+
+            EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+
+            if (match != null) {
+                List<PlayerSwingAction> actions = match.getReplay().getAction(ReplayAction.PLAYER_SWING);
+                if (actions == null) {
+                    actions = new ArrayList<>();
+                    match.getReplay().addAction(ReplayAction.PLAYER_SWING, actions);
+                }
+                actions.add(new PlayerSwingAction(player.getUniqueId()));
+            }
+        }
+
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
+                return;
+            }
 
             if (practiceProfile.getMatch() != null) {
                 Bukkit.getScheduler().runTask(practiceEngine, () -> {
@@ -160,8 +193,11 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
             WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
-            Player player = (Player) event.getPlayer();
+            Player player = event.getPlayer();
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
+                return;
+            }
 
             if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING) {
                 Vector3i blockPosition = wrapper.getBlockPosition();
@@ -175,12 +211,331 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
     }
 
     @EventHandler
-    public void onPlack(BlockPlaceEvent event) {
+    public void onSplash(PotionSplashEvent event) {
+        ThrownPotion thrownPotion = event.getEntity();
+        EntityPotion entityPotion = ((CraftThrownPotion) thrownPotion).getHandle();
+        int data = entityPotion.getPotionValue();
+        Location location = thrownPotion.getLocation();
+        EngineMatch match = matchHandler.getMatch(location);
+        if (match != null) {
+            List<PlayerCustomAction> actions = match.getReplay().getAction(ReplayAction.PLAYER_CUSTOM);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.PLAYER_CUSTOM, actions);
+            }
+
+            Location centerPosition = match.getPosition().getCenter();
+            Vector3d vector3d = new Vector3d(location.getX() - centerPosition.getBlockX(), location.getY() - centerPosition.getBlockY(),
+                    location.getZ() - centerPosition.getBlockZ());
+            actions.add(new PlayerCustomAction(GlobalAction.POTION_SPLASH, vector3d, data));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLaunch(ProjectileLaunchEvent event) {
+        if (!(event.getEntity().getShooter() instanceof Player player)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<PlayerProjectileAction> actions = match.getReplay().getAction(ReplayAction.PLAYER_PROJECTILE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.PLAYER_PROJECTILE, actions);
+            }
+
+            Entity entity = event.getEntity();
+            Location centerPosition = match.getPosition().getCenter();
+            Vector3d location = new Vector3d(entity.getLocation().getX() - centerPosition.getBlockX(), entity.getLocation().getY() - centerPosition.getBlockY(),
+                    entity.getLocation().getZ() - centerPosition.getBlockZ());
+            Vector3d velocity = new Vector3d(entity.getVelocity().getX(), entity.getVelocity().getY(), entity.getVelocity().getZ());
+            int yaw = (int) entity.getLocation().getYaw();
+            int pitch = (int) entity.getLocation().getPitch();
+            int data = entity instanceof ThrownPotion thrownPotion ? thrownPotion.getItem().getDurability() : 0;
+            actions.add(new PlayerProjectileAction(player.getUniqueId(), entity.getUniqueId(), location, yaw, pitch, velocity, entity.getType(), data));
+
+            new BukkitRunnable() {
+                @Override
+                public void run() {
+                    if (entity.isDead()) {
+                        List<PlayerProjectileAction> actions = match.getReplay().getAction(ReplayAction.PLAYER_PROJECTILE);
+                        if (actions == null) {
+                            actions = new ArrayList<>();
+                            match.getReplay().addAction(ReplayAction.PLAYER_PROJECTILE, actions);
+                        }
+
+                        actions.add(new PlayerProjectileAction(player.getUniqueId(), entity.getUniqueId()));
+                        cancel();
+                    }
+                }
+            }.runTaskTimer(practiceEngine, 1, 1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = event.getBlockClicked().getRelative(event.getBlockFace()).getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            Material material = event.getBucket().equals(Material.WATER_BUCKET) ? Material.WATER : Material.LAVA;
+            actions.add(new BlockUpdateAction(position, material.getId(), (byte) 0, null));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFill(PlayerBucketFillEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = event.getBlockClicked().getRelative(event.getBlockFace()).getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, Material.AIR.getId(), (byte) 0, null));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockFromTo(BlockFromToEvent event) {
+        Block block = event.getToBlock();
+        EngineMatch match = matchHandler.getMatch(block.getLocation());
+        if (match != null) {
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+                if (actions == null) {
+                    actions = new ArrayList<>();
+                    match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+                }
+
+                Location location = block.getLocation();
+                Location centerPosition = match.getPosition().getCenter();
+                location.setX(location.getX() - centerPosition.getBlockX());
+                location.setY(location.getY() - centerPosition.getBlockY());
+                location.setZ(location.getZ() - centerPosition.getBlockZ());
+                Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+                actions.add(new BlockUpdateAction(position, block.getTypeId(), block.getData(), null));
+            }, 1);
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onInteract(PlayerInteractEvent event) {
+        Block block = event.getClickedBlock();
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
+            block = block.getRelative(BlockFace.UP);
+            if (block.getType() != Material.FIRE) {
+                return;
+            }
+
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = block.getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, Material.FIRE.getId(), (byte) 0, BlockAction.BREAK));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBlockFade(BlockFadeEvent event) {
+        Block block = event.getBlock();
+        EngineMatch match = matchHandler.getMatch(block.getLocation());
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = block.getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, Material.AIR.getId(), (byte) 0, BlockAction.BREAK));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onIgnite(BlockIgniteEvent event) {
+        Block block = event.getBlock();
+        EngineMatch match = matchHandler.getMatch(block.getLocation());
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = block.getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, Material.FIRE.getId(), (byte) 0, null));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onExplode(BlockExplodeEvent event) {
+        Block block = event.getBlock();
+        EngineMatch match = matchHandler.getMatch(block.getLocation());
+        if (match != null) {
+            List<PlayerCustomAction> playerCustomActions = match.getReplay().getAction(ReplayAction.PLAYER_CUSTOM);
+            if (playerCustomActions == null) {
+                playerCustomActions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.PLAYER_CUSTOM, playerCustomActions);
+            }
+
+            Location centerPosition = match.getPosition().getCenter();
+            Vector3d customLocation = new Vector3d(block.getX() - centerPosition.getBlockX(), block.getY() - centerPosition.getBlockY(),
+                    block.getZ() - centerPosition.getBlockZ());
+            playerCustomActions.add(new PlayerCustomAction(GlobalAction.EXPLOSION, customLocation, event.getYield()));
+
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            for (Block block1 : event.blockList()) {
+                Location location = block1.getLocation();
+                location.setX(location.getX() - centerPosition.getBlockX());
+                location.setY(location.getY() - centerPosition.getBlockY());
+                location.setZ(location.getZ() - centerPosition.getBlockZ());
+                Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+                actions.add(new BlockUpdateAction(position, Material.AIR.getId(), (byte) 0, BlockAction.EXPLODE));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
 
-        if (practiceProfile.getMatch() != null && practiceProfile.getMatch().getArena().getMaxHeight() > 0) {
-            Match match = practiceProfile.getMatch();
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Block block = event.getBlock();
+            Location location = event.getBlock().getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, block.getTypeId(), block.getData(), BlockAction.BREAK));
+
+            if (block.getType() == Material.BED_BLOCK) {
+                Bed bed = (Bed) block.getState().getData();
+                Block bedBlock = block.getRelative(bed.getFacing());
+                Location bedLocation = bedBlock.getLocation();
+                bedLocation.setX(bedLocation.getX() - centerPosition.getBlockX());
+                bedLocation.setY(bedLocation.getY() - centerPosition.getBlockY());
+                bedLocation.setZ(bedLocation.getZ() - centerPosition.getBlockZ());
+                Vector3i bedPosition = new Vector3i(bedLocation.getBlockX(), bedLocation.getBlockY(), bedLocation.getBlockZ());
+                actions.add(new BlockUpdateAction(bedPosition, bedBlock.getTypeId(), bedBlock.getData(), BlockAction.BREAK));
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onPlace(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Block block = event.getBlockPlaced();
+            Location location = event.getBlock().getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, block.getTypeId(), block.getData(), BlockAction.PLACE));
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onMultiPlace(BlockMultiPlaceEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            for (BlockState blockState : event.getReplacedBlockStates()) {
+                Location location = blockState.getLocation();
+                Block block = location.getBlock();
+                Location centerPosition = match.getPosition().getCenter();
+                location.setX(location.getX() - centerPosition.getBlockX());
+                location.setY(location.getY() - centerPosition.getBlockY());
+                location.setZ(location.getZ() - centerPosition.getBlockZ());
+                Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+                actions.add(new BlockUpdateAction(position, block.getTypeId(), block.getData(), BlockAction.PLACE));
+            }
+        }
+    }
+
+    @EventHandler
+    public void onPlace2(BlockPlaceEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
+        if (match != null && match.getArena().getMaxHeight() > 0) {
             Location location = event.getBlock().getLocation();
             int highestY = match.getPosition().getHighestY(new Location(location.getWorld(), location.getX(), 100, location.getZ()));
             if (location.getY() > highestY + match.getArena().getMaxHeight()) {
@@ -246,12 +601,25 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent event) {
         Player player = event.getPlayer();
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-        Match match = practiceProfile.getMatch();
+        EngineMatch match = (EngineMatch) practiceProfile.getMatch();
         ItemStack itemStack = event.getItem();
+
+        if (match != null) {
+            List<PlayerCustomAction> actions = match.getReplay().getAction(ReplayAction.PLAYER_CUSTOM);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.PLAYER_CUSTOM, actions);
+            }
+
+            Location centerPosition = match.getPosition().getCenter();
+            Vector3d location = new Vector3d(player.getLocation().getX() - centerPosition.getBlockX(),
+                    player.getLocation().getY() - centerPosition.getBlockY(), player.getLocation().getZ() - centerPosition.getBlockZ());
+            actions.add(new PlayerCustomAction(GlobalAction.FINISHED_EATING, location, 0));
+        }
 
         if (match != null && itemStack.getType() == Material.GOLDEN_APPLE && itemStack.hasItemMeta() && itemStack.getItemMeta().hasDisplayName()
                 && itemStack.getItemMeta().getDisplayName().equals("§6Golden Head")) {

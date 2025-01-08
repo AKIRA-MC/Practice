@@ -3,10 +3,14 @@ package fr.akiramc.practice.item;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.list.*;
 import fr.akiramc.practice.item.list.party.*;
+import fr.akiramc.practice.item.list.replay.ReplayPauseItem;
+import fr.akiramc.practice.item.list.replay.ReplaySkipItem;
+import fr.akiramc.practice.item.list.replay.ReplaySpeedItem;
 import fr.akiramc.practice.item.list.spectator.MatchesPracticeItem;
 import fr.akiramc.practice.item.list.spectator.SpecQuitPracticeItem;
 import fr.akiramc.practice.item.list.spectator.SpecTeleportPracticeItem;
 import fr.akiramc.practice.item.listeners.ItemListener;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -48,7 +52,14 @@ public class EngineItemHandler implements ItemHandler {
                 // spectator
                 new MatchesPracticeItem(practiceEngine),
                 new SpecQuitPracticeItem(practiceEngine),
-                new SpecTeleportPracticeItem(practiceEngine)
+                new SpecTeleportPracticeItem(practiceEngine),
+
+                // replay
+                new ReplayPauseItem(practiceEngine),
+                new ReplaySpeedItem(practiceEngine, true),
+                new ReplaySpeedItem(practiceEngine, false),
+                new ReplaySkipItem(practiceEngine, true),
+                new ReplaySkipItem(practiceEngine, false)
         ));
     }
 
@@ -76,6 +87,10 @@ public class EngineItemHandler implements ItemHandler {
         }
 
         if (profile.getSpectatingMatch() != null) {
+            EngineMatch match = (EngineMatch) profile.getSpectatingMatch();
+            if (match.getReplayProcess() != null) {
+                return item.getStates().contains(ItemState.REPLAY);
+            }
             return item.getStates().contains(ItemState.SPEC);
         }
 
