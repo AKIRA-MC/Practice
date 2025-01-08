@@ -12,4 +12,8 @@ public interface ProfileSettings {
     int getPingRange();
 
     void setPingRange(int pingRange);
+
+    boolean isEloTab();
+
+    void setEloTab(boolean eloTab);
 }

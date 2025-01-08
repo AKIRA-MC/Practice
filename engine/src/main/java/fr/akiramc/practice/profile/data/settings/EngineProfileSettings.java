@@ -16,12 +16,14 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
     private boolean duelRequests = true;
     private boolean onlyRanked = true;
     private int pingRange = -1;
+    private boolean eloTab = true;
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
         output.writeBoolean(duelRequests);
         output.writeBoolean(onlyRanked);
         output.writeInt(pingRange);
+        output.writeBoolean(eloTab);
     }
 
     @Override
@@ -29,5 +31,6 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
         duelRequests = input.readBoolean();
         onlyRanked = input.readBoolean();
         pingRange = input.readInt();
+        eloTab = input.readBoolean();
     }
 }
