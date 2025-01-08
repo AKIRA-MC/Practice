@@ -1,33 +1,30 @@
 package fr.akiramc.practice.profile.data.statistics;
 
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
+@Getter
+@RequiredArgsConstructor
 public enum EloRank {
-    SILVER(Integer.MIN_VALUE, 1499, ChatColor.GRAY, "Silver", null),
-    GOLD(1500, 1599, ChatColor.GOLD, "Gold", new ItemStack(Material.GOLD_INGOT)),
-    PLATINIUM(1600, 1699, ChatColor.WHITE, "Platinium", new ItemStack(Material.IRON_INGOT)),
-    EMERALD(1700, 1799, ChatColor.GREEN, "Emerald", new ItemStack(Material.EMERALD)),
-    SAPPHIRE(1800, 1899, ChatColor.BLUE, "Sapphire", new ItemStack(Material.INK_SACK, 1, (short) 4)),
-    DIAMOND(1900, 1999, ChatColor.AQUA, "Diamond", new ItemStack(Material.DIAMOND)),
-    NETHERITE(2000, 2099, ChatColor.DARK_PURPLE, "Netherite", new ItemStack(Material.EYE_OF_ENDER)),
-    MASTER(2100, 2199, ChatColor.RED, "Master", new ItemStack(Material.INK_SACK, 1, (short) 1)),
-    GRANDMASTER(2200, Integer.MAX_VALUE, ChatColor.DARK_RED, "Grandmaster", new ItemStack(Material.NETHER_STAR));
+    SILVER(Integer.MIN_VALUE, 1499, ChatColor.GRAY, ChatColor.DARK_GRAY, "Silver", null),
+    GOLD(1500, 1599, ChatColor.GOLD, ChatColor.GOLD, "Gold", new ItemStack(Material.GOLD_INGOT)),
+    PLATINIUM(1600, 1699, ChatColor.WHITE, ChatColor.GRAY, "Platinium", new ItemStack(Material.IRON_INGOT)),
+    EMERALD(1700, 1799, ChatColor.GREEN, ChatColor.DARK_GREEN, "Emerald", new ItemStack(Material.EMERALD)),
+    SAPPHIRE(1800, 1899, ChatColor.BLUE, ChatColor.DARK_BLUE, "Sapphire", new ItemStack(Material.INK_SACK, 1, (short) 4)),
+    DIAMOND(1900, 1999, ChatColor.AQUA, ChatColor.BLUE, "Diamond", new ItemStack(Material.DIAMOND)),
+    MASTER(2000, 2099, ChatColor.DARK_PURPLE, ChatColor.DARK_PURPLE, "Master", new ItemStack(Material.GOLDEN_APPLE)),
+    GRANDMASTER(2100, 2199, ChatColor.RED, ChatColor.DARK_RED, "Grandmaster", new ItemStack(Material.INK_SACK, 1, (short) 1)),
+    CHALLENGER(2200, Integer.MAX_VALUE, ChatColor.DARK_RED, ChatColor.DARK_RED, "Challenger", new ItemStack(Material.NETHER_STAR));
 
     private final int minElo;
     private final int maxElo;
     private final ChatColor color;
+    private final ChatColor darkColor;
     private final String name;
     private final ItemStack itemStack;
-
-    EloRank(int minElo, int maxElo, ChatColor color, String name, ItemStack itemStack) {
-        this.minElo = minElo;
-        this.maxElo = maxElo;
-        this.color = color;
-        this.name = name;
-        this.itemStack = itemStack;
-    }
 
     public static EloRank getRank(int elo) {
         EloRank rank = null;
@@ -37,22 +34,6 @@ public enum EloRank {
             }
         }
         return rank;
-    }
-
-    public int getMinElo() {
-        return minElo;
-    }
-
-    public int getMaxElo() {
-        return maxElo;
-    }
-
-    public ChatColor getColor() {
-        return color;
-    }
-
-    public String getName() {
-        return name;
     }
 
     public ItemStack getItemStack() {
