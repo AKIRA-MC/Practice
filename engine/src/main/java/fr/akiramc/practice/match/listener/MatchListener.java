@@ -64,9 +64,12 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         if (match != null) {
             match.getInteractionData().getDroppedItems().add(event.getEntity());
         } else {
-            if (!event.getEntity().hasMetadata(Metadata.NO_PICKUP)) {
-                event.getEntity().remove();
-            }
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                if (!event.getEntity().hasMetadata(Metadata.NO_PICKUP)) {
+                    event.getEntity().remove();
+                }
+            }, 1);
+
         }
     }
 
