@@ -5,19 +5,17 @@ import fr.akiramc.practice.kit.Kit;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 @Setter
 @Getter
 public class EngineArena implements Arena {
     private final List<EngineKit> kits = new ArrayList<>();
     private final List<EngineArenaPosition> positions = new ArrayList<>();
+
+    private transient Collection<ArenaPosition> freePositions;
 
     private String name;
     private Material icon;
@@ -61,8 +59,28 @@ public class EngineArena implements Arena {
     }
 
     @Override
+    public void setFree(ArenaPosition arenaPosition, boolean free) {
+        if (this.freePositions == null) {
+            this.freePositions = new HashSet<>(this.positions);
+        }
+
+        EngineArenaPosition position = (EngineArenaPosition) arenaPosition;
+        position.setFree(free);
+
+        if (free) {
+            this.freePositions.add(position);
+        } else {
+            this.freePositions.remove(position);
+        }
+    }
+
+    @Override
     public EngineArenaPosition getFreePosition() {
-        return this.positions.stream().filter(ArenaPosition::isFree).findFirst().orElse(null);
+        if (this.freePositions == null) {
+            this.freePositions = new HashSet<>(this.positions);
+        }
+
+        return (EngineArenaPosition) this.freePositions.stream().findAny().orElse(null);
     }
 
     @Override

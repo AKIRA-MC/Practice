@@ -286,7 +286,7 @@ public class EngineMatch implements Match, DataSerializable {
                 }
             }
 
-            position.setFree(true);
+            arena.setFree(position, true);
         }, 4 * 20);
 
         MatchTeam winningTeam = this.getWinningTeam();

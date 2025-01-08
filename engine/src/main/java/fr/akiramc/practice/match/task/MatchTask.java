@@ -51,7 +51,7 @@ public class MatchTask extends BukkitRunnable {
                 .filter(itemStack -> itemStack != null && itemStack.hasItemMeta() && itemStack.getItemMeta().hasEnchants())
                 .toList();
         practiceEngine.getMatchHandler().addMatch(match);
-        match.getPosition().setFree(false);
+        match.getArena().setFree(match.getPosition(), false);
 
         for (MatchPlayer matchPlayer : match.getTeamA().getMatchPlayers()) {
             this.initPlayer(matchPlayer, match.getPosition().getSpawn1(), enchantedItems);

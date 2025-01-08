@@ -11,6 +11,8 @@ import fr.akiramc.practice.kit.Kit;
 import java.util.*;
 
 public class EngineArenaHandler implements ArenaHandler {
+    public static final Random RANDOM = new Random();
+
     private final PracticeEngine practiceEngine;
 
     private final ArenaCollection arenaCollection;
@@ -58,13 +60,7 @@ public class EngineArenaHandler implements ArenaHandler {
 
     @Override
     public EngineArena getRandomArena(Kit kit) {
-        List<Arena> arenas = new ArrayList<>(this.arenas.values());
-        arenas.removeIf(arena -> !arena.getKits().contains(kit) || arena.getFreePosition() == null);
-        if (arenas.isEmpty()) {
-            return null;
-        }
-
-        Collections.shuffle(arenas);
-        return (EngineArena) arenas.get(0);
+        List<Arena> validArenas = this.arenas.values().stream().filter(arena -> arena.getKits().contains(kit) && arena.getFreePosition() != null).toList();
+        return (EngineArena) validArenas.get(RANDOM.nextInt(validArenas.size()));
     }
 }
