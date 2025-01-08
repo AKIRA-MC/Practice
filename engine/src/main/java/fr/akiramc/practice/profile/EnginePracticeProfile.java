@@ -220,8 +220,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public void createUpRankAnimation(EloRank eloRank, Player player) {
-        new Scheduler.Builder().asTimerTask(3).addSupplierCanceller(() -> !player.isOnline()).asTask(new ActionRunnable() {
-            private int i = 15 * 3;
+        new Scheduler.Builder().asTimerTask(1).addSupplierCanceller(() -> !player.isOnline()).asTask(new ActionRunnable() {
+            private int i = 15 * 9;
 
             @Override
             public void run() {
@@ -233,17 +233,12 @@ public class EnginePracticeProfile implements PracticeProfile {
                 if (i % 6 == 0) {
                     spawnFireworks(player.getEyeLocation());
                 }
-
                 Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(eloRank.getItemStack())
                         .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
                 item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
                 Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
                 item.setVelocity(randomVector);
-                item.getNearbyEntities(20, 20, 20).stream()
-                        .filter(entity -> entity instanceof Player)
-                        .map(entity -> (Player) entity)
-                        .forEach(target -> target.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1, 1));
-                Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 70);
+                Bukkit.getScheduler().runTaskLater(practiceEngine, item::remove, 40);
                 i--;
             }
 
