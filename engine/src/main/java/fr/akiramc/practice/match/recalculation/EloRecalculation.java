@@ -1,19 +1,23 @@
 package fr.akiramc.practice.match.recalculation;
 
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityVelocity;
 import com.mongodb.client.model.Filters;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.EngineMatchHandler;
-import fr.akiramc.practice.match.MatchHandler;
+import fr.akiramc.practice.match.*;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
 import fr.akiramc.practice.season.Season;
+import fr.akiramc.shared.API;
 import fr.akiramc.shared.mongo.MongoCollection;
+import org.bson.Document;
 import org.bukkit.Bukkit;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 public class EloRecalculation {
@@ -37,19 +41,24 @@ public class EloRecalculation {
         });
 
         practiceEngine.getExecutorService().schedule(() -> {
-            List<Long> performedResets = new ArrayList<>();
+            try {
+                List<Long> performedResets = new ArrayList<>();
 
-            long startTime = System.currentTimeMillis();
-            System.out.println("Elo recalculation started...");
-            this.startFindingProfiles();
-            System.out.println("Finished finding profiles in " + (System.currentTimeMillis() - startTime) + "ms");
-            this.resetEveryProfileElo();
-            System.out.println("Finished resetting every profile elo in " + (System.currentTimeMillis() - startTime) + "ms");
-            this.calculateAllMatchesElo(performedResets);
-            System.out.println("Finished calculating all matches elo in " + (System.currentTimeMillis() - startTime) + "ms");
-            this.performLeftStatsResets(performedResets);
+                long startTime = System.currentTimeMillis();
+                System.out.println("Elo recalculation started...");
+                this.startFindingProfiles();
+                System.out.println("Finished finding profiles in " + (System.currentTimeMillis() - startTime) + "ms");
+                this.resetEveryProfileElo();
+                System.out.println("Finished resetting every profile elo in " + (System.currentTimeMillis() - startTime) + "ms");
+                this.calculateAllMatchesElo(performedResets);
+                System.out.println("Finished calculating all matches elo in " + (System.currentTimeMillis() - startTime) + "ms");
+                this.performLeftStatsResets(performedResets);
+                System.out.println("Putting every username correctly in the database...");
 
-            Bukkit.getScheduler().runTaskLater(practiceEngine, Bukkit::shutdown, 5 * 20L);
+                Bukkit.getScheduler().runTaskLater(practiceEngine, Bukkit::shutdown, 5 * 20L);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
         }, 5, TimeUnit.SECONDS);
     }
 
@@ -88,7 +97,7 @@ public class EloRecalculation {
         for (EngineMatch match : matches) {
             if (!isFromSeason(match) || match.getWinningTeam().getMatchPlayers().size() != 1 ||
                     match.getLosingTeam().getMatchPlayers().size() != 1) {
-                return;
+                continue;
             }
 
             if (match.isNullified()) {
@@ -118,8 +127,8 @@ public class EloRecalculation {
                 performedResets.add(loserResets.get(0));
             }
 
-            EngineRankedStatisticData winnerStats = winnerProfile.getRankedStatistics().get(match.getKit().getName());
-            EngineRankedStatisticData loserStats = loserProfile.getRankedStatistics().get(match.getKit().getName());
+            EngineRankedStatisticData winnerStats = winnerProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new EngineRankedStatisticData());
+            EngineRankedStatisticData loserStats = loserProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new EngineRankedStatisticData());
 
             int winnerElo = winnerStats.getElo();
             int loserElo = loserStats.getElo();
@@ -166,8 +175,11 @@ public class EloRecalculation {
         }
 
         for (EngineProfileData profile : profiles) {
-            Collection<String> matches = profile.getPlayedMatches().stream().map(UUID::toString).toList();
-            List<EngineMatch> matchList = matchCollection.find(EngineMatch.class, Filters.in("_id", matches)).collectList().block();
+            String uniqueId = profile.getUniqueId().toString();
+            List<EngineMatch> matchList = matchCollection.find(EngineMatch.class, Filters.or(
+                    Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
+                    Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
+            )).collectList().block();
             if (matchList == null) {
                 matchList = new ArrayList<>();
             }
