@@ -1,7 +1,9 @@
 package fr.akiramc.practice.leaderboard;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.effect.entity.FakeEntity;
 import fr.akiramc.bukkit.effect.entity.defaults.HumanFakeEntity;
+import fr.akiramc.bukkit.effect.entity.handler.FakeEntityInteractionHandler;
 import fr.akiramc.bukkit.hologram.Hologram;
 import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.TextLine;
@@ -10,6 +12,7 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.profile.data.statistics.EloRank;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
 public class LeaderboardFakeEntity {
     private final PracticeEngine practiceEngine;
@@ -48,5 +51,12 @@ public class LeaderboardFakeEntity {
                     .build();
         }
         ((TextLine) hologram.getLine(1)).setText(data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor() + data.getElo() + "§8)");
+
+        fakeEntity.setInteractionHandler(new FakeEntityInteractionHandler() {
+            @Override
+            public void onInteract(FakeEntity fakeEntity, Player player, boolean b) {
+                player.performCommand("stats " + data.getUsername());
+            }
+        });
     }
 }
