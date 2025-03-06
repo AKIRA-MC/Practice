@@ -279,8 +279,8 @@ public class EngineMatchHandler implements MatchHandler {
         double expectedOutcome = 1.0 / (1 + Math.pow(10, (double) (loserElo - winnerElo) / 400));
         int changes = (int) Math.round(k * (1 - expectedOutcome));
 
-        if (changes >= 30) {
-            changes = 30;
+        if (changes >= 31) {
+            changes = 31;
         }
         return changes == 0 ? 1 : changes;
     }

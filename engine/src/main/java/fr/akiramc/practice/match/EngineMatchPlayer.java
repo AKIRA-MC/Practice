@@ -3,8 +3,8 @@ package fr.akiramc.practice.match;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
-import fr.akiramc.practice.Practice;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.utils.Base64Inventory;
@@ -35,6 +35,9 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
     private transient final EngineOfflinePlayerData offlinePlayerData = new EngineOfflinePlayerData();
     private transient long lastPearl = System.currentTimeMillis();
+
+    private MatchKit bannedKit = null;
+    private MatchKit selectedKit = null;
 
     private String name;
     private UUID uniqueId;
@@ -108,6 +111,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeLong(uniqueId.getMostSignificantBits());
         output.writeLong(uniqueId.getLeastSignificantBits());
 
+        output.writeInt(selectedKit == null ? -1 : selectedKit.ordinal());
         output.writeInt(hits);
         output.writeInt(blockedHits);
         output.writeInt(criticalHits);
@@ -147,6 +151,8 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.name = ObjectDataHelper.readString(input);
         this.uniqueId = new UUID(input.readLong(), input.readLong());
 
+        int selectedKitOrdinal = input.readInt();
+        this.selectedKit = selectedKitOrdinal == -1 ? null : MatchKit.values()[selectedKitOrdinal];
         this.hits = input.readInt();
         this.blockedHits = input.readInt();
         this.criticalHits = input.readInt();

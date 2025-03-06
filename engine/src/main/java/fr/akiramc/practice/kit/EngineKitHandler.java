@@ -6,6 +6,8 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.collection.KitCollection;
 import fr.akiramc.practice.kit.command.KitCommand;
 import fr.akiramc.practice.kit.command.types.KitType;
+import fr.akiramc.practice.kit.command.types.MatchKitType;
+import fr.akiramc.practice.match.kits.MatchKit;
 
 import java.util.*;
 
@@ -25,10 +27,11 @@ public class EngineKitHandler implements KitHandler {
             return;
         }
 
-        kits.forEach(kit -> this.kits.put(kit.getName(), kit));
+        kits.forEach(kit -> this.kits.put(kit.getName(false), kit));
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new KitType(this), Kit.class);
+        commandHandler.registerType(new MatchKitType(this), MatchKit.class);
         commandHandler.registerCommandWithSubCommands(new KitCommand(practiceEngine, this));
     }
 
@@ -39,7 +42,12 @@ public class EngineKitHandler implements KitHandler {
 
     @Override
     public EngineKit getKit(String name) {
-        return this.kits.get(name);
+        for (String s : kits.keySet()) {
+            if (s.equalsIgnoreCase(name)) {
+                return kits.get(s);
+            }
+        }
+        return null;
     }
 
     @Override

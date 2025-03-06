@@ -77,16 +77,12 @@ public class PracticeStatsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i = 0; i < 9 * 3; i++) {
-            buttons.put(i, new GlassButton());
+        for (int i = 0; i < 9 * 4; i++) {
+            buttons.put(i, new GlassButton(7));
         }
 
-        for (int i : new int[]{3, 5}) {
-            buttons.put(i, new GlassButton(0));
-        }
-
-        for (int i : new int[]{0, 8}) {
-            buttons.put(i, new GlassButton(15));
+        for (int i : new int[] {0, 1, 7, 8, 9, 17, 18, 26, 27, 28, 34, 35}) {
+            buttons.put(i, new GlassButton(5));
         }
 
         if (profileData != null) {
@@ -99,13 +95,19 @@ public class PracticeStatsMenu extends Menu {
                     i++;
                 }
             }
+            for (int j = i; j < 17; j++) {
+                buttons.put(j, new GlassButton(8));
+            }
 
-            buttons.put(i++, new GlassButton(8));
+            i = 19;
             for (Kit kit : season.getKits()) {
                 if (!kit.isRanked()) {
                     buttons.put(i, new KitButton(kit));
                     i++;
                 }
+            }
+            for (int j = i; j < 26; j++) {
+                buttons.put(j, new GlassButton(8));
             }
         }
 
@@ -130,17 +132,21 @@ public class PracticeStatsMenu extends Menu {
             }
             double winRate = profileData.getGlobalWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
-            return new ItemBuilder(Material.ITEM_FRAME).setName("§6§lGlobal").setLore(
-                    "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
-                    "§8▪ §7ELO: " + globalRank.getColor() + globalElo,
-                    "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
+
+            ChatColor rankColor = globalRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : globalRank.getColor();
+            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+
+            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(
+                     "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
+                    rankColor + "▪ §7ELO: " + globalRank.getColor() + globalElo,
+                    highestRankColor + "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8▪ §7Matches: §e" + profileData.getGlobalMatches(),
-                    "§8▪ §7Victoires: §e" + profileData.getGlobalWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
+                    "§e▪ §7Matches: §e" + profileData.getGlobalMatches(),
+                    "§e▪ §7Victoires: §e" + profileData.getGlobalWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                     " ",
-                    "§8▪ §7Winstreak: §b" + profileData.getGlobalWinStreak(),
-                    "§8▪ §7Highest: §b" + profileData.getGlobalHighestWinStreak(),
-                    "§8▪ §7Playtime: §a" + profileData.getPlayTimeFormatted(),
+                    "§b▪ §7Winstreak: §b" + profileData.getGlobalWinStreak(),
+                    "§b▪ §7Highest: §b" + profileData.getGlobalHighestWinStreak(),
+                    "§a▪ §7Playtime: §a" + profileData.getPlayTimeFormatted(),
                     " ",
                     "§6§l» §eHistorique de parties"
             ).toItemStack();
@@ -173,16 +179,20 @@ public class PracticeStatsMenu extends Menu {
             }
             double winRate = stats.getWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
+
+            ChatColor rankColor = rank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : rank.getColor();
+            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+
             return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(
                     "§8▪ §7Ranking: §f" + profileData.getRanking(kit),
-                    "§8▪ §7ELO: " + rank.getColor() + elo,
-                    "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
+                    rankColor + "▪ §7ELO: " + rank.getColor() + elo,
+                    highestRankColor + "▪ §7Highest: " + highestRank.getColor() + highestElo,
                     " ",
-                    "§8▪ §7Matches: §e" + stats.getMatches(),
-                    "§8▪ §7Victoires: §e" + stats.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
+                    "§e▪ §7Matches: §e" + stats.getMatches(),
+                    "§e▪ §7Victoires: §e" + stats.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                     " ",
-                    "§8▪ §7Winstreak: §b" + stats.getWinStreak(),
-                    "§8▪ §7Highest: §b" + stats.getHighestWinStreak(),
+                    "§b▪ §7Winstreak: §b" + stats.getWinStreak(),
+                    "§b▪ §7Highest: §b" + stats.getHighestWinStreak(),
                     " ",
                     "§6§l» §eHistorique de parties"
             ).hideItemFlags().toItemStack();

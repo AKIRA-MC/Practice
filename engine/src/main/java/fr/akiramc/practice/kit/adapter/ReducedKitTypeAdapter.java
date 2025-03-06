@@ -25,7 +25,7 @@ public class ReducedKitTypeAdapter implements JsonSerializer<EngineKit>, JsonDes
     public JsonElement serialize(EngineKit engineKit, Type type, JsonSerializationContext jsonSerializationContext) {
         JsonObject jsonObject = new JsonObject();
 
-        jsonObject.addProperty("name", engineKit.getName());
+        jsonObject.addProperty("name", engineKit.getName(false));
 
         return jsonObject;
     }

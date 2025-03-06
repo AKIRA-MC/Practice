@@ -22,8 +22,12 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i = 0; i < 9 * 3; i++) {
+        for (int i = 0; i < 9 * 4; i++) {
             buttons.put(i, new GlassButton(7));
+        }
+
+        for (int i : new int[] {0, 1, 7, 8, 9, 17, 18, 26, 27, 28, 34, 35}) {
+            buttons.put(i, new GlassButton(5));
         }
         
         Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
@@ -34,12 +38,19 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
                 i++;
             }
         }
-        buttons.put(i++, new GlassButton(8));
+        for (int j = i; j < 17; j++) {
+            buttons.put(j, new GlassButton(8));
+        }
+
+        i = 19;
         for (Kit kit : season.getKits()) {
             if (!kit.isRanked()) {
                 buttons.put(i, new KitButton(practiceEngine, RankedKitMenu.this, kit));
                 i++;
             }
+        }
+        for (int j = i; j < 26; j++) {
+            buttons.put(j, new GlassButton(8));
         }
         return buttons;
     }

@@ -11,6 +11,7 @@ import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.data.MatchInteractionData;
+import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.match.task.ReplayTask;
 import fr.akiramc.practice.profile.EngineProfileHandler;
@@ -86,6 +87,12 @@ public class EngineMatch implements Match, DataSerializable {
 
     private transient MatchReplay replayProcess = null;
 
+    private boolean specialKits = false;
+
+    private boolean selectedBans = false;
+    private boolean selectedPicks = false;
+    private final List<MatchKit> bannedKits = new ArrayList<>();
+
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
     }
@@ -101,6 +108,10 @@ public class EngineMatch implements Match, DataSerializable {
         this.matchTask = new MatchTask(practiceEngine, this);
         this.replay = new Replay(getUniqueId(), this);
         this.replayTask = new ReplayTask(practiceEngine, this, replay);
+
+        if (!kit.getKits().isEmpty()) {
+            specialKits = true;
+        }
     }
 
     @Override
@@ -108,7 +119,7 @@ public class EngineMatch implements Match, DataSerializable {
         output.writeLong(uniqueId.getMostSignificantBits());
         output.writeLong(uniqueId.getLeastSignificantBits());
 
-        ObjectDataHelper.writeString(output, kit.getName());
+        ObjectDataHelper.writeString(output, kit.getName(false));
         ObjectDataHelper.writeString(output, arena == null ? "$unknown" : arena.getName());
 
         teamA.writeData(output);
@@ -390,7 +401,8 @@ public class EngineMatch implements Match, DataSerializable {
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
                         "(-" + eloChanges + ")" : "";
                 this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + winnerEloString + " §fa gagné le match contre §c" +
-                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.", CC.AKIRA_PREFIX));
+                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.",
+                        CC.AKIRA_PREFIX));
             }
 
             practiceEngine.getMatchHandler().saveMatch(this);

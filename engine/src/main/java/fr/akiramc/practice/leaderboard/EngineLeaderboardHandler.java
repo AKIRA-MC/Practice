@@ -7,7 +7,6 @@ import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.Line;
 import fr.akiramc.bukkit.hologram.line.SpacerLine;
 import fr.akiramc.bukkit.hologram.line.TextLine;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.leaderboard.command.LeaderboardCommand;
@@ -52,12 +51,12 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         commandHandler.registerCommands(new LeaderboardCommand(practiceEngine, this));
 
         World world = practiceEngine.getServerHandler().getWorld();
-        this.leaderboardsLocation = new Location(world, 15.5, 99.5, 12.5);
-        this.teleportLeaderboardsLocation = new Location(world, 11.5, 99, 12.5, -90, 0);
+        this.leaderboardsLocation = new Location(world, 14.5, 164.5, 13);
+        this.teleportLeaderboardsLocation = new Location(world, 10.5, 164, 13, -90, 0);
 
-        this.firstLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 0.5, 100.5, 29.5, -180, 0));
-        this.secondLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, -1.5, 100, 29.5, -180, 0));
-        this.thirdLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 2.5, 100, 29.5, -180, 0));
+        this.firstLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 0.5, 166.5, 31.5, -180, 0));
+        this.secondLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, -1.5, 166, 31.5, -180, 0));
+        this.thirdLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 2.5, 166, 31.5, -180, 0));
 
         this.updateLeaderboards();
         practiceEngine.getExecutorService().scheduleAtFixedRate(this::updateLeaderboards, 0, 10, TimeUnit.SECONDS);

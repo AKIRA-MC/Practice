@@ -331,4 +331,15 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             event.setCancelled(true);
         }
     }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile != null && !profile.isPlaying()) {
+            if (event.getTo().getBlockY() <= 0) {
+                profile.teleportToSpawn();
+            }
+        }
+    }
 }

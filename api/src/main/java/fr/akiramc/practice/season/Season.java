@@ -11,9 +11,11 @@ public enum Season {
             "UHC",
             "FinalUHC",
             "CaveUHC",
-            "HG",
-            "NetherUHC"
-    ), 1695402000000L, 1739498400000L);
+            "HG-Simulator",
+            "Archer",
+            "SkyWars",
+            "Random"
+    ), 1695402000000L, 1745157600000L);
 
     private final int id;
     private final String name;

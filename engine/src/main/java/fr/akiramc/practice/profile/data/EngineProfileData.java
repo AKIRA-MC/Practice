@@ -304,6 +304,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         for (EngineRankedStatisticData stats : this.rankedStatistics.values()) {
             stats.setElo(1400);
+            stats.setHighestElo(1400);
             stats.setMatches(0);
             stats.setWins(0);
             stats.setWinStreak(0);

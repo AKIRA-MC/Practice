@@ -6,6 +6,7 @@ import fr.akiramc.practice.PracticeEngine;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
+import org.bukkit.Material;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -88,9 +89,9 @@ public class EngineArenaPosition implements ArenaPosition {
     private int getHighestYAt(int x, int y) {
         int defaultY = this.center.getBlockY();
 
-        for (int i = defaultY + 10; i > defaultY - 10; i--) {
+        for (int i = defaultY + 15; i > defaultY - 25; i--) {
             Location location = new Location(this.center.getWorld(), x, i, y);
-            if (location.getBlock().getType().isSolid()) {
+            if (location.getBlock().getType().isSolid() && location.getBlock().getType() != Material.BARRIER) {
                 return i;
             }
         }

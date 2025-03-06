@@ -11,6 +11,8 @@ import fr.akiramc.practice.kit.menu.EditKitMenu;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.match.kits.menu.MatchBanKitMenu;
+import fr.akiramc.practice.match.kits.menu.MatchPickKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
@@ -115,14 +117,29 @@ public class MatchTask extends BukkitRunnable {
     @Override
     public void run() {
         if (!match.isStarted()) {
+            boolean specialKits = match.isSpecialKits() && (!match.isSelectedBans() || !match.isSelectedPicks());
+
             for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
                 Player player = matchPlayer.getPlayer();
 
                 if (player != null) {
-                    if (match.getStartTimer() != 0) {
-                        player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
+                    if (!specialKits) {
+                        if (match.getStartTimer() != 0) {
+                            player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
+                        }
+                        Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
+                    } else if (match.getStartTimer() == 5) {
+                        if (match.isSelectedBans()) {
+                            player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §6pick§f.", CC.AKIRA_PREFIX));
+                        }
+
+                        if (!match.isSelectedBans()) {
+                            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 2f);
+                            player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §cban§f.", CC.AKIRA_PREFIX));
+                            BukkitAPI.getMenuHandler().openMenu(player, new MatchBanKitMenu(match, (EngineMatchPlayer) matchPlayer));
+                        }
                     }
-                    Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
+
                     if (match.getStartTimer() <= 3) {
                         player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1.0F, 1.0F);
                     }
@@ -130,6 +147,38 @@ public class MatchTask extends BukkitRunnable {
             }
 
             if (match.getStartTimer() == 0) {
+                if (specialKits) {
+                    if (match.isSelectedBans()) {
+                        match.setStartTimer(3);
+                        match.setSelectedPicks(true);
+
+                        for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                            Player player = matchPlayer.getPlayer();
+                            if (player != null) {
+                                player.closeInventory();
+                            }
+                        }
+                        run();
+                    } else {
+                        for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                            if (engineMatchPlayer.getBannedKit() != null) {
+                                match.getBannedKits().add(engineMatchPlayer.getBannedKit());
+                            }
+
+                            Player player = matchPlayer.getPlayer();
+                            if (player != null) {
+                                BukkitAPI.getMenuHandler().openMenu(player, new MatchPickKitMenu(match, (EngineMatchPlayer) matchPlayer));
+                                player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 2f);
+                            }
+                        }
+
+                        match.setStartTimer(4);
+                        match.setSelectedBans(true);
+                    }
+                    return;
+                }
+
                 practiceEngine.getExecutorService().execute(match::start);
                 return;
             }

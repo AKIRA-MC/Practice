@@ -54,7 +54,7 @@ public class EngineServerHandler implements ServerHandler {
         this.arenasWorld = new WorldCreator("arenas").createWorld();
         this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 100.0, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 166, 0.5, 0, 0);
 
         this.loadWorldSettings();
         this.registerAddons();
@@ -144,7 +144,7 @@ public class EngineServerHandler implements ServerHandler {
                 return new Button() {
                     @Override
                     public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Heads.LANTERN_2.createItemStack(player)).setName("§3§lRetour au Centre").setLore(
+                        return new ItemBuilder(Heads.HOUSE_TOY.createItemStack(player)).setName("§3§lRetour au Centre").setLore(
                                 "§7Permet de retourner au",
                                 "§7centre de la §acarte§f.",
                                 " ",

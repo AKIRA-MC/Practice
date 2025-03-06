@@ -86,4 +86,12 @@ public interface PracticeProfile {
     int getClicksPerSecond();
 
     int getPing();
+
+    boolean isSouping();
+
+    void setSouping(boolean souping);
+
+    long getLastSoupTime();
+
+    void setLastSoupTime(long time);
 }

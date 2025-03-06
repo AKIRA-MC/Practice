@@ -61,6 +61,6 @@ public class EngineArenaHandler implements ArenaHandler {
     @Override
     public EngineArena getRandomArena(Kit kit) {
         List<Arena> validArenas = this.arenas.values().stream().filter(arena -> arena.getKits().contains(kit) && arena.getFreePosition() != null).toList();
-        return (EngineArena) validArenas.get(RANDOM.nextInt(validArenas.size()));
+        return validArenas.isEmpty() ? null : (EngineArena) validArenas.get(RANDOM.nextInt(validArenas.size()));
     }
 }

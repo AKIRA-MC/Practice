@@ -63,7 +63,7 @@ public class SpectatorCommand {
         targetMatch.addSpectator(practiceProfile);
     }
 
-    @Command(names = "matches")
+    @Command(names = {"matches", "currentmatches"})
     public void matchesCommand(Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
         if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {

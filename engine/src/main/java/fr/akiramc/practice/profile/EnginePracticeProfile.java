@@ -66,10 +66,18 @@ public class EnginePracticeProfile implements PracticeProfile {
     private ItemStack[] latestArmor = new ItemStack[4];
     private ItemStack latestItem = new ItemStack(Material.AIR);
 
+    private boolean souping = false;
+    private long lastSoupTime = -1L;
+
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
+    }
+
+    @Override
+    public boolean isSouping() {
+        return System.currentTimeMillis() - lastSoupTime <= 500 && souping;
     }
 
     @Override
@@ -211,6 +219,7 @@ public class EnginePracticeProfile implements PracticeProfile {
 
         showLeaderboard();
         player.teleport(practiceEngine.getServerHandler().getSpawnLocation());
+        ((CraftPlayer) player).getHandle().getDataWatcher().watch(9, (byte) 0);
     }
 
     @Override

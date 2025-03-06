@@ -58,8 +58,8 @@ public class Replay {
             Field field = actions.getClass().getDeclaredField(action.getFieldName());
             field.setAccessible(true);
             field.set(actions, data);
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            // ignore
         }
     }
 }

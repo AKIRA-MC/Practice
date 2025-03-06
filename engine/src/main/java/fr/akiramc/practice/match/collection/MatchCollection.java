@@ -63,7 +63,7 @@ public class MatchCollection extends MongoCollection {
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
                 ),
-                kit != null ? Filters.eq("kit.name", kit.getName()) : Filters.empty(),
+                kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
                 ranked ? Filters.eq("ranked", true) : Filters.empty(),
                 playerSearch != null ? Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.regex("name", playerSearch, "i")),
@@ -81,7 +81,7 @@ public class MatchCollection extends MongoCollection {
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
                 ),
-                kit != null ? Filters.eq("kit.name", kit.getName()) : Filters.empty(),
+                kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
                 ranked ? Filters.eq("ranked", true) : Filters.empty(),
                 playerSearch != null ? Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.regex("name", playerSearch, "i")),
@@ -103,7 +103,7 @@ public class MatchCollection extends MongoCollection {
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerB.toString())),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerB.toString()))
                 ),
-                kit != null ? Filters.eq("kit.name", kit.getName()) : Filters.empty(),
+                kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
                 Filters.eq("ranked", true)
         );
 

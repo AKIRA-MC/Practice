@@ -4,8 +4,12 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Map;
+
 public interface Kit {
     String getName();
+
+    String getName(boolean reduced);
 
     void setName(String name);
 
@@ -60,4 +64,10 @@ public interface Kit {
     boolean isQueue();
 
     void setQueue(boolean queue);
+
+    int getPosition();
+
+    void setPosition(int position);
+
+    Map<Material, Double> getCustomDamages();
 }

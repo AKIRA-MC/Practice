@@ -8,6 +8,7 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.EngineKitHandler;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.shared.mongo.MongoCollection;
@@ -34,7 +35,8 @@ public class KitCommand {
         player.sendMessage(CC.prefix("Il y a un total de §a" + kits.size() + " §fkits.", CC.AKIRA_PREFIX));
         player.sendMessage(" ");
         for (Kit kit : kits) {
-            player.sendMessage(CC.prefix("§e" + kit.getName(), CC.AKIRA_PREFIX));
+            boolean valid = kit.getPosition() != -1;
+            player.sendMessage(CC.prefix("§e" + kit.getName(), CC.AKIRA_PREFIX + " " + (valid ? "§a✔" : "§c✗")));
         }
         player.sendMessage("§7§m-----------------------------------");
     }
@@ -193,5 +195,61 @@ public class KitCommand {
         kitHandler.saveKit(kit);
 
         player.sendMessage(CC.prefix("La valeur de la tête du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "setposition", description = "Change la position d'un kit", weight = RankWeight.ADMIN)
+    public void setPosition(Player player, @Param(name = "name") Kit kit, @Param(name = "position") int position) {
+        kit.setPosition(position);
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("La position du kit §e" + kit.getName() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "setcustomdamage", description = "Change les dégâts d'un kit", weight = RankWeight.ADMIN)
+    public void setCustomDamage(Player player, @Param(name = "name") Kit kit, @Param(name = "item") Material item, @Param(name = "damage") double damage) {
+        kit.getCustomDamages().put(item, damage);
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Les dégâts de l'item §e" + item.name() + " §fa été changée avec §asuccès§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "removecustomdamage", description = "Supprime les dégâts d'un kit", weight = RankWeight.ADMIN)
+    public void removeCustomDamage(Player player, @Param(name = "name") Kit kit, @Param(name = "item") Material item) {
+        kit.getCustomDamages().remove(item);
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Les dégâts de l'item §e" + item.name() + " §font été supprimés avec §asuccès§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "getkits", description = "Récupérer la liste de kits", weight = RankWeight.ADMIN)
+    public void getKits(Player player, @Param(name = "name") Kit kit) {
+        EngineKit engineKit = (EngineKit) kit;
+
+        player.sendMessage("§7§m-----------------------------------");
+        player.sendMessage(CC.prefix("§a" + engineKit.getKits().size() + " §fkits associés à §e" + engineKit.getName(), CC.AKIRA_PREFIX));
+        player.sendMessage(" ");
+        for (MatchKit matchKit : engineKit.getKits()) {
+            player.sendMessage(CC.prefix("§e" + matchKit.getName(), CC.AKIRA_PREFIX));
+        }
+
+        player.sendMessage("§7§m-----------------------------------");
+    }
+
+    @SubCommand(names = "addkit", description = "Ajouter un kit à un kit", weight = RankWeight.ADMIN)
+    public void addKit(Player player, @Param(name = "name") Kit kit, @Param(name = "matchKit") MatchKit matchKit) {
+        EngineKit engineKit = (EngineKit) kit;
+        engineKit.getKits().add(matchKit);
+        kitHandler.saveKit(engineKit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + matchKit.getName() + " §fa été ajouté au kit §e" + engineKit.getName() + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "removekit", description = "Supprimer un kit d'un kit", weight = RankWeight.ADMIN)
+    public void removeKit(Player player, @Param(name = "name") Kit kit, @Param(name = "matchKit") MatchKit matchKit) {
+        EngineKit engineKit = (EngineKit) kit;
+        engineKit.getKits().remove(matchKit);
+        kitHandler.saveKit(engineKit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + matchKit.getName() + " §fa été supprimé du kit §e" + engineKit.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 }

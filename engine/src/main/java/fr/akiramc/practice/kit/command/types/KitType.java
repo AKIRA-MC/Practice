@@ -32,8 +32,8 @@ public class KitType implements PType<Kit> {
         List<String> completions = new ArrayList<>();
 
         for (Kit kit : kitHandler.getKits()) {
-            if (kit.getName().toLowerCase().startsWith(source.toLowerCase())) {
-                completions.add(kit.getName());
+            if (kit.getName(false).toLowerCase().startsWith(source.toLowerCase())) {
+                completions.add(kit.getName(false));
             }
         }
 

@@ -87,17 +87,21 @@ public class ListLeaderboardMenu extends PaginatedMenu {
             }
             double winRate = leaderboardData.getWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
+
+            ChatColor rankColor = eloRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : eloRank.getColor();
+            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+
             return new ItemBuilder(Material.SKULL_ITEM).setSkullOwner(leaderboardData.getUsername()).setDurability(SkullType.PLAYER.ordinal())
                     .setName(leaderboardData.getPrefix() + leaderboardData.getUsername()).setLore(
                             "§8▪ §7Ranking: §f" + i,
-                            "§8▪ §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
-                            "§8▪ §7Highest: " + highestRank.getColor() + leaderboardData.getHighestElo(),
+                            rankColor + "▪ §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
+                            highestRankColor + "▪ §7Highest: " + highestRank.getColor() + leaderboardData.getHighestElo(),
                             " ",
-                            "§8▪ §7Matches: §e" + leaderboardData.getMatches(),
-                            "§8▪ §7Victoires: §e" + leaderboardData.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
+                            "§e▪ §7Matches: §e" + leaderboardData.getMatches(),
+                            "§e▪ §7Victoires: §e" + leaderboardData.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
                             " ",
-                            "§8▪ §7Winstreak: §b" + leaderboardData.getWinStreak(),
-                            "§8▪ §7Highest: §b" + leaderboardData.getHighestWinStreak(),
+                            "§b▪ §7Winstreak: §b" + leaderboardData.getWinStreak(),
+                            "§b▪ §7Highest: §b" + leaderboardData.getHighestWinStreak(),
                             " ",
                             "§6§l» §eOuvrir les stats"
                     ).toItemStack();

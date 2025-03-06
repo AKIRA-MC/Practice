@@ -3,11 +3,17 @@ package fr.akiramc.practice.kit;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.kits.MatchKit;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @Getter
 @Setter
@@ -31,6 +37,12 @@ public class EngineKit implements Kit {
     private boolean showHealth = false;
     private ItemStack[] items = new ItemStack[36];
     private ItemStack[] armor = new ItemStack[4];
+
+    private int position = -1;
+
+    private final Map<Material, Double> customDamages = new HashMap<>();
+
+    private final List<MatchKit> kits = new ArrayList<>();
 
     public EngineKit() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -60,5 +72,15 @@ public class EngineKit implements Kit {
                 .filter(match -> match.getKit().equals(this))
                 .mapToInt(match -> match.getMatchPlayers().size())
                 .sum();
+    }
+
+    @Override
+    public String getName() {
+        return getName(true);
+    }
+
+    @Override
+    public String getName(boolean replace) {
+        return replace ? name.replace("-", " ") : name;
     }
 }

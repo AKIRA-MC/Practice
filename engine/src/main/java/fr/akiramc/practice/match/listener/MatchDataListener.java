@@ -100,15 +100,6 @@ public class MatchDataListener implements Listener {
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
         if (event.getEntity() instanceof EnderPearl) {
-            if (matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN > System.currentTimeMillis()) {
-                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN - System.currentTimeMillis()) / 1000);
-
-                event.setCancelled(true);
-                player.getInventory().addItem(new ItemStack(Material.ENDER_PEARL));
-                player.sendMessage(CC.prefix("§cVous êtes en cooldown de " + (remainingSeconds + 1) + " secondes.", CC.AKIRA_PREFIX));
-                return;
-            }
-
             matchPlayer.setLastPearl(System.currentTimeMillis());
         }
     }

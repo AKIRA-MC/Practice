@@ -17,12 +17,14 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.action.ReplayAction;
-import fr.akiramc.practice.replay.action.list.*;
+import fr.akiramc.practice.replay.action.list.BlockUpdateAction;
+import fr.akiramc.practice.replay.action.list.PlayerCustomAction;
+import fr.akiramc.practice.replay.action.list.PlayerProjectileAction;
+import fr.akiramc.practice.replay.action.list.PlayerSwingAction;
 import fr.akiramc.practice.replay.action.list.block.BlockAction;
 import fr.akiramc.practice.replay.action.list.block.GlobalAction;
 import fr.akiramc.practice.utils.Metadata;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.server.v1_8_R3.BlockLadder;
 import net.minecraft.server.v1_8_R3.EntityPotion;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -40,9 +42,7 @@ import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.player.*;
 import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.material.Bed;
-import org.bukkit.material.MaterialData;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -70,6 +70,19 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
                 }
             }, 1);
 
+        }
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageByEntityEvent event) {
+        if (event.getDamager() instanceof Player damager) {
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(damager.getUniqueId());
+            Match match = practiceProfile.getMatch();
+            Material inHand = damager.getItemInHand().getType();
+
+            if (match != null && match.getKit().getCustomDamages().containsKey(inHand)) {
+                event.setDamage(EntityDamageEvent.DamageModifier.BASE, event.getDamage(EntityDamageEvent.DamageModifier.BASE) * match.getKit().getCustomDamages().get(inHand));
+            }
         }
     }
 
@@ -153,16 +166,23 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             }
 
             if (practiceProfile.getMatch() != null) {
-                Bukkit.getScheduler().runTask(practiceEngine, () -> {
-                    if (player.getItemInHand().getType() == Material.MUSHROOM_SOUP) {
-                        if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
-                            return;
-                        }
+                ItemStack itemStack = player.getItemInHand();
+                int slot = player.getInventory().getHeldItemSlot();
+                if (itemStack == null || itemStack.getType() != Material.MUSHROOM_SOUP || practiceProfile.isSouping()) {
+                    return;
+                }
 
-                        event.setCancelled(true);
-                        player.setItemInHand(new ItemStack(Material.BOWL));
-                        player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+                practiceProfile.setSouping(true);
+                practiceProfile.setLastSoupTime(System.currentTimeMillis());
+                Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                    if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
+                        return;
                     }
+
+                    event.setCancelled(true);
+                    player.getInventory().setItem(slot, new ItemStack(Material.BOWL));
+                    player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+                    practiceProfile.setSouping(false);
                 });
             }
 
@@ -190,7 +210,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             Location actualLocation = location.getBlock().getRelative(blockFace).getLocation();
             Match match = practiceProfile.getMatch();
             if (match != null && match.getArena().getMaxHeight() != 0 && player.getItemInHand().getType().isSolid()) {
-                match.getPosition().getHighestY(new Location(actualLocation.getWorld(), actualLocation.getX(), 100, actualLocation.getZ()));
+                match.getPosition().getHighestY(new Location(actualLocation.getWorld(), actualLocation.getBlockX(), 100,
+                        actualLocation.getBlockZ()));
             }
         }
 
@@ -540,7 +561,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
         if (match != null && match.getArena().getMaxHeight() > 0) {
             Location location = event.getBlock().getLocation();
-            int highestY = match.getPosition().getHighestY(new Location(location.getWorld(), location.getX(), 100, location.getZ()));
+            int highestY = match.getPosition().getHighestY(new Location(location.getWorld(), location.getBlockX(), 100,
+                    location.getBlockZ()));
             if (location.getY() > highestY + match.getArena().getMaxHeight()) {
                 event.setCancelled(true);
                 player.sendMessage(CC.prefix("§cVous avez atteint la hauteur maximale de la map.", CC.AKIRA_PREFIX));
@@ -710,8 +732,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             double fullPlayerHealth = player.getHealth() + ((CraftPlayer) player).getHandle().getAbsorptionHearts();
             fullPlayerHealth -= event.getFinalDamage();
             if (fullPlayerHealth > 0) {
-                shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
-                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
+                //shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
+                //        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
             }
         }
     }
