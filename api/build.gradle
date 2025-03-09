@@ -1,6 +1,6 @@
 dependencies {
     compileOnly "fr.akiramc:spigot-api:1.8.8"
     compileOnly "fr.akiramc:paper:1.8.8"
-    compileOnly "fr.akiramc:shared-api:2.0.0"
-    compileOnly "fr.akiramc:bukkit-api:2.0.0"
+    compileOnly "fr.akiramc:shared-api:2.1.0"
+    compileOnly "fr.akiramc:bukkit-api:2.1.0"
 }
