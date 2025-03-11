@@ -50,7 +50,7 @@ akiraPublish {
 subprojects {
     apply plugin: 'idea'
     apply plugin: 'java'
-    apply plugin: 'com.github.johnrengelman.shadow'
+    apply plugin: 'com.gradleup.shadow'
     apply plugin: 'com.netflix.nebula.maven-publish'
 
     publishing {

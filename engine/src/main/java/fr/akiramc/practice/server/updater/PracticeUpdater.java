@@ -18,7 +18,7 @@ public class PracticeUpdater implements ServerUpdater {
     @Override
     public ServerData updateServer() {
         return API.getServerHandler().createPracticeServerData(
-                getServerId(Bukkit.getPort()),
+                getServerId(Bukkit.getIp(), Bukkit.getPort()),
                 "Practice",
                 SERVER_ID,
                 ServerType.BUKKIT,
