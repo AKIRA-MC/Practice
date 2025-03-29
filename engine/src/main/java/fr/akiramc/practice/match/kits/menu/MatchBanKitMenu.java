@@ -112,6 +112,7 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
 
             if (!match) {
                 engineMatch.setStartTimer(0);
+                engineMatch.getMatchTask().setTicksLeft(0);
             }
         }
 

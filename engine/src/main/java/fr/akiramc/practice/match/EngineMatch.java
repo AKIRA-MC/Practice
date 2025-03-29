@@ -35,6 +35,7 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -237,10 +238,14 @@ public class EngineMatch implements Match, DataSerializable {
 
     private void setupTeam(EngineMatchTeam teamB, String teamBMessage) {
         for (MatchPlayer matchPlayer : teamB.getMatchPlayers()) {
+            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
             Player player = matchPlayer.getPlayer();
 
             if (player != null) {
                 SitUtil.sit(player, false);
+                if (engineMatchPlayer.getSelectedKit() != null) {
+                    engineMatchPlayer.getSelectedKit().getKit().onStart(matchPlayer, player);
+                }
                 player.sendMessage(CC.prefix(teamBMessage, CC.AKIRA_PREFIX));
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
             }
@@ -286,13 +291,6 @@ public class EngineMatch implements Match, DataSerializable {
         this.matchTask.cancel();
         this.replayTask.cancel();
 
-        for (MatchPlayer matchPlayer : this.matchPlayers) {
-            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
-            if (practiceProfile != null && this.equals(practiceProfile.getMatch())) {
-                practiceProfile.setMatch(null);
-            }
-        }
-
         for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();
             if (player != null && !matchPlayer.isDead()) {
@@ -301,6 +299,17 @@ public class EngineMatch implements Match, DataSerializable {
                 matchPlayer.setDeathHealth((int) player.getHealth());
                 matchPlayer.setFoodLevel(player.getFoodLevel());
                 matchPlayer.setPotionEffects(new ArrayList<>(player.getActivePotionEffects()));
+            }
+        }
+
+        for (MatchPlayer matchPlayer : this.matchPlayers) {
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
+            if (practiceProfile != null && this.equals(practiceProfile.getMatch())) {
+                practiceProfile.setMatch(null);
+
+                if (!matchPlayer.isDead()) {
+                    addSpectator(practiceProfile, true);
+                }
             }
         }
 
@@ -385,7 +394,7 @@ public class EngineMatch implements Match, DataSerializable {
             }
 
             if (isFFA) {
-                MatchPlayer winner = winningTeam.getAlivePlayers().get(0);
+                MatchPlayer winner = winningTeam.getAlivePlayers().getFirst();
                 this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match.", CC.AKIRA_PREFIX));
 
                 this.getTeamA().removeMatchPlayer(winner);
@@ -445,16 +454,18 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void broadcast(TextComponent text) {
+        List<UUID> alreadySent = new ArrayList<>();
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             Player player = matchPlayer.getPlayer();
             if (player != null) {
                 player.spigot().sendMessage(text);
+                alreadySent.add(matchPlayer.getUniqueId());
             }
         }
 
         for (PracticeProfile spectator : this.spectators) {
             Player player = spectator.getPlayer();
-            if (player != null) {
+            if (player != null && !alreadySent.contains(spectator.getUniqueId())) {
                 player.spigot().sendMessage(text);
             }
         }
@@ -489,6 +500,7 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer) {
+        List<UUID> alreadySent = new ArrayList<>();
         for (MatchPlayer otherMatchPlayer : this.matchPlayers) {
             MatchTeam team = otherMatchPlayer.getTeam();
 
@@ -498,11 +510,12 @@ public class EngineMatch implements Match, DataSerializable {
             }
 
             otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, matchPlayer.getTeam().equals(team) ? "§c" : "§a"));
+            alreadySent.add(otherMatchPlayer.getUniqueId());
         }
 
         for (PracticeProfile spectator : this.spectators) {
             Player otherPlayer = spectator.getPlayer();
-            if (otherPlayer == null) {
+            if (otherPlayer == null || alreadySent.contains(spectator.getUniqueId())) {
                 continue;
             }
 
@@ -530,22 +543,55 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void addSpectator(PracticeProfile spectator) {
+        addSpectator(spectator, false);
+    }
+
+    public void addSpectator(PracticeProfile spectator, boolean noAction) {
         Player player = spectator.getPlayer();
         if (player != null) {
             this.spectators.add(spectator);
             spectator.setSpectatingMatch(this);
 
+            player.setAllowFlight(true);
+            player.setFlying(true);
+
+            if (!noAction) {
+                boolean teleported = false;
+                for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+                    Player matchPlayerPlayer = matchPlayer.getPlayer();
+                    if (matchPlayerPlayer != null && !matchPlayer.isDead()) {
+                        player.teleport(matchPlayerPlayer);
+                        teleported = true;
+                        break;
+                    }
+                }
+
+                if (!teleported) {
+                    player.teleport(position.getCenter().clone().add(0, 1, 0));
+                }
+                spectator.refreshInventory();
+            } else {
+                spectator.getBukkitPlayer().clearInventory();
+                player.setFlySpeed(0.1f);
+            }
+
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player matchPlayerPlayer = matchPlayer.getPlayer();
-                if (matchPlayerPlayer != null) {
+                if (matchPlayerPlayer != null && !matchPlayer.isDead()) {
                     matchPlayerPlayer.hidePlayer(player);
                 }
             }
 
-            player.setAllowFlight(true);
-            player.setFlying(true);
-            player.teleport(position.getCenter().clone().add(0, 1, 0));
-            spectator.refreshInventory();
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                for (PracticeProfile practiceProfile : this.getSpectators()) {
+                    Player otherPlayer = practiceProfile.getPlayer();
+                    if (otherPlayer != null) {
+                        player.showPlayer(otherPlayer);
+                        otherPlayer.showPlayer(player);
+                    }
+                }
+            }, 1);
+
             spectator.clearQueues();
             spectator.setLastDuelUniqueId(null);
             spectator.setLastDuelKit(null);

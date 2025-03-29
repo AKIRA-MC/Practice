@@ -67,16 +67,21 @@ public interface AbstractKitMenu {
             ItemStack iconStack = kit.getIconStack(player);
             ItemBuilder itemBuilder = new ItemBuilder(iconStack).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
                     .setName("§6§l" + kit.getName()).setLore(lore);
-            ItemStack itemStack = itemBuilder.toItemStack();
+
             if (isInQueue && abstractKitMenu.isQueueMenu()) {
                 if (iconStack.getType() != Material.SKULL_ITEM) {
                     if (iconStack.getType() == Material.GOLDEN_APPLE) {
                         itemBuilder.setDurability((short) 1);
                     } else {
-                        itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
+                        // Add enchant but then specifically hide it for 1.7.10 clients
+                        itemBuilder.addEnchant(Enchantment.DURABILITY, 1).hideItemFlags();
                     }
                 }
 
+                // Convert to ItemStack after modifications
+                ItemStack itemStack = itemBuilder.toItemStack();
+
+                // Apply lunar glint tag
                 NBTTagCompound lunarTag = new NBTTagCompound();
                 lunarTag.setString("glint", "#00FFFF");
 
@@ -84,9 +89,12 @@ public interface AbstractKitMenu {
                 NBTTagCompound tag = (nmsItem.hasTag()) ? nmsItem.getTag() : new NBTTagCompound();
 
                 tag.set("lunar", lunarTag);
-                itemStack = CraftItemStack.asBukkitCopy(nmsItem);
+                nmsItem.setTag(tag);
+
+                return CraftItemStack.asBukkitCopy(nmsItem);
             }
-            return itemStack;
+
+            return itemBuilder.toItemStack();
         }
 
         private String formatLine(String line, int maxChar, int firstMaxChar, int margin) {

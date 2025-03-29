@@ -13,6 +13,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.match.command.MatchesCommands;
 import fr.akiramc.practice.match.command.SpectatorCommand;
+import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
@@ -94,6 +95,8 @@ public class EngineMatchHandler implements MatchHandler {
             }
             this.playersInQueue = queuePlayersSize;
         }, 0, 500, TimeUnit.MILLISECONDS);
+
+        MatchKit.initKits(practiceEngine);
     }
 
     @Override

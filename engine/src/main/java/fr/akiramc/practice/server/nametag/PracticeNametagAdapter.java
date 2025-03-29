@@ -92,7 +92,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
             Rank rank = profile.getDisplayRank();
 
             if (onlinePracticeProfile.isSpectating()) {
-                nametags.put(onlinePlayer.getName(), new BufferedNametag("-zz" + onlinePlayer.getUniqueId().toString().substring(0, 6), "§7§o",
+                nametags.put(onlinePlayer.getName(), new BufferedNametag("-zz", "§7§o",
                         "", true, true, onlinePlayer.getName()));
             } else {
                 String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() ? profile.getDisplayPrefix().substring(0, 2) :

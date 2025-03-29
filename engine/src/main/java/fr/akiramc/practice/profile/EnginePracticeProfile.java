@@ -139,7 +139,7 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         bukkitPlayer.clearInventory();
-        player.setGameMode(GameMode.ADVENTURE);
+        player.setGameMode(GameMode.SURVIVAL);
 
         ItemHandler itemHandler = practiceEngine.getItemHandler();
         for (PracticeItem item : itemHandler.getItems()) {

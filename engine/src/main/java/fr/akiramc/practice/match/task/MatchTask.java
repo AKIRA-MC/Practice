@@ -16,6 +16,7 @@ import fr.akiramc.practice.match.kits.menu.MatchPickKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -28,6 +29,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
+@Setter
 public class MatchTask extends BukkitRunnable {
     public static Map<Integer, String> NUMBER_FORMAT = Map.of(
             5, "§a➎",
@@ -42,6 +44,8 @@ public class MatchTask extends BukkitRunnable {
     private final EngineMatch match;
 
     private boolean hasEnderPearl = false;
+
+    private int ticksLeft = 20;
 
     public MatchTask(PracticeEngine practiceEngine, EngineMatch match) {
         this.practiceEngine = practiceEngine;
@@ -66,7 +70,7 @@ public class MatchTask extends BukkitRunnable {
         hasEnderPearl = Arrays.stream(match.getKit().getItems())
                 .anyMatch(itemStack -> itemStack != null && itemStack.getType().name().contains("ENDER_PEARL"));
 
-        this.runTaskTimer(practiceEngine, 0L, 20L);
+        this.runTaskTimer(practiceEngine, 0L, 1L);
     }
 
     private void initPlayer(MatchPlayer matchPlayer, Location toTeleport, List<ItemStack> enchantedItems) {
@@ -116,6 +120,11 @@ public class MatchTask extends BukkitRunnable {
 
     @Override
     public void run() {
+        if (ticksLeft-- > 0) {
+            return;
+        }
+
+        ticksLeft = 20;
         if (!match.isStarted()) {
             boolean specialKits = match.isSpecialKits() && (!match.isSelectedBans() || !match.isSelectedPicks());
 

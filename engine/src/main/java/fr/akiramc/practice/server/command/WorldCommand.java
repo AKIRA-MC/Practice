@@ -1,8 +1,15 @@
 package fr.akiramc.practice.server.command;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.util.Vector3i;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerBlockChange;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
+import fr.akiramc.bukkit.util.Cuboid;
+import fr.akiramc.bukkit.util.block.BlockLocation;
+import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.shared.rank.RankWeight;
@@ -10,6 +17,8 @@ import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 
@@ -19,6 +28,27 @@ import java.util.List;
 @MainCommand(names = "world", description = "Gestion des mondes", displayName = "Mondes", weight = RankWeight.ADMIN, helpCommand = "help")
 public class WorldCommand {
     private final PracticeEngine practiceEngine;
+
+    @SubCommand(names = "debugblocks", description = "Debug les blocs du monde", weight = RankWeight.ADMIN)
+    public void debugBlocks(Player player) {
+        List<Material> materials = List.of(Material.REDSTONE_BLOCK, Material.GOLD_BLOCK, Material.IRON_BLOCK, Material.COAL_BLOCK, Material.WOOD, Material.LOG,
+                Material.STAINED_GLASS);
+        Bukkit.getScheduler().runTaskTimer(practiceEngine, () -> {
+            BukkitAPI.getExecutorService().execute(() -> {
+                Cuboid cuboid = new Cuboid(player.getLocation().clone().add(-10, 5, -10), player.getLocation().clone().add(10, 5, 10));
+                for (BlockLocation blockLocation : cuboid.getBlockList()) {
+                    Location location = blockLocation.toLocation(player.getWorld());
+                    Material material = materials.get((int) (Math.random() * materials.size()));
+                    BlockUtils.setBlockInNativeDataPalette(location, material);
+
+                    Vector3i chunkPosition = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+                    int combinedId = (material.getId() << 4);
+                    WrapperPlayServerBlockChange blockChange = new WrapperPlayServerBlockChange(chunkPosition, combinedId);
+                    PacketEvents.getAPI().getPlayerManager().sendPacket(player, blockChange);
+                }
+            });
+        }, 0, 10);
+    }
 
     @SubCommand(names = "list", description = "Liste des mondes", weight = RankWeight.ADMIN)
     public void worldList(Player player) {

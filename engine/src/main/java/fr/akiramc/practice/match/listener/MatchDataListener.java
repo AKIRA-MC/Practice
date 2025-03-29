@@ -10,6 +10,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.action.ReplayAction;
 import fr.akiramc.practice.replay.action.list.PlayerDamageAction;
 import lombok.RequiredArgsConstructor;
+import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -29,6 +30,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffectType;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -100,7 +102,7 @@ public class MatchDataListener implements Listener {
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
         if (event.getEntity() instanceof EnderPearl) {
-            matchPlayer.setLastPearl(System.currentTimeMillis());
+            //matchPlayer.setLastPearl(System.currentTimeMillis());
         }
     }
 
@@ -129,7 +131,7 @@ public class MatchDataListener implements Listener {
                 return;
             }
 
-            matchPlayer.setLastPearl(System.currentTimeMillis());
+            //matchPlayer.setLastPearl(System.currentTimeMillis());
         }
     }
 
@@ -173,6 +175,7 @@ public class MatchDataListener implements Listener {
     }
 
     @EventHandler
+    @SneakyThrows
     public void onDamage(EntityDamageByEntityEvent event) {
         if (!(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof Player damager)) {
             return;
@@ -198,12 +201,18 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        matchPlayer.setCurrentCombo(0);
+        Field field = event.getClass().getDeclaredField("ghost");
+        field.setAccessible(true);
+        boolean ghost = (boolean) field.get(event);
+
         matchDamager.setDamageDealt(matchDamager.getDamageDealt() + (event.getFinalDamage() / 2D));
-        matchDamager.setHits(matchDamager.getHits() + 1);
-        matchDamager.setCurrentCombo(matchDamager.getCurrentCombo() + 1);
-        if (matchDamager.getCurrentCombo() > matchDamager.getLongestCombo()) {
-            matchDamager.setLongestCombo(matchDamager.getCurrentCombo());
+        if (!ghost) {
+            matchPlayer.setCurrentCombo(0);
+            matchDamager.setHits(matchDamager.getHits() + 1);
+            matchDamager.setCurrentCombo(matchDamager.getCurrentCombo() + 1);
+            if (matchDamager.getCurrentCombo() > matchDamager.getLongestCombo()) {
+                matchDamager.setLongestCombo(matchDamager.getCurrentCombo());
+            }
         }
 
         boolean criticalHit = damager.getFallDistance() > 0.0F && !damager.isOnGround()
