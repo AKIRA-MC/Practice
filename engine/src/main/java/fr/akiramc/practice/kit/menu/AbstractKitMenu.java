@@ -8,9 +8,7 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
-import net.minecraft.server.v1_8_R3.NBTTagCompound;
 import org.bukkit.Material;
-import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -79,19 +77,7 @@ public interface AbstractKitMenu {
                 }
 
                 // Convert to ItemStack after modifications
-                ItemStack itemStack = itemBuilder.toItemStack();
-
-                // Apply lunar glint tag
-                NBTTagCompound lunarTag = new NBTTagCompound();
-                lunarTag.setString("glint", "#00FFFF");
-
-                net.minecraft.server.v1_8_R3.ItemStack nmsItem = CraftItemStack.asNMSCopy(itemStack);
-                NBTTagCompound tag = (nmsItem.hasTag()) ? nmsItem.getTag() : new NBTTagCompound();
-
-                tag.set("lunar", lunarTag);
-                nmsItem.setTag(tag);
-
-                return CraftItemStack.asBukkitCopy(nmsItem);
+                return itemBuilder.toItemStack();
             }
 
             return itemBuilder.toItemStack();
