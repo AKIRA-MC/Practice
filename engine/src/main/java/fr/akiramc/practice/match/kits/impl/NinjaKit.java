@@ -57,6 +57,11 @@ public class NinjaKit extends AbstractMatchKit {
             return;
         }
 
+        MatchPlayer latestDamageByMatchPlayer = profile.getMatch().getMatchPlayer(latestDamageByPlayer.getUniqueId());
+        if (latestDamageByMatchPlayer == null || latestDamageByMatchPlayer.isDead()) {
+            return;
+        }
+
         if (isCooldown(player)) {
             sendCooldownMessage(player);
             return;

@@ -15,6 +15,7 @@ import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
+import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.MatchReplay;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -103,12 +104,10 @@ public class MatchOverviewMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(
+                    "§7Permet d'afficher les",
+                    "§7détails de ce joueur.",
                     " ",
-                    "§8┃ Dégâts:",
-                    " §8» §7Dégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
-                    " §8» §7Dégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤",
-                    " ",
-                    "§6§l» §eVoir l'inventaire et les statistiques"
+                    "§6§l» §eVoir les détails"
             ).setName("§6§l" + matchPlayer.getName()).setSkullOwner(matchPlayer.getName()).toItemStack();
         }
 
@@ -132,6 +131,13 @@ public class MatchOverviewMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             player.closeInventory();
+
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            if (!practiceProfile.isInLobby()) {
+                player.sendMessage(CC.prefix("§cVous ne pouvez pas spectate un match en dehors du lobby.", CC.AKIRA_PREFIX));
+                return;
+            }
+
             practiceEngine.getReplayHandler().exists(match.getUniqueId(), exists -> {
                 if (!exists) {
                     player.sendMessage(CC.prefix("§cLe replay de ce match n'existe pas.", CC.AKIRA_PREFIX));

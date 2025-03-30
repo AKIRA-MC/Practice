@@ -58,9 +58,9 @@ public interface MatchPlayer {
 
     void setTakenArrows(int takenArrow);
 
-    int getOverHeal();
+    double getOverHeal();
 
-    void setOverHeal(int overHeal);
+    void setOverHeal(double overHeal);
 
     int getFoodLevel();
 

@@ -28,6 +28,7 @@ import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.Potion;
 import org.bukkit.potion.PotionEffectType;
 
 import java.lang.reflect.Field;
@@ -338,7 +339,10 @@ public class MatchDataListener implements Listener {
             matchPlayer.setPotionHits(totalHits + 1);
 
             if (healthAfter >= player.getMaxHealth()) {
-                int overHealHearts = (8 - (int) (player.getMaxHealth() - healthBefore)) / 2;
+                Potion potion = Potion.fromItemStack(event.getPotion().getItem());
+                int healHearts = potion.getLevel() == 2 ? 4 : 2;
+
+                int overHealHearts = (healHearts * 2 - (int) (player.getMaxHealth() - healthBefore)) / 2;
                 matchPlayer.setOverHeal(matchPlayer.getOverHeal() + overHealHearts);
             }
         }, 1L);
@@ -361,7 +365,7 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        if (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.REGEN) {
+        if (event.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED) {
             matchPlayer.setRegeneratedHealth(matchPlayer.getRegeneratedHealth() + 1);
         }
     }

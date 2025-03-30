@@ -29,6 +29,8 @@ public interface Match {
 
     MatchTeam getTeamA();
 
+    MatchPlayer getNextMatchPlayer(MatchPlayer matchPlayer);
+
     void setTeamA(MatchTeam teamA);
 
     MatchTeam getTeamB();

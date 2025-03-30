@@ -35,7 +35,6 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -179,6 +178,20 @@ public class EngineMatch implements Match, DataSerializable {
     @Override
     public Collection<MatchPlayer> getMatchPlayers() {
         return Collections.unmodifiableCollection(matchPlayers);
+    }
+
+    @Override
+    public MatchPlayer getNextMatchPlayer(MatchPlayer matchPlayer) {
+        int index = matchPlayers.indexOf(matchPlayer);
+        if (index == -1) {
+            return null;
+        }
+
+        if (index + 1 >= matchPlayers.size()) {
+            return matchPlayers.getFirst();
+        } else {
+            return matchPlayers.get(index + 1);
+        }
     }
 
     @Override
@@ -410,7 +423,7 @@ public class EngineMatch implements Match, DataSerializable {
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
                         "(-" + eloChanges + ")" : "";
                 this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + winnerEloString + " §fa gagné le match contre §c" +
-                        (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.",
+                                (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.",
                         CC.AKIRA_PREFIX));
             }
 
@@ -592,10 +605,13 @@ public class EngineMatch implements Match, DataSerializable {
                 }
             }, 1);
 
-            spectator.clearQueues();
-            spectator.setLastDuelUniqueId(null);
-            spectator.setLastDuelKit(null);
-            spectator.getLastQueueKits().clear();
+            if (!noAction) {
+                spectator.clearQueues();
+                spectator.setLastDuelUniqueId(null);
+                spectator.setLastDuelKit(null);
+                spectator.getLastQueueKits().clear();
+            }
+
             player.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 0, false, false));
         }
     }

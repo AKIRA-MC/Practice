@@ -57,7 +57,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private transient int potionHits = 0;
     private double potionAccuracy = -1D;
     private int leftPotions = 0;
-    private int overHeal = 0;
+    private double overHeal = 0;
     private int regeneratedHealth = 0;
 
     private int foodLevel = 0;
@@ -111,6 +111,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeLong(uniqueId.getMostSignificantBits());
         output.writeLong(uniqueId.getLeastSignificantBits());
 
+        output.writeInt(bannedKit == null ? -1 : bannedKit.ordinal());
         output.writeInt(selectedKit == null ? -1 : selectedKit.ordinal());
         output.writeInt(hits);
         output.writeInt(blockedHits);
@@ -119,7 +120,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeDouble(damageTaken);
         output.writeInt(shotArrows);
         output.writeInt(takenArrows);
-        output.writeInt(overHeal);
+        output.writeDouble(overHeal);
         output.writeInt(foodLevel);
         output.writeInt(regeneratedHealth);
         output.writeDouble(potionAccuracy);
@@ -151,8 +152,12 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.name = ObjectDataHelper.readString(input);
         this.uniqueId = new UUID(input.readLong(), input.readLong());
 
+        int bannedKitOrdinal = input.readInt();
+        this.bannedKit = bannedKitOrdinal == -1 ? null : MatchKit.values()[bannedKitOrdinal];
+
         int selectedKitOrdinal = input.readInt();
         this.selectedKit = selectedKitOrdinal == -1 ? null : MatchKit.values()[selectedKitOrdinal];
+
         this.hits = input.readInt();
         this.blockedHits = input.readInt();
         this.criticalHits = input.readInt();
@@ -160,7 +165,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.damageTaken = input.readDouble();
         this.shotArrows = input.readInt();
         this.takenArrows = input.readInt();
-        this.overHeal = input.readInt();
+        this.overHeal = input.readDouble();
         this.foodLevel = input.readInt();
         this.regeneratedHealth = input.readInt();
         this.potionAccuracy = input.readDouble();

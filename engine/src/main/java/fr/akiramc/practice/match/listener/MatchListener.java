@@ -181,6 +181,12 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
 
                     event.setCancelled(true);
                     player.getInventory().setItem(slot, new ItemStack(Material.BOWL));
+
+                    double overHeal = player.getHealth() + 7 - player.getMaxHealth();
+                    if (overHeal > 0) {
+                        MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
+                        matchPlayer.setOverHeal(matchPlayer.getOverHeal() + (overHeal / 2));
+                    }
                     player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
                     practiceProfile.setSouping(false);
                 });

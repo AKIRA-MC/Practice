@@ -43,12 +43,12 @@ public class EngineDuelHandler implements DuelHandler {
             return false;
         }
 
-        if (profile.getMatch() != null || profile.getSpectatingMatch() != null) {
+        if (profile.getMatch() != null) {
             player.sendMessage(CC.prefix("§cVous ne pouvez pas duel un joueur en étant en match.", CC.AKIRA_PREFIX));
             return false;
         }
 
-        if (targetProfile.getMatch() != null || targetProfile.getSpectatingMatch() != null) {
+        if (targetProfile.getMatch() != null) {
             player.sendMessage(CC.prefix("§cCe joueur est déjà en match.", CC.AKIRA_PREFIX));
             return false;
         }

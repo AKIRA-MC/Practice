@@ -122,26 +122,26 @@ public class EngineMatchHandler implements MatchHandler {
     public ItemStack getMatchOverviewItem(Player player, Match match) {
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
-                "§8┃ Informations:",
-                " §8» §7Date: §e" + TimeUtil.formatDate(match.getStartTime()),
-                " §8» §7Kit: §e" + match.getKit().getName(),
-                " §8» §7Arène: §e" + (match.getArena() == null ? "§cUnknown" : match.getArena().getFormattedName()),
-                " §8» §7Durée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
+                "§6┃ §f§lInformations",
+                " §6▪ §fDate: §e" + TimeUtil.formatDate(match.getStartTime()),
+                " §6▪ §fKit: §e" + match.getKit().getName(),
+                " §6▪ §fArène: §e" + (match.getArena() == null ? "§cUnknown" : match.getArena().getFormattedName()),
+                " §6▪ §fDurée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
                 " ",
-                "§8┃ §aGagnant:"
+                "§2┃ §a§lGagnant"
         ));
-        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
+        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
 
         lore.add(" ");
         lore.add("§8┃ §cPerdant:");
-        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §f" + matchPlayer.getName() +
+        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §c▪ §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");
 
         EngineMatch engineMatch = (EngineMatch) match;
         if (engineMatch.getManualNullified() != null) {
-            lore.add("§8┃ §cMatch nullifié manuellement");
+            lore.add("§4▪ §cMatch nullifié manuellement");
             lore.add(" ");
         }
 

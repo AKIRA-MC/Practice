@@ -79,6 +79,10 @@ public class MatchTask extends BukkitRunnable {
         PracticeProfile profile = matchPlayer.getProfile();
         BukkitPlayer bukkitPlayer = BukkitAPI.getPlayerHandler().getPlayer(player);
 
+        if (profile.isSpectating()) {
+            profile.getSpectatingMatch().removeSpectator(profile, false);
+        }
+
         profile.setLastDuelUniqueId(null);
         profile.setLastDuelKit(null);
         profile.getLastQueueKits().clear();

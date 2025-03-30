@@ -41,7 +41,7 @@ public class MatchesCommands {
         }
 
         API.getProfileHandler().loadProfile(playerAUniqueId, profile ->
-                BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(null, profile, kit, false, false, playerB)));
+                BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(null, profile, kit, true, false, playerB)));
     }
 
     @Command(names = "compare", async = true)
