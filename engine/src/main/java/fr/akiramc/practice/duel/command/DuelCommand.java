@@ -84,7 +84,7 @@ public class DuelCommand {
         }
 
         boolean party = profile.isInParty() && targetProfile.isInParty();
-        EngineMatch match = new EngineMatch(practiceEngine, duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false);
+        EngineMatch match = new EngineMatch(practiceEngine, duelRequest.getKit(), duelRequest.getArena(), arenaPosition, false, false, duelRequest.getBestOf());
 
         EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profile.getDisplayName());
         if (party) {

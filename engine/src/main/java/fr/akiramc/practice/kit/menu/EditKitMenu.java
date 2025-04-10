@@ -11,8 +11,8 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryType;
@@ -79,6 +79,7 @@ public class EditKitMenu extends Menu {
         profileData.saveInventory(kit, player.getInventory().getContents().clone());
         practiceEngine.getProfileHandler().saveProfileData(profileData);
         player.sendMessage(CC.prefix("§aL'inventaire du kit §2" + kit.getName() + " §aa bien été sauvegardé.", CC.AKIRA_PREFIX));
+        player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 1f);
 
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         profile.refreshInventory();
@@ -115,6 +116,7 @@ public class EditKitMenu extends Menu {
         public void clicked(Player player, ClickType clickType) {
             player.setItemOnCursor(null);
             player.getInventory().setContents(kit.getItems());
+            player.playSound(player.getLocation(), Sound.ITEM_PICKUP, 1f, 1f);
         }
     }
 

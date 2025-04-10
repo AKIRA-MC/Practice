@@ -30,6 +30,11 @@ public class NavigationPracticeItem implements PracticeItem {
     }
 
     @Override
+    public boolean hasGlow() {
+        return true;
+    }
+
+    @Override
     public void onClick(PracticeProfile profile, Player player) {
         BukkitEngine bukkitEngine = BukkitEngine.getInstance();
         ServerHandler serverHandler = bukkitEngine.getServerHandler();

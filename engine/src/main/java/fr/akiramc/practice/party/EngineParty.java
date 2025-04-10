@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -73,6 +74,7 @@ public class EngineParty implements Party {
     public void disband() {
         this.partyHandler.removeParty(this);
 
+        this.playSound(Sound.ANVIL_LAND, 1f, 2f);
         this.sendMessage(CC.prefix("§cLa partie a été supprimée.", CC.AKIRA_PREFIX));
 
         this.members.forEach((uuid, partyMember) -> {
@@ -94,6 +96,16 @@ public class EngineParty implements Party {
             Player player = partyMember.getPlayer();
             if (player != null) {
                 player.sendMessage(message);
+            }
+        });
+    }
+
+    @Override
+    public void playSound(Sound sound, float volume, float pitch) {
+        this.members.values().forEach(partyMember -> {
+            Player player = partyMember.getPlayer();
+            if (player != null) {
+                player.playSound(player.getLocation(), sound, volume, pitch);
             }
         });
     }

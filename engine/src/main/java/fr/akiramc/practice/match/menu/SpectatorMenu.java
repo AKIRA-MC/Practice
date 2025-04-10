@@ -184,22 +184,22 @@ public class SpectatorMenu extends PaginatedMenu {
             ItemBuilder itemBuilder = new ItemBuilder(match.getKit().getIconStack(player)).setName("§6§l" + match.getKit().getName()).hideItemFlags();
             List<String> lore = new ArrayList<>(List.of(
                     " ",
-                    "§8┃ Informations:",
-                    " §8» §7Type: " + type,
-                    " §8» §7Joueurs: §e" + match.getMatchPlayers().size(),
-                    " §8» §7Durée: §e" + TimeUtil.niceTime(match.getDuration()),
-                    " §8» §7Arène: §e" + match.getArena().getFormattedName(),
+                    "§6┃ §f§lInformations:",
+                    " §e▪ §fType: " + type,
+                    " §e▪ §fJoueurs: §e" + match.getMatchPlayers().size(),
+                    " §e▪ §fDurée: §e" + TimeUtil.niceTime(match.getDuration()),
+                    " §e▪ §fArène: §e" + match.getArena().getFormattedName(),
                     " "
             ));
             if (match.isFFA()) {
-                lore.add("§8┃ §aJoueurs:");
-                match.getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
+                lore.add("§2┃ §f§lJoueurs:");
+                match.getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName()));
             } else {
-                lore.add("§8┃ §aTeam A:");
-                match.getTeamA().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
+                lore.add("§2┃ §a§lTeam A:");
+                match.getTeamA().getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName()));
                 lore.add(" ");
-                lore.add("§8┃ §cTeam B:");
-                match.getTeamB().getMatchPlayers().forEach(matchPlayer -> lore.add(" §8» §7" + matchPlayer.getName()));
+                lore.add("§4┃ §c§lTeam B:");
+                match.getTeamB().getMatchPlayers().forEach(matchPlayer -> lore.add(" §c▪ §f" + matchPlayer.getName()));
             }
             lore.add(" ");
             lore.add(CC.CLICK_ME);

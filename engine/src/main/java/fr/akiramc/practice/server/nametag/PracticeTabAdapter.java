@@ -69,45 +69,6 @@ public class PracticeTabAdapter implements TabAdapter {
             }
         }
 
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
-        if (Via.getAPI().getPlayerProtocolVersion(player).newerThanOrEqualTo(ProtocolVersion.v1_8)) {
-            entries.add(new TabEntry(3, 0, "§6§lLeaderboard"));
-            int y1 = 2;
-            List<LeaderboardData> leaderboardDatas = practiceProfile.getMatch() != null && practiceProfile.getMatch().isRanked() ?
-                    practiceEngine.getLeaderboardHandler().getKitLeaderboard(practiceProfile.getMatch().getKit()) :
-                    practiceEngine.getLeaderboardHandler().getGlobalLeaderboard();
-            for (int i = 0; i < leaderboardDatas.size() || i < 10; i++) {
-                EngineLeaderboardData leaderboardData = null;
-                try {
-                    leaderboardData = (EngineLeaderboardData) leaderboardDatas.get(i);
-                } catch (Exception e) {
-                    //
-                }
-
-                if (leaderboardData == null) {
-                    continue;
-                }
-
-                ChatColor color = switch (i) {
-                    case 0 -> ChatColor.GOLD;
-                    case 1 -> ChatColor.GRAY;
-                    case 2 -> ChatColor.YELLOW;
-                    default -> ChatColor.WHITE;
-                };
-
-                if (leaderboardData.getSkinValue() == null || leaderboardData.getSkinSignature() == null) {
-                    continue;
-                }
-                Skin skin = new Skin(leaderboardData.getSkinValue(), leaderboardData.getSkinSignature());
-                String name = leaderboardData.getUsername();
-                if (name.length() >= 12) {
-                    name = name.substring(0, 12);
-                }
-                entries.add(new TabEntry(3, y1, color.toString() + (i + 1) + ". " + leaderboardData.getPrefix() + name, skin));
-                y1++;
-            }
-        }
-
         return entries;
     }
 

@@ -214,17 +214,23 @@ public class MatchSchematic {
             }
         }
 
-        for (Map.Entry<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> entry : encodedBlocks.entrySet()) {
-            Vector3i chunkPosition = entry.getKey();
-            WrapperPlayServerMultiBlockChange.EncodedBlock[] encodedBlockList = entry.getValue().toArray(new WrapperPlayServerMultiBlockChange.EncodedBlock[0]);
+        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
+            for (Map.Entry<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> entry : encodedBlocks.entrySet()) {
+                Vector3i chunkPosition = entry.getKey();
+                WrapperPlayServerMultiBlockChange.EncodedBlock[] encodedBlockList = entry.getValue().toArray(new WrapperPlayServerMultiBlockChange.EncodedBlock[0]);
 
-            Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
-            ((CraftChunk) chunk).getHandle().initLighting();
-            WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
-            loc.getWorld().getNearbyEntities(loc, 256, 256, 256).stream()
-                    .map(entity -> entity instanceof Player player ? player : null)
-                    .filter(Objects::nonNull).forEach(player -> PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet));
-        }
+                Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
+                ((CraftChunk) chunk).getHandle().initLighting();
+                WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
+
+                for (Player player : loc.getWorld().getPlayers()) {
+                    if (player.getLocation().distance(loc) <= Bukkit.getViewDistance() << 4) {
+                        PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
+                    }
+                }
+            }
+        });
+
 
         if (log) {
             Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");

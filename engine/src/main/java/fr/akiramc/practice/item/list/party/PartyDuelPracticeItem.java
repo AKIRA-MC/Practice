@@ -28,6 +28,11 @@ public class PartyDuelPracticeItem implements PracticeItem {
     }
 
     @Override
+    public boolean hasGlow() {
+        return true;
+    }
+
+    @Override
     public void onClick(PracticeProfile profile, Player player) {
         BukkitAPI.getMenuHandler().openMenu(player, new OtherPartiesMenu(practiceEngine));
     }

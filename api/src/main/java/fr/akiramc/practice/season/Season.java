@@ -7,15 +7,11 @@ import java.util.*;
 
 public enum Season {
     ONE(1, "I", List.of(
-            "AllStars",
             "UHC",
-            "FinalUHC",
             "CaveUHC",
             "HG-Simulator",
-            "Archer",
-            "SkyWars",
             "Random"
-    ), 1695402000000L, 1745157600000L);
+    ), 1744387200000L, 1744491600000L);
 
     private final int id;
     private final String name;

@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -66,8 +67,13 @@ public class MatchHistoryMenu extends PaginatedMenu {
     }
 
     @Override
+    public int getGlassColor() {
+        return 11;
+    }
+
+    @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Historique de " + profile.getName();
+        return "Match History";
     }
 
     @Override
@@ -141,6 +147,16 @@ public class MatchHistoryMenu extends PaginatedMenu {
     @Override
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
+
+        boolean nextPage = pages > 1 && getPage() < pages;
+        boolean previousPage = getPage() > 1;
+        for (int i : new int[]{2, 6, 18, 26, 38, 39, 40, 41, 42}) {
+            if ((i == 39 && previousPage) || (i == 41 && nextPage)) {
+                continue;
+            }
+
+            buttons.put(i, new GlassButton());
+        }
 
         buttons.put(3, new ReverseOrderButton());
         buttons.put(4, new OnlyCompetitiveButton());

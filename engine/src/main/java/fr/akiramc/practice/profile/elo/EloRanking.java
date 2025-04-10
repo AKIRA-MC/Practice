@@ -62,8 +62,6 @@ public class EloRanking {
             rankingToUniqueId.put(ranking, new RankingData(uniqueId, elo));
             uniqueIdToRanking.put(uniqueId, ranking);
             ranking++;
-
-            System.out.println("loaded rank " + ranking + " for " + uniqueId + " with elo " + elo);
         }
     }
 

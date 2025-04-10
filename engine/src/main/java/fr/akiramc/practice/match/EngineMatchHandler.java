@@ -1,6 +1,7 @@
 package fr.akiramc.practice.match;
 
 import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.hazelcast.map.IMap;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
@@ -72,7 +73,7 @@ public class EngineMatchHandler implements MatchHandler {
         pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);
         pluginManager.registerEvents(new MatchDataListener(practiceEngine, this), practiceEngine);
 
-        PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this));
+        PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this), PacketListenerPriority.LOWEST);
 
         this.eloRecalculationProcess = new EloRecalculation(practiceEngine);
 
@@ -134,7 +135,7 @@ public class EngineMatchHandler implements MatchHandler {
                 (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
 
         lore.add(" ");
-        lore.add("§8┃ §cPerdant:");
+        lore.add("§4┃ §c§lPerdant:");
         match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §c▪ §f" + matchPlayer.getName() +
                 (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
         lore.add(" ");

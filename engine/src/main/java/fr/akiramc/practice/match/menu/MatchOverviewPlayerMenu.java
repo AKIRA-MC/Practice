@@ -7,7 +7,6 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.EffectUtils;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
@@ -24,10 +23,13 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
+import java.text.DecimalFormat;
 import java.util.*;
 
 @RequiredArgsConstructor
 public class MatchOverviewPlayerMenu extends Menu {
+    public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.0");
+
     private final Match match;
     private final MatchPlayer matchPlayer;
     private final Menu oldMenu;
@@ -55,7 +57,7 @@ public class MatchOverviewPlayerMenu extends Menu {
                 MatchPlayer nextInventory = match.getNextMatchPlayer(matchPlayer);
 
                 return new ItemBuilder(Material.ARROW).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags()
-                        .setName("§6§l» §eInventory of " + nextInventory.getName()).toItemStack();
+                        .setName("§6§l»§r §eInventory of " + nextInventory.getName()).toItemStack();
             }
 
             @Override
@@ -72,7 +74,7 @@ public class MatchOverviewPlayerMenu extends Menu {
             }
         }
 
-        int i = 36;
+        int i = 45;
         for (ItemStack itemStack : matchPlayer.getDeathArmor()) {
             if (itemStack == null || itemStack.getType() == Material.AIR) {
                 buttons.put(i, new DisplayButton(new ItemStack(Material.AIR)));
@@ -82,11 +84,11 @@ public class MatchOverviewPlayerMenu extends Menu {
             i++;
         }
 
-        buttons.put(40, new GlassButton());
-        buttons.put(41, new FightStatsButton(matchPlayer));
-        buttons.put(42, new HealthStatsButton(matchPlayer));
-        buttons.put(43, new PotionEffectsButton());
-        buttons.put(44, new Button() {
+        buttons.put(49, new GlassButton());
+        buttons.put(50, new FightStatsButton(matchPlayer));
+        buttons.put(51, new HealthStatsButton(matchPlayer));
+        buttons.put(52, new PotionEffectsButton());
+        buttons.put(53, new Button() {
             @Override
             public ItemStack getItem(Player player) {
                 EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
@@ -98,19 +100,17 @@ public class MatchOverviewPlayerMenu extends Menu {
                     MatchKit kit = engineMatchPlayer.getSelectedKit();
                     MatchKit bannedKit = engineMatchPlayer.getBannedKit();
 
-                    lore.add(" ");
                     lore.add(" " + (kit == null ? "§c" : kit.getColor()) + "▪ §fKit sélectionné: " +
                             (kit == null ? "§cAucun" : kit.getColor() + kit.getName()));
                     if (bannedKit != null) {
                         lore.add("   §7(§cA banni: " + bannedKit.getName() + "§7)");
                     }
+                    lore.add(" ");
                 }
 
                 lore.addAll(List.of(
-                        " ",
                         " §c▪ §fHealth: §c" + matchPlayer.getDeathHealth() + "§4❤",
-                        " §a▪ §fFood: §a" + (matchPlayer.getFoodLevel() / 2) + "§7/§a10",
-                        " "
+                        " §a▪ §fFood: §a" + (matchPlayer.getFoodLevel() / 2) + "§7/§a10"
                 ));
                 return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(lore)
                         .setSkullOwner(matchPlayer.getName()).setName("§6§l" + matchPlayer.getName())
@@ -128,7 +128,6 @@ public class MatchOverviewPlayerMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    " ",
                     " §e▪ §fCoups: §e" + matchPlayer.getHits(),
                     " §e▪ §fCritical Hits: §e" + matchPlayer.getCriticalHits(),
                     " §e▪ §fBlocked Hits: §e" + matchPlayer.getBlockedHits(),
@@ -139,7 +138,6 @@ public class MatchOverviewPlayerMenu extends Menu {
                 lore.add(" §b▪ §fFlèches tirées: §b" + matchPlayer.getShotArrows());
                 lore.add(" §b▪ §fFlèches reçues: §b" + matchPlayer.getTakenArrows());
             }
-            lore.add(" ");
 
             return new ItemBuilder(Material.DIAMOND_SWORD).hideItemFlags().setName("§6§lStatistiques").setLore(lore).toItemStack();
         }
@@ -152,15 +150,17 @@ public class MatchOverviewPlayerMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    " ",
                     " §c▪ §fDégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
                     " §c▪ §fDégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤"
             ));
+            if (matchPlayer.getRegeneratedHealth() > 0 || matchPlayer.getOverHeal() > 0) {
+                lore.add(" ");
+            }
             if (matchPlayer.getRegeneratedHealth() > 0) {
                 lore.add(" §c▪ §fRégénération: §c" + (matchPlayer.getRegeneratedHealth() / 2) + "§4❤");
             }
             if (matchPlayer.getOverHeal() > 0) {
-                lore.add(" §c▪ §fOverheal: §c" + matchPlayer.getOverHeal() + "§4❤");
+                lore.add(" §c▪ §fOverheal: §c" + DECIMAL_FORMAT.format(matchPlayer.getOverHeal()) + "§4❤");
             }
 
             if (matchPlayer.getPotionAccuracy() != -1) {
@@ -168,7 +168,6 @@ public class MatchOverviewPlayerMenu extends Menu {
                 lore.add(" §c▪ §fAccuracy: §c" + (int) (matchPlayer.getPotionAccuracy() * 100) + "§4%");
                 lore.add(" §c▪ §fPotions: §c" + matchPlayer.getLeftPotions());
             }
-            lore.add(" ");
 
             Material material = matchPlayer.getPotionAccuracy() == -1 ? Material.MUSHROOM_SOUP : Material.POTION;
             byte data = matchPlayer.getPotionAccuracy() == -1 ? (byte) 0 : (byte) 16389;
@@ -187,9 +186,9 @@ public class MatchOverviewPlayerMenu extends Menu {
                         ": §6" + duration);
             }
             if (matchPlayer.getPotionEffects().isEmpty()) {
-                lore.add(" §6▪ §cAucun effet");
+                lore.add(" §4▪ §cAucun effet");
             }
-            lore.add(" ");
+
             return new ItemBuilder(Material.BREWING_STAND_ITEM).setName("§6§lEffets de potions").hideItemFlags().setLore(lore).toItemStack();
         }
     }

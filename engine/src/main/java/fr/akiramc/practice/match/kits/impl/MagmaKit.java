@@ -32,22 +32,4 @@ public class MagmaKit extends AbstractMatchKit {
             event.setCancelled(true);
         }
     }
-
-    @SneakyThrows
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onDamage(EntityDamageByEntityEvent event) {
-        if (!(event.getEntity() instanceof Player player) || !(event.getDamager() instanceof Player damager)) {
-            return;
-        }
-
-        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
-        PracticeProfile damagerProfile = practiceEngine.getProfileHandler().getProfile(damager);
-        if (profile.getMatch() == null || damagerProfile.getMatch() == null) {
-            return;
-        }
-
-        if (hasKit(damagerProfile) && Math.random() <= 0.15 && player.getFireTicks() <= 0) {
-            player.setFireTicks(4 * 20);
-        }
-    }
 }

@@ -1,6 +1,7 @@
 package fr.akiramc.practice.party;
 
 import fr.akiramc.practice.profile.PracticeProfile;
+import org.bukkit.Sound;
 
 import java.util.Collection;
 import java.util.List;
@@ -31,4 +32,6 @@ public interface Party {
     void refreshInvites();
 
     List<PracticeProfile> getValidPlayers();
+
+    void playSound(Sound sound, float volume, float pitch);
 }

@@ -1,10 +1,10 @@
 package fr.akiramc.practice.item.list.party;
 
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
-import fr.akiramc.practice.party.menu.PartyInformationMenu;
+import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.party.PartyMember;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -19,7 +19,12 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public Material getMaterial() {
-        return Material.NAME_TAG;
+        return Material.PAPER;
+    }
+
+    @Override
+    public boolean hasGlow() {
+        return true;
     }
 
     @Override
@@ -29,7 +34,28 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
-        BukkitAPI.getMenuHandler().openMenu(player, new PartyInformationMenu(profile.getParty()));
+        Party party = profile.getParty();
+        if (party == null) {
+            return;
+        }
+
+        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+        player.sendMessage();
+        player.sendMessage(" §8» §6§lInformations sur la Party");
+        player.sendMessage();
+
+        StringBuilder members = new StringBuilder();
+        for (PartyMember member : party.getMembers()) {
+            if (member.isLeader()) {
+                members.append("§a").append(member.getName()).append("§7, ");
+                continue;
+            }
+            members.append(member.getName()).append("§7, ");
+        }
+
+        player.sendMessage("  §7■ §eMembres §7(§e" + party.getMembers().size() + "§7): §f" + members);
+        player.sendMessage();
+        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
     }
 
     @Override

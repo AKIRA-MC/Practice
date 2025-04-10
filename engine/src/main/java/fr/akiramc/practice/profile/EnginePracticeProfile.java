@@ -75,7 +75,6 @@ public class EnginePracticeProfile implements PracticeProfile {
         this.name = name;
     }
 
-    @Override
     public boolean isSouping() {
         return System.currentTimeMillis() - lastSoupTime <= 500 && souping;
     }
@@ -300,5 +299,17 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         return ((CraftPlayer) player).getHandle().ping;
+    }
+
+    @Override
+    public boolean hasPrime(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return profile.getRanks().hasPermission(10);
+    }
+
+    @Override
+    public boolean hasLite(Player player) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        return profile.getRanks().hasPermission(5);
     }
 }

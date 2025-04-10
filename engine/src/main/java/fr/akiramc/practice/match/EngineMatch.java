@@ -93,12 +93,21 @@ public class EngineMatch implements Match, DataSerializable {
     private boolean selectedPicks = false;
     private final List<MatchKit> bannedKits = new ArrayList<>();
 
+    private transient int bestOf;
+    private transient int teamAScore = 0;
+    private transient int teamBScore = 0;
+
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
     }
 
     public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
                        EngineArenaPosition position, boolean ranked, boolean isFFA) {
+        this(practiceEngine, kit, arena, position, ranked, isFFA, 1);
+    }
+
+    public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
+                       EngineArenaPosition position, boolean ranked, boolean isFFA, int bestOf) {
         this.practiceEngine = practiceEngine;
         this.kit = kit;
         this.arena = arena;
@@ -108,6 +117,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.matchTask = new MatchTask(practiceEngine, this);
         this.replay = new Replay(getUniqueId(), this);
         this.replayTask = new ReplayTask(practiceEngine, this, replay);
+        this.bestOf = bestOf;
 
         if (!kit.getKits().isEmpty()) {
             specialKits = true;
@@ -182,6 +192,10 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public MatchPlayer getNextMatchPlayer(MatchPlayer matchPlayer) {
+        List<MatchPlayer> matchPlayers = new ArrayList<>();
+        matchPlayers.addAll(teamA.getMatchPlayers());
+        matchPlayers.addAll(teamB.getMatchPlayers());
+
         int index = matchPlayers.indexOf(matchPlayer);
         if (index == -1) {
             return null;
@@ -440,8 +454,79 @@ public class EngineMatch implements Match, DataSerializable {
             textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
             this.broadcast(textComponent);
 
-            this.interactionData.endMatch();
+            bestOfLock:
+            if (bestOf > 1) {
+                if (winningTeam == teamA) {
+                    teamAScore++;
+                } else {
+                    teamBScore++;
+                }
+
+                int winsNeeded = (int) Math.ceil(bestOf / 2.0);
+                boolean teamAWon = teamAScore >= winsNeeded;
+                boolean teamBWon = teamBScore >= winsNeeded;
+
+                String teamAColor = teamAWon ? "§6" : teamBWon ? "§7" : (winningTeam == teamA ? "§a" : "§c");
+                String teamBColor = teamBWon ? "§6" : teamAWon ? "§7" : (winningTeam == teamB ? "§a" : "§c");
+                String teamADisplay = teamAColor + teamA.getName() + " §8[" + teamAColor + teamAScore + "§8]";
+                String teamBDisplay = "§8[" + teamBColor + teamBScore + "§8] " + teamBColor + teamB.getName();
+                this.broadcast(CC.prefix("§fScore : " + teamADisplay + " §7- " + teamBDisplay, CC.AKIRA_PREFIX));
+
+                if (teamAScore >= winsNeeded || teamBScore >= winsNeeded) {
+                    break bestOfLock;
+                }
+
+                Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                    EngineArenaPosition arenaPosition = arena.getFreePosition();
+                    if (arenaPosition == null) {
+                        this.broadcast(CC.prefix("§cIl n'y a plus de place dans cette arène, le best of ne peut pas continuer", CC.AKIRA_PREFIX));
+                        return;
+                    }
+
+                    List<MatchPlayer> teamAValidPlayers = teamA.getMatchPlayers().stream()
+                            .filter(matchPlayer -> matchPlayer.getProfile().getMatch() == null)
+                            .filter(matchPlayer -> matchPlayer.getProfile() != null && matchPlayer.getProfile().getPlayer() != null)
+                            .toList();
+                    List<MatchPlayer> teamBValidPlayers = teamB.getMatchPlayers().stream()
+                            .filter(matchPlayer -> matchPlayer.getProfile().getMatch() == null)
+                            .filter(matchPlayer -> matchPlayer.getProfile() != null && matchPlayer.getProfile().getPlayer() != null)
+                            .toList();
+                    if (teamAValidPlayers.isEmpty() || teamBValidPlayers.isEmpty()) {
+                        this.broadcast(CC.prefix("§cUn des deux équipes n'a plus de joueurs, le best of ne peut pas continuer", CC.AKIRA_PREFIX));
+                        return;
+                    }
+
+                    EngineMatch newMatch = new EngineMatch(practiceEngine, kit, arena, arenaPosition, ranked, isFFA, bestOf);
+                    newMatch.setTeamAScore(teamAScore);
+                    newMatch.setTeamBScore(teamBScore);
+
+                    EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, newMatch, this.teamA.getName());
+                    for (MatchPlayer matchPlayer : teamAValidPlayers) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
+                        if (practiceProfile.isSpectating()) {
+                            practiceProfile.getSpectatingMatch().removeSpectator(practiceProfile, false);
+                        }
+
+                        teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, newMatch, teamA, matchPlayer.getName(), matchPlayer.getUniqueId()));
+                    }
+                    newMatch.setTeamA(teamA);
+
+                    EngineMatchTeam teamB = new EngineMatchTeam(practiceEngine, newMatch, this.teamB.getName());
+                    for (MatchPlayer matchPlayer : teamBValidPlayers) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
+                        if (practiceProfile.isSpectating()) {
+                            practiceProfile.getSpectatingMatch().removeSpectator(practiceProfile, false);
+                        }
+
+                        teamB.addMatchPlayer(new EngineMatchPlayer(practiceEngine, newMatch, teamB, matchPlayer.getName(), matchPlayer.getUniqueId()));
+                    }
+                    newMatch.setTeamB(teamB);
+
+                    newMatch.createStartTask();
+                }, 3 * 20);
+            }
         });
+        this.interactionData.endMatch();
     }
 
     @Override

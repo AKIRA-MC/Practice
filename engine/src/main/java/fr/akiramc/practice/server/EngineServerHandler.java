@@ -11,7 +11,6 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.server.addons.lobby.GlobalEloAddon;
 import fr.akiramc.practice.server.addons.lobby.PracticeInfoAddon;
 import fr.akiramc.practice.server.addons.lobby.ProfileInformationAddon;
 import fr.akiramc.practice.server.addons.match.*;
@@ -126,7 +125,6 @@ public class EngineServerHandler implements ServerHandler {
 
         // lobby
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
-        sidebar.registerAddon(new GlobalEloAddon(practiceEngine));
         sidebar.registerAddon(new PracticeInfoAddon(practiceEngine));
 
         // practice

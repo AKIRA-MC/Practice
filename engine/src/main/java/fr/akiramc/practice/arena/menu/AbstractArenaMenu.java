@@ -2,13 +2,15 @@ package fr.akiramc.practice.arena.menu;
 
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
-import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
+import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
@@ -16,8 +18,9 @@ import org.bukkit.inventory.ItemStack;
 import java.util.HashMap;
 import java.util.Map;
 
+@Getter
 @RequiredArgsConstructor
-public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
+public abstract class AbstractArenaMenu extends PaginatedMenu {
     protected final PracticeEngine practiceEngine;
 
     protected final Kit kit;
@@ -25,7 +28,7 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Séléction de kit";
+        return "Sélection d'arène";
     }
 
     @Override
@@ -42,6 +45,27 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
     }
 
     @Override
+    public Map<Integer, Button> getGlobalButtons(Player player) {
+        return Map.of(4, new Button() {
+            @Override
+            public ItemStack getItem(Player player) {
+                return new ItemBuilder(Material.NETHER_STAR).setName("§6§LArène Aléatoire").setLore(
+                        "§7Permet de sélectionner une arène",
+                        "§7aléatoire pour le match.",
+                        " ",
+                        "§6§l» §eConfirmer la séléction"
+                ).toItemStack();
+            }
+
+            @Override
+            public void clicked(Player player, ClickType clickType) {
+                PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+                onClick(profile, player, null, -1);
+            }
+        });
+    }
+
+    @Override
     public Menu getOldMenu() {
         return oldMenu;
     }
@@ -51,14 +75,9 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
         return 14;
     }
 
-    @Override
-    public boolean hasHeader() {
-        return false;
-    }
-
     public abstract boolean isValid(Arena arena);
 
-    public abstract void onClick(PracticeProfile profile, Player player, Arena arena);
+    public abstract void onClick(PracticeProfile profile, Player player, Arena arena, int bestOf);
 
     @RequiredArgsConstructor
     private class ArenaButton extends Button {
@@ -66,14 +85,18 @@ public abstract class AbstractArenaMenu extends ReducedPaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getFormattedName())
-                    .setLore("§6§l» §eSélectionner cette arène").toItemStack();
+            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getFormattedName()).setLore(
+                    "§7Permet de sélectionner cette",
+                    "§7arène pour le match.",
+                    " ",
+                    "§6§l» §eConfirmer la séléction"
+            ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
-            onClick(profile, player, arena);
+            onClick(profile, player, arena, -1);
         }
     }
 }

@@ -34,9 +34,9 @@ public class PracticeInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return "§2┃ §f§lServeur  ";
+                        return "§6┃ §f§lNetwork §f(§6" + API.getServerHandler().getNetworkPlayers().size() + "§f)";
                     }
-                },     new KeyValueSidebarEntry(sidebar, "Connectés") {
+                },     new KeyValueSidebarEntry(sidebar, "Joueurs") {
                     @Override
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
@@ -48,10 +48,10 @@ public class PracticeInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return ChatColor.GREEN + String.valueOf(API.getServerHandler().getNetworkPlayers().size());
+                        return ChatColor.YELLOW + String.valueOf(Bukkit.getOnlinePlayers().size());
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "Joueurs") {
+                new KeyValueSidebarEntry(sidebar, "En Fight") {
                     @Override
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
@@ -63,8 +63,7 @@ public class PracticeInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return ChatColor.GREEN + String.valueOf(Bukkit.getOnlinePlayers().size())
-                                + " §8(§a" + practiceEngine.getMatchHandler().getPlayersInMatch() + "§8)§a";
+                        return ChatColor.YELLOW.toString() + practiceEngine.getMatchHandler().getPlayersInMatch();
                     }
                 }
         );

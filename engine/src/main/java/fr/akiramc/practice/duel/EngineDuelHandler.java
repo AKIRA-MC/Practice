@@ -27,9 +27,9 @@ public class EngineDuelHandler implements DuelHandler {
     }
 
     @Override
-    public void sendDuelRequest(Player player, Player target, Kit kit, Arena arena) {
+    public void sendDuelRequest(Player player, Player target, Kit kit, Arena arena, int bestOf) {
         EngineDuelRequest duelRequest = new EngineDuelRequest(practiceEngine, player.getUniqueId(), target.getUniqueId(),
-                (EngineArena) arena, (EngineKit) kit);
+                (EngineArena) arena, (EngineKit) kit, bestOf);
         duelRequest.send(player, target);
     }
 
@@ -80,13 +80,6 @@ public class EngineDuelHandler implements DuelHandler {
                     player.sendMessage(CC.prefix("§cUns des membres de ce groupe n'est pas dans le lobby.", CC.AKIRA_PREFIX));
                     return false;
                 }
-            }
-        }
-
-        if (request) {
-            if (targetProfile.hasDuelRequest(profile.getUniqueId())) {
-                player.sendMessage(CC.prefix("§cVous avez déjà envoyé une demande de duel à ce joueur.", CC.AKIRA_PREFIX));
-                return false;
             }
         }
 

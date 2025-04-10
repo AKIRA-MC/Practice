@@ -1,5 +1,6 @@
 package fr.akiramc.practice.duel.menu;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
@@ -24,9 +25,23 @@ public class DuelArenaMenu extends AbstractArenaMenu {
     }
 
     @Override
-    public void onClick(PracticeProfile profile, Player player, Arena arena) {
+    public void onClick(PracticeProfile profile, Player player, Arena arena, int bestOf) {
         DuelHandler duelHandler = practiceEngine.getDuelHandler();
         Player target = targetProfile.getPlayer();
+        boolean randomArena = arena == null;
+
+        if (randomArena) {
+            arena = practiceEngine.getArenaHandler().getRandomArena(kit);
+        }
+
+        if (bestOf == -1) {
+            if (profile.hasPrime(player)) {
+                BukkitAPI.getMenuHandler().openMenu(player, new BestOfMatchMenu(practiceEngine, targetProfile, arena, this));
+                return;
+            } else {
+                bestOf = 1;
+            }
+        }
 
         if (target == null) {
             player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
@@ -38,6 +53,6 @@ public class DuelArenaMenu extends AbstractArenaMenu {
         }
 
         player.closeInventory();
-        duelHandler.sendDuelRequest(player, target, kit, arena);
+        duelHandler.sendDuelRequest(player, target, kit, arena, bestOf);
     }
 }

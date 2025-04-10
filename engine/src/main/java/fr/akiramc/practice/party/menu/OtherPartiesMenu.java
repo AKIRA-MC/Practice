@@ -3,7 +3,6 @@ package fr.akiramc.practice.party.menu;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
-import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.duel.DuelHandler;
@@ -36,7 +35,7 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        if (practiceEngine.getPartyHandler().getParties().isEmpty()) {
+        if (practiceEngine.getPartyHandler().getParties().size() == 1) {
             buttons.put(40, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {

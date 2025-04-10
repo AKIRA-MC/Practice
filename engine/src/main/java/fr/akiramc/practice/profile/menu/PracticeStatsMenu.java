@@ -77,25 +77,29 @@ public class PracticeStatsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (int i = 0; i < 9 * 4; i++) {
+        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
+        boolean smallKits = season.getKits().size() <= 5;
+        int reduced = smallKits ? 9 : 0;
+
+        for (int i = 0; i < 9 * (smallKits ? 3 : 4); i++) {
             buttons.put(i, new GlassButton(7));
         }
 
-        for (int i : new int[] {0, 1, 7, 8, 9, 17, 18, 26, 27, 28, 34, 35}) {
+        for (int i : new int[]{0, 1, 7, 8, 9, 17, 18 - reduced, 26 - reduced, 27 - reduced, 28 - reduced, 34 - reduced, 35 - reduced}) {
             buttons.put(i, new GlassButton(5));
         }
 
         if (profileData != null) {
             buttons.put(4, new GlobalButton());
 
-            int i = 10;
+            int i = smallKits ? 11 : 10;
             for (Kit kit : season.getKits()) {
                 if (kit.isRanked()) {
                     buttons.put(i, new KitButton(kit));
                     i++;
                 }
             }
-            for (int j = i; j < 17; j++) {
+            for (int j = i; j < (smallKits ? 16 : 17); j++) {
                 buttons.put(j, new GlassButton(8));
             }
 
@@ -106,8 +110,10 @@ public class PracticeStatsMenu extends Menu {
                     i++;
                 }
             }
-            for (int j = i; j < 26; j++) {
-                buttons.put(j, new GlassButton(8));
+            if (i != 19) {
+                for (int j = i; j < 26; j++) {
+                    buttons.put(j, new GlassButton(8));
+                }
             }
         }
 
@@ -137,7 +143,7 @@ public class PracticeStatsMenu extends Menu {
             ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
 
             return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(
-                     "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
+                    "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
                     rankColor + "▪ §7ELO: " + globalRank.getColor() + globalElo,
                     highestRankColor + "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
                     " ",

@@ -20,9 +20,11 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
+import fr.akiramc.practice.season.Season;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -63,6 +65,21 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
             profile.addQueue(new EngineProfileQueue(profile, kit, true));
         }
+    }
+
+    @EventHandler
+    public void onDamage(EntityDamageByEntityEvent event) {
+        if (!(event.getDamager() instanceof Player player) || !(event.getEntity() instanceof Player target)) {
+            return;
+        }
+
+        PracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+        PracticeProfile targetProfile = profileHandler.getProfile(target.getUniqueId());
+
+        if (practiceProfile.isInLobby() && targetProfile.isInLobby() && player.getItemInHand().getType() == Material.DIAMOND_SWORD) {
+            player.performCommand("duel " + target.getName());
+        }
+
     }
 
     @Override
@@ -221,6 +238,20 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         }
         profile.refreshInventory();
         profile.teleportToSpawn();
+
+        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+        player.sendMessage();
+        player.sendMessage(" §8» §6§lAKIRA Practice - Saison Beta");
+        player.sendMessage();
+
+        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        String seasonStart = TimeUtil.formatDate(currentSeason.getStartDate());
+        String seasonEnd = TimeUtil.formatDate(currentSeason.getEndDate());
+
+        player.sendMessage("  §8■ §7Début: §e" + seasonStart);
+        player.sendMessage("  §8■ §7Fin: §e" + seasonEnd);
+        player.sendMessage();
+        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)

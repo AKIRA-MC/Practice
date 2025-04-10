@@ -10,6 +10,7 @@ import fr.akiramc.shared.profile.Profile;
 import lombok.Getter;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -22,15 +23,17 @@ public class EngineDuelRequest implements DuelRequest {
     private final UUID receiverId;
     private final EngineArena arena;
     private final EngineKit kit;
+    private final int bestOf;
 
     private final long sentTime = System.currentTimeMillis();
 
-    public EngineDuelRequest(PracticeEngine practiceEngine, UUID senderId, UUID receiverId, EngineArena arena, EngineKit kit) {
+    public EngineDuelRequest(PracticeEngine practiceEngine, UUID senderId, UUID receiverId, EngineArena arena, EngineKit kit, int bestOf) {
         this.practiceEngine = practiceEngine;
         this.senderId = senderId;
         this.receiverId = receiverId;
         this.arena = arena;
         this.kit = kit;
+        this.bestOf = bestOf;
     }
 
     @Override
@@ -46,29 +49,22 @@ public class EngineDuelRequest implements DuelRequest {
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target);
         targetPracticeProfile.addDuelRequest(this);
 
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
-        if (practiceProfile.getLastDuelKit() != null) {
-            practiceProfile.setLastDuelKit(null);
-            practiceProfile.setLastDuelUniqueId(null);
-            if (practiceProfile.isInLobby()) {
-                practiceProfile.refreshInventory();
-            }
-        }
-
         player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
                 (targetPracticeProfile.isInParty() ? "la party de " : "") +
                 targetProfile.getDisplayPrefix().substring(0, 2) + targetProfile.getDisplayName() +
-                " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() + "§f.", CC.AKIRA_PREFIX));
-        TextComponent clickMe = this.getClickableComponent(player, targetPracticeProfile, profile);
+                " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() +
+                        (bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."), CC.AKIRA_PREFIX));
+        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
 
-        target.spigot().sendMessage(clickMe);
+        target.spigot().sendMessage(this.getClickableComponent(player, targetPracticeProfile, profile));
     }
 
     private TextComponent getClickableComponent(Player player, PracticeProfile targetPracticeProfile, Profile profile) {
         TextComponent clickMe = new TextComponent(CC.prefix((targetPracticeProfile.isInParty() ? "La party de " : "") +
                 profile.getDisplayPrefix().substring(0, 2) + profile.getDisplayName() +
                 (targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "") +
-                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() + "§f. §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
+                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() +
+                (bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f.") + " §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
         clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
         return clickMe;
     }

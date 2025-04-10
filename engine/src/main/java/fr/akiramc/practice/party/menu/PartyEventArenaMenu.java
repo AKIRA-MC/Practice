@@ -34,7 +34,7 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
     }
 
     @Override
-    public void onClick(PracticeProfile profile, Player player, Arena arena) {
+    public void onClick(PracticeProfile profile, Player player, Arena arena, int bestOf) {
         Party party = profile.getParty();
         List<PracticeProfile> validPlayers = party.getValidPlayers();
         if (validPlayers.size() < 2) {

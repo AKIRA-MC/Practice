@@ -1,6 +1,6 @@
 package fr.akiramc.practice.match.listener;
 
-import com.github.retrooper.packetevents.event.PacketListenerAbstract;
+import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
@@ -15,6 +15,7 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.action.ReplayAction;
 import fr.akiramc.practice.replay.action.list.BlockUpdateAction;
@@ -53,7 +54,7 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 @RequiredArgsConstructor
-public class MatchListener extends PacketListenerAbstract implements Listener {
+public class MatchListener implements PacketListener, Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
 
@@ -81,7 +82,8 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             Material inHand = damager.getItemInHand().getType();
 
             if (match != null && match.getKit().getCustomDamages().containsKey(inHand)) {
-                event.setDamage(EntityDamageEvent.DamageModifier.BASE, event.getDamage(EntityDamageEvent.DamageModifier.BASE) * match.getKit().getCustomDamages().get(inHand));
+                event.setDamage(EntityDamageEvent.DamageModifier.BASE,
+                        event.getDamage(EntityDamageEvent.DamageModifier.BASE) * match.getKit().getCustomDamages().get(inHand));
             }
         }
     }
@@ -160,7 +162,7 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
             WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
             Player player = event.getPlayer();
-            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
             if (practiceProfile == null) {
                 return;
             }
@@ -168,19 +170,22 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
             if (practiceProfile.getMatch() != null) {
                 ItemStack itemStack = player.getItemInHand();
                 int slot = player.getInventory().getHeldItemSlot();
-                if (itemStack == null || itemStack.getType() != Material.MUSHROOM_SOUP || practiceProfile.isSouping()) {
-                    return;
-                }
 
                 practiceProfile.setSouping(true);
                 practiceProfile.setLastSoupTime(System.currentTimeMillis());
                 Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                    practiceProfile.setSouping(false);
                     if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
                         return;
                     }
 
-                    event.setCancelled(true);
-                    player.getInventory().setItem(slot, new ItemStack(Material.BOWL));
+                    ItemStack currentItem = player.getItemInHand();
+                    if (itemStack.getType() != Material.MUSHROOM_SOUP && currentItem.getType() != Material.MUSHROOM_SOUP) {
+                        return;
+                    }
+
+                    int newSlot = itemStack.getType() == Material.MUSHROOM_SOUP ? slot : player.getInventory().getHeldItemSlot();
+                    player.getInventory().setItem(newSlot, new ItemStack(Material.BOWL));
 
                     double overHeal = player.getHealth() + 7 - player.getMaxHealth();
                     if (overHeal > 0) {
@@ -188,7 +193,6 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
                         matchPlayer.setOverHeal(matchPlayer.getOverHeal() + (overHeal / 2));
                     }
                     player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
-                    practiceProfile.setSouping(false);
                 });
             }
 
@@ -372,13 +376,14 @@ public class MatchListener extends PacketListenerAbstract implements Listener {
         }
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onInteract(PlayerInteractEvent event) {
         Block block = event.getClickedBlock();
         Player player = event.getPlayer();
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
-        if (match != null && event.getAction() == Action.LEFT_CLICK_BLOCK) {
+
+        if (match != null && event.getAction() == Action.LEFT_CLICK_BLOCK && !event.isCancelled()) {
             block = block.getRelative(BlockFace.UP);
             if (block.getType() != Material.FIRE) {
                 return;

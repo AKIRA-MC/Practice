@@ -9,7 +9,6 @@ import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.arena.ArenaPosition;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
@@ -156,7 +155,18 @@ public class MatchOverviewMenu extends Menu {
                         return;
                     }
 
-                    Bukkit.getScheduler().runTask(practiceEngine, () -> new MatchReplay(practiceEngine, (EngineMatch) match, position, replay, player));
+                    Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                        if (!practiceProfile.isInLobby()) {
+                            player.sendMessage(CC.prefix("§cVous ne pouvez pas spectate un match en dehors du lobby.", CC.AKIRA_PREFIX));
+                            return;
+                        }
+
+                        practiceProfile.setLastDuelKit(null);
+                        practiceProfile.setLastDuelUniqueId(null);
+                        practiceProfile.clearQueues();
+
+                        new MatchReplay(practiceEngine, (EngineMatch) match, position, replay, player);
+                    });
                 });
             });
         }

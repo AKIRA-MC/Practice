@@ -41,8 +41,8 @@ public class DuelMatchAddon extends SidebarAddon {
                                 return null;
                             }
 
-                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
-                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().getFirst();
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().getFirst();
                             if (playerA == null || playerB == null) {
                                 return null;
                             }
@@ -73,8 +73,8 @@ public class DuelMatchAddon extends SidebarAddon {
                                 return null;
                             }
 
-                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
-                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().getFirst();
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().getFirst();
                             if (playerA == null || playerB == null) {
                                 return null;
                             }
@@ -119,8 +119,8 @@ public class DuelMatchAddon extends SidebarAddon {
                                 return null;
                             }
 
-                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().get(0);
-                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().get(0);
+                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().getFirst();
+                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().getFirst();
                             if (playerA == null || playerB == null) {
                                 return null;
                             }

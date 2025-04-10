@@ -87,11 +87,7 @@ public interface PracticeProfile {
 
     int getPing();
 
-    boolean isSouping();
+    boolean hasPrime(Player player);
 
-    void setSouping(boolean souping);
-
-    long getLastSoupTime();
-
-    void setLastSoupTime(long time);
+    boolean hasLite(Player player);
 }

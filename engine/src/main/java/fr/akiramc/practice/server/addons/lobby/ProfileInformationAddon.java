@@ -36,7 +36,7 @@ public class ProfileInformationAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return "§6┃ §f§lMon Profil  ";
+                        return "§6┃ §f§l" + player.getName();
                     }
                 }, new KeyValueSidebarEntry(sidebar, "Grade") {
                     @Override
@@ -54,7 +54,7 @@ public class ProfileInformationAddon extends SidebarAddon {
                         return String.valueOf(profile.getRanks().getActiveGrant().getRank().getName());
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "Guilde") {
+                new KeyValueSidebarEntry(sidebar, "Clan") {
                     @Override
                     public String getValueFor(Player player) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());

@@ -2,11 +2,11 @@ package fr.akiramc.practice.party;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
-import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.party.command.PartyCommand;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -54,7 +54,16 @@ public class EnginePartyHandler implements PartyHandler {
         practiceProfile.clearQueues();
         this.addParty(party);
 
-        player.sendMessage(CC.prefix("Vous venez de §acréer§f une §dparty§f.", CC.AKIRA_PREFIX));
+        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
+        player.sendMessage();
+        player.sendMessage(" §8» §a§lParty créée avec succès");
+        player.sendMessage();
+        player.sendMessage(" §f[§a§l?§f] §fUtilise la commande §6/§eparty invite§f pour");
+        player.sendMessage("      §finviter tes §damis§f.");
+        player.sendMessage();
+        player.sendMessage("§f§m+-------§a§m-------§2§m--------------§a§m-------§f§m-------+");
+
 
         return party;
     }

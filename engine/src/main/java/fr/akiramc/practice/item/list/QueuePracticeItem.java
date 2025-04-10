@@ -15,6 +15,7 @@ import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
@@ -27,6 +28,11 @@ public class QueuePracticeItem implements PracticeItem {
     @Override
     public Material getMaterial() {
         return Material.DIAMOND_SWORD;
+    }
+
+    @Override
+    public boolean hasGlow() {
+        return true;
     }
 
     @Override
@@ -69,6 +75,7 @@ public class QueuePracticeItem implements PracticeItem {
                     return;
                 }
 
+                player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
                 if (queue == null) {
                     profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
                     player.sendMessage(CC.prefix("Vous avez §arejoint§f la queue du kit §a" + kit.getName(), CC.AKIRA_PREFIX));
