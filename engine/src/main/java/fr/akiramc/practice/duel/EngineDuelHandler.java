@@ -12,6 +12,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.party.Party;
 import fr.akiramc.practice.party.PartyMember;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.Getter;
 import org.bukkit.entity.Player;
 
@@ -37,6 +38,12 @@ public class EngineDuelHandler implements DuelHandler {
     public boolean isValid(Player player, Player target, boolean request) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
+
+        ProfileData targetProfileData = practiceEngine.getProfileHandler().getProfileData(target.getUniqueId());
+        if (!targetProfileData.getSettings().isDuelRequests()) {
+            player.sendMessage(CC.prefix("§cCe joueur n'accepte pas les demandes de duel.", CC.AKIRA_PREFIX));
+            return false;
+        }
 
         if (!target.isOnline()) {
             player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));

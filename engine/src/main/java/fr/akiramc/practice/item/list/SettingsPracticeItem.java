@@ -1,9 +1,11 @@
 package fr.akiramc.practice.item.list;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.menu.GlobalSettingsMenu;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -27,6 +29,7 @@ public class SettingsPracticeItem implements PracticeItem {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
+        BukkitAPI.getMenuHandler().openMenu(player, new GlobalSettingsMenu(practiceEngine));
     }
 
     @Override

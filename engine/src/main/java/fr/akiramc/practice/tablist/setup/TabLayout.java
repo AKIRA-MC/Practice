@@ -10,6 +10,7 @@ import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerPl
 import com.viaversion.viaversion.api.Via;
 import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
 import fr.akiramc.bukkit.util.Skin;
+import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.tablist.TabEntry;
 import fr.akiramc.practice.tablist.TablistHandler;
 import fr.akiramc.practice.tablist.utils.StringUtils;
@@ -88,6 +89,22 @@ public class TabLayout {
     }
 
     public void refresh() {
+        ProfileData profileData = tablistHandler.getPracticeEngine().getProfileHandler().getProfileData(player.getUniqueId());
+        boolean enabled = profileData.getSettings().isEloTab();
+        boolean rendered = !entryMapping.isEmpty();
+
+        if (!enabled) {
+            if (rendered) {
+                removeAll();
+                destroy();
+            }
+            return;
+        }
+
+        if (!rendered) {
+            create();
+        }
+
         boolean legacy = isLegacyClient(player);
         Map<Integer, TabEntry> entries = tablistHandler.getAdapter().getLines(player).stream().collect(HashMap::new, (map, tabEntry) -> {
             int x = tabEntry.getX();
@@ -183,6 +200,18 @@ public class TabLayout {
 
     }
 
+    public void removeAll() {
+        for (int i = 0; i < maxEntries; i++) {
+            TabEntryInfo entryInfo = entryMapping.get(i);
+            if (entryInfo == null) {
+                continue;
+            }
+
+            WrapperPlayServerPlayerInfo playerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER, List.of(entryInfo.getPlayerData()));
+            sendPacket(playerInfo);
+        }
+    }
+
     private void sendPacket(PacketWrapper<?> packetWrapper) {
         if (player == null) {
             return; // Null Safety
@@ -210,5 +239,9 @@ public class TabLayout {
                     + ChatColor.RESET;
             TAB_NAMES[i] = name;
         }
+    }
+
+    public void destroy() {
+        entryMapping.clear();
     }
 }

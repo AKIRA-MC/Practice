@@ -10,7 +10,7 @@ public enum Season {
             "UHC",
             "CaveUHC",
             "HG-Simulator",
-            "Random"
+            "FinalUHC"
     ), 1744387200000L, 1744491600000L);
 
     private final int id;
