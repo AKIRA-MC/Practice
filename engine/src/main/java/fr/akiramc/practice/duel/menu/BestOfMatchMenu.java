@@ -63,7 +63,7 @@ public class BestOfMatchMenu extends GlassMenu {
                     "§7Permet de sélectionner le nombre",
                     "§7de manches pour le duel.",
                     " ",
-                    "§6§l» §eConfirmer la séléction"
+                    "§6§l»§r §eConfirmer la séléction"
             ).setAmount(bestOf).toItemStack();
         }
 

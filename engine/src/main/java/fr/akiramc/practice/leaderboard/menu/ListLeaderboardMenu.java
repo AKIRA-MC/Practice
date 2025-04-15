@@ -103,7 +103,7 @@ public class ListLeaderboardMenu extends PaginatedMenu {
                             "§b▪ §7Winstreak: §b" + leaderboardData.getWinStreak(),
                             "§b▪ §7Highest: §b" + leaderboardData.getHighestWinStreak(),
                             " ",
-                            "§6§l» §eOuvrir les stats"
+                            "§6§l»§r §eOuvrir les stats"
                     ).toItemStack();
         }
 

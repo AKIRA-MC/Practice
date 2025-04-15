@@ -166,7 +166,7 @@ public class EngineServerHandler implements ServerHandler {
                                 "§7Permet de quitter le serveur",
                                 "§7et de retourner au §alobby§7.",
                                 " ",
-                                "§6§l» §eCliquez-ici pour y accéder"
+                                "§6§l»§r §eCliquez-ici pour y accéder"
                         ).toItemStack();
                     }
 

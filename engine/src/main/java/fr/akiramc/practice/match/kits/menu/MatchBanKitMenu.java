@@ -1,10 +1,12 @@
 package fr.akiramc.practice.match.kits.menu;
 
+import com.google.common.base.Strings;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
@@ -19,8 +21,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class MatchBanKitMenu extends SmallPaginatedMenu {
@@ -36,7 +37,7 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getAllPagesButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        for (MatchKit value : MatchKit.values()) {
+        for (MatchKit value : engineMatch.getKit().getKits()) {
             buttons.put(buttons.size(), new MatchKitButton(value));
         }
 
@@ -80,17 +81,47 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             boolean selected = matchPlayer.getBannedKit() == value;
-            ItemBuilder itemBuilder = new ItemBuilder(value.getItemStack().clone()).setLore(
-                    "§7Permet de §cbannir§7 le",
-                    "§7kit §c" + value.getName() + "§7.",
+
+            List<String> lore = new ArrayList<>();
+            List<String> format = Arrays.stream(formatLine(CC.translate(player, "kit.kit." + value.name() + ".description"), 30, 30, 0)
+                    .split("\n")).toList();
+            for (String s : format) {
+                lore.add("§7" + s);
+            }
+            lore.addAll(List.of(
                     " ",
-                    selected ? "§4§l» §c§mClique pour bannir" : "§6§l» §eClique pour bannir"
-            ).setName(value.getColor() + "§l" + value.getName() + (selected ? " §8(§aSélectionné§8)" : ""));
+                    selected ? "§4§l» §c§mClique pour bannir" : "§4§l» §cClique pour bannir"
+            ));
+
+            ItemBuilder itemBuilder = new ItemBuilder(value.getItemStack().clone()).setLore(lore)
+                    .setName(value.getColor() + "§l" + value.getName() + (selected ? " §8(§aSélectionné§8)" : ""));
             if (selected) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
             }
 
             return itemBuilder.hideItemFlags().toItemStack();
+        }
+
+        private String formatLine(String line, int maxChar, int firstMaxChar, int margin) {
+            StringBuilder formattedLine = new StringBuilder();
+            String[] words = line.split(" ");
+            int currentChar = 0;
+
+            boolean firstLine = true;
+            for (String word : words) {
+                int length = word.replaceAll("§.", "").length();
+
+                if (currentChar + length > (firstLine ? firstMaxChar : maxChar)) {
+                    firstLine = false;
+                    formattedLine.append("\n");
+                    formattedLine.append(Strings.repeat(" ", Math.max(0, margin)));
+                    currentChar = 0;
+                }
+                formattedLine.append(word).append(" ");
+                currentChar += length + 1;
+            }
+
+            return formattedLine.toString();
         }
 
         @Override

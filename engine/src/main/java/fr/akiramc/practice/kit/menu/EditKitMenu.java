@@ -11,8 +11,10 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import lombok.RequiredArgsConstructor;
+import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryType;
@@ -57,11 +59,11 @@ public class EditKitMenu extends Menu {
         if (savedInventory.isEmpty()) {
             player.getInventory().setContents(kit.getItems());
         } else {
-            getSavedInventoryOrDefault(player, enchantedItems, savedInventory);
+            getSavedInventoryOrDefault(kit, player, enchantedItems, savedInventory);
         }
     }
 
-    public static void getSavedInventoryOrDefault(Player player, List<ItemStack> enchantedItems, Map<Integer, ItemStack> savedInventory) {
+    public static void getSavedInventoryOrDefault(Kit kit, Player player, List<ItemStack> enchantedItems, Map<Integer, ItemStack> savedInventory) {
         savedInventory.forEach((integer, itemStack) -> {
             for (ItemStack enchantedItem : enchantedItems) {
                 if (enchantedItem.getType() == itemStack.getType() && enchantedItem.getDurability() == itemStack.getDurability()) {
@@ -108,7 +110,7 @@ public class EditKitMenu extends Menu {
                     "§7Permet de §6réinitialiser",
                     "§7votre inventaire du §bkit§7.",
                     " ",
-                    "§6§l» §eRéinitialiser l'inventaire"
+                    "§6§l»§r §eRéinitialiser l'inventaire"
             ).toItemStack();
         }
 
@@ -127,7 +129,7 @@ public class EditKitMenu extends Menu {
                     "§7Permet de §asauvegarder§7",
                     "§7l'inventaire du §bkit§7.",
                     " ",
-                    "§6§l» §eSauvegarder le kit"
+                    "§6§l»§r §eSauvegarder le kit"
             ).toItemStack();
         }
 

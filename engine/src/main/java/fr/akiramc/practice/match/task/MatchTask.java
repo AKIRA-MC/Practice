@@ -17,10 +17,12 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import lombok.Setter;
+import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Sound;
+import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -107,7 +109,16 @@ public class MatchTask extends BukkitRunnable {
         if (savedInventory.isEmpty()) {
             player.getInventory().setContents(match.getKit().getItems());
         } else {
-            EditKitMenu.getSavedInventoryOrDefault(player, enchantedItems, savedInventory);
+            EditKitMenu.getSavedInventoryOrDefault(match.getKit(), player, enchantedItems, savedInventory);
+        }
+
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0, contentsLength = contents.length; i < contentsLength; i++) {
+            ItemStack content = contents[i];
+            if (content != null && match.getKit().getCustomDamages().containsKey(content.getType())) {
+                double damage = match.getKit().getCustomDamages().get(content.getType());
+                player.getInventory().setItem(i, editAttackDamageAttribute(content, damage));
+            }
         }
 
         player.getInventory().setArmorContents(match.getKit().getArmor());
@@ -120,6 +131,29 @@ public class MatchTask extends BukkitRunnable {
         }, 2L);
 
         profile.setMatch(match);
+    }
+
+    public ItemStack editAttackDamageAttribute(ItemStack sword, double damage) {
+        net.minecraft.server.v1_8_R3.ItemStack nmsStack = CraftItemStack.asNMSCopy(sword);
+        NBTTagCompound compound = nmsStack.hasTag() ? nmsStack.getTag() : new NBTTagCompound();
+
+        NBTTagList modifiers = new NBTTagList();
+        NBTTagCompound damageModifier = new NBTTagCompound();
+
+        damageModifier.set("AttributeName", new NBTTagString("generic.attackDamage"));
+        damageModifier.set("Name", new NBTTagString("generic.attackDamage"));
+        damageModifier.set("Amount", new NBTTagDouble(damage));
+        damageModifier.set("Operation", new NBTTagInt(0));
+        // UUID aléatoire mais fixe pour éviter les doublons
+        damageModifier.set("UUIDLeast", new NBTTagInt(894654));
+        damageModifier.set("UUIDMost", new NBTTagInt(2872));
+        // Slot de l'item
+
+        modifiers.add(damageModifier);
+        compound.set("AttributeModifiers", modifiers);
+        nmsStack.setTag(compound);
+
+        return CraftItemStack.asBukkitCopy(nmsStack);
     }
 
     @Override

@@ -244,6 +244,9 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
 
             Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
                 player.spigot().respawn();
+
+
+
                 if (match.isFinished()) {
                     practiceProfile.teleportToSpawn();
                     practiceProfile.refreshInventory();

@@ -1,7 +1,6 @@
 package fr.akiramc.practice.replay;
 
 import com.github.retrooper.packetevents.protocol.player.Equipment;
-import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
@@ -180,7 +179,7 @@ public class MatchReplay {
             }
         });
 
-        MatchSchematic schematic = new MatchSchematic(new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
+        MatchSchematic schematic = new MatchSchematic(practiceEngine, new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
                 match.getArena().getSchematicName() + ".schematic"));
         schematic.pasteAsync(position.getPasteLocation(), false, true, new ArrayList<>(changedLocations));
 

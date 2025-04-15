@@ -1,7 +1,6 @@
 package fr.akiramc.practice.match.data;
 
 import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.practice.match.EngineMatch;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,7 @@ public class MatchInteractionData {
     }
 
     private void pasteArena() {
-        MatchSchematic schematic = new MatchSchematic(new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
+        MatchSchematic schematic = new MatchSchematic(match.getPracticeEngine(), new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
                 match.getArena().getSchematicName() + ".schematic"));
         schematic.pasteAsync(match.getPosition().getPasteLocation(), false, true, new ArrayList<>(placedBlocks));
 

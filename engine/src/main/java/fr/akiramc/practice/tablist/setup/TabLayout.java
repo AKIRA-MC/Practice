@@ -103,6 +103,7 @@ public class TabLayout {
 
         if (!rendered) {
             create();
+            return;
         }
 
         boolean legacy = isLegacyClient(player);
@@ -207,7 +208,8 @@ public class TabLayout {
                 continue;
             }
 
-            WrapperPlayServerPlayerInfo playerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER, List.of(entryInfo.getPlayerData()));
+            WrapperPlayServerPlayerInfo playerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER,
+                    List.of(entryInfo.getPlayerData()));
             sendPacket(playerInfo);
         }
     }

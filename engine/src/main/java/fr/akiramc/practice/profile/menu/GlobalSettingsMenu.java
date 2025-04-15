@@ -9,6 +9,7 @@ import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
@@ -49,6 +50,7 @@ public class GlobalSettingsMenu extends SmallPaginatedMenu {
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
             BukkitAPI.getMenuHandler().openMenu(player, new PracticeSettingsMenu(practiceEngine, GlobalSettingsMenu.this));
         }
     }

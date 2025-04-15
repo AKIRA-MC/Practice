@@ -33,7 +33,7 @@ public class KitCollection extends MongoCollection {
 
     public Mono<UpdateResult> updateKit(EngineKit kit) {
         return Mono.from(collection.replaceOne(
-                Filters.eq("name", kit.getName()),
+                Filters.eq("name", kit.getName(false)),
                 Document.parse(gson.toJson(kit)),
                 new ReplaceOptions().upsert(true)));
     }

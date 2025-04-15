@@ -1,36 +1,33 @@
 package fr.akiramc.practice.match.data;
 
-import com.github.retrooper.packetevents.PacketEvents;
-import com.github.retrooper.packetevents.util.Vector3i;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerMultiBlockChange;
-import fr.akiramc.bukkit.BukkitAPI;
-import fr.akiramc.bukkit.util.block.BlockUtils;
 import fr.akiramc.bukkit.util.schematics.util.*;
 import fr.akiramc.practice.Practice;
+import fr.akiramc.practice.PracticeEngine;
 import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.*;
+import org.apache.commons.lang3.tuple.Triple;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.craftbukkit.v1_8_R3.CraftChunk;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
-import org.bukkit.entity.Player;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.lang.reflect.Method;
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 public class MatchSchematic {
+    private final PracticeEngine practiceEngine;
     private final File schematicFile;
     private final Method nbtCreateTagMethod;
     private final SchematicEvent defEvent = new SchematicEvent();
 
     @SneakyThrows
-    public MatchSchematic(File file) {
+    public MatchSchematic(PracticeEngine practiceEngine, File file) {
+        this.practiceEngine = practiceEngine;
         this.schematicFile = file;
         this.nbtCreateTagMethod = NBTBase.class.getDeclaredMethod("createTag", Byte.TYPE);
         this.nbtCreateTagMethod.setAccessible(true);
@@ -133,108 +130,77 @@ public class MatchSchematic {
             Bukkit.getLogger().info("Starting paste of " + (width * height * length) + " blocks");
         }
 
-        Map<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> encodedBlocks = new HashMap<>();
-        long lastLog = System.currentTimeMillis();
 
-        for (Location location : toReplace) {
-            int x = location.getBlockX() - loc.getBlockX();
-            int y = location.getBlockY() - loc.getBlockY();
-            int z = location.getBlockZ() - loc.getBlockZ();
+        Bukkit.getScheduler().runTask(practiceEngine, () -> {
+            long lastLog = System.currentTimeMillis();
+            for (Location location : toReplace) {
+                int x = location.getBlockX() - loc.getBlockX();
+                int y = location.getBlockY() - loc.getBlockY();
+                int z = location.getBlockZ() - loc.getBlockZ();
 
-            if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length) {
-                Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
-                BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), 0, (byte) 0);
+                if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length) {
+                    if (y + loc.getBlockY() < 0 || y + loc.getBlockY() > 255) {
+                        continue;
+                    }
 
-                Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
-                List<WrapperPlayServerMultiBlockChange.EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
-                list.add(new WrapperPlayServerMultiBlockChange.EncodedBlock(0, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-                encodedBlocks.put(chunkPosition, list);
-                continue;
-            }
-
-            int index = y * width * length + z * width + x;
-            BlockPosition pt = new BlockPosition(x, y, z);
-            Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
-
-            byte d = blockData[index];
-            Material m = Material.getMaterial(blocks[index]);
-            if (m == Material.AIR && !hollow) {
-                continue;
-            }
-
-            BlockInfo info = defEvent.onPaste(l, new BlockInfo(m, d));
-            if (info != null) {
-                m = info.material;
-                d = info.data;
-            }
-
-            if (info != null && info.material == Material.AIR && !hollow) {
-                continue;
-            }
-
-            if (m == Material.SIGN || m == Material.SIGN_POST || m == Material.WALL_SIGN) {
-                Material finalM = m;
-                byte finalD = d;
-                Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-                    Block b = l.getBlock();
-                    b.setTypeIdAndData(finalM.getId(), finalD, false);
-                });
-            } else {
-                BlockUtils.setBlockInNativeDataPalette(l.getWorld(), l.getBlockX(), l.getBlockY(), l.getBlockZ(), m.getId(), d);
-
-                Vector3i chunkPosition = new Vector3i(location.getBlockX() >> 4, 0, location.getBlockZ() >> 4);
-                List<WrapperPlayServerMultiBlockChange.EncodedBlock> list = encodedBlocks.getOrDefault(chunkPosition, new ArrayList<>());
-                int globalId = (m.getId() << 4) | (d & 15);
-                list.add(new WrapperPlayServerMultiBlockChange.EncodedBlock(globalId, location.getBlockX(), location.getBlockY(), location.getBlockZ()));
-                encodedBlocks.put(chunkPosition, list);
-            }
-
-            if (tileEntitiesMap.containsKey(pt)) {
-                CraftWorld cw = ((CraftWorld) l.getWorld());
-                TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
-                CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(pt));
-
-                if (tileEntity != null) {
-                    NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
-                    tag.set("x", new NBTTagInt(l.getBlockX()));
-                    tag.set("y", new NBTTagInt(l.getBlockY()));
-                    tag.set("z", new NBTTagInt(l.getBlockZ()));
-                    tileEntity.a(tag);
+                    Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
+                    Triple<Location, Material, Byte> triple = Triple.of(l, Material.AIR, (byte) 0);
+                    practiceEngine.getMatchHandler().getArenaUpdaterBlocks().add(triple);
+                    continue;
                 }
-            }
 
-            if (log && System.currentTimeMillis() - lastLog > 10_000) {
-                float paste = (float) (x * height * length + y * length + z);
-                float total = (float) (width * height * length);
-                float progression = paste / total;
-                int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
-                Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
-                        "(" + remaining + " seconds remaining)");
-                lastLog = System.currentTimeMillis();
-            }
-        }
+                int index = y * width * length + z * width + x;
+                BlockPosition pt = new BlockPosition(x, y, z);
+                Location l = new Location(loc.getWorld(), x + loc.getX(), y + loc.getY(), z + loc.getZ());
 
-        Bukkit.getScheduler().runTask(BukkitAPI.getPlugin(), () -> {
-            for (Map.Entry<Vector3i, List<WrapperPlayServerMultiBlockChange.EncodedBlock>> entry : encodedBlocks.entrySet()) {
-                Vector3i chunkPosition = entry.getKey();
-                WrapperPlayServerMultiBlockChange.EncodedBlock[] encodedBlockList = entry.getValue().toArray(new WrapperPlayServerMultiBlockChange.EncodedBlock[0]);
+                byte d = blockData[index];
+                Material m = Material.getMaterial(blocks[index]);
+                if (m == Material.AIR && !hollow) {
+                    continue;
+                }
 
-                Chunk chunk = loc.getWorld().getChunkAt(chunkPosition.getX(), chunkPosition.getZ());
-                ((CraftChunk) chunk).getHandle().initLighting();
-                WrapperPlayServerMultiBlockChange packet = new WrapperPlayServerMultiBlockChange(chunkPosition, false, encodedBlockList);
+                BlockInfo info = defEvent.onPaste(l, new BlockInfo(m, d));
+                if (info != null) {
+                    m = info.material;
+                    d = info.data;
+                }
 
-                for (Player player : loc.getWorld().getPlayers()) {
-                    if (player.getLocation().distance(loc) <= Bukkit.getViewDistance() << 4) {
-                        PacketEvents.getAPI().getPlayerManager().sendPacket(player, packet);
+                if (info != null && info.material == Material.AIR && !hollow) {
+                    continue;
+                }
+
+                Triple<Location, Material, Byte> triple = Triple.of(l, m, d);
+                practiceEngine.getMatchHandler().getArenaUpdaterBlocks().add(triple);
+
+                if (tileEntitiesMap.containsKey(pt)) {
+                    CraftWorld cw = ((CraftWorld) l.getWorld());
+                    TileEntity tileEntity = cw.getHandle().getTileEntity(new BlockPosition(l.getX(), l.getY(), l.getZ()));
+                    CompoundTag nativeTag = new CompoundTag(tileEntitiesMap.get(pt));
+
+                    if (tileEntity != null) {
+                        NBTTagCompound tag = (NBTTagCompound) fromNative(nativeTag);
+                        tag.set("x", new NBTTagInt(l.getBlockX()));
+                        tag.set("y", new NBTTagInt(l.getBlockY()));
+                        tag.set("z", new NBTTagInt(l.getBlockZ()));
+                        tileEntity.a(tag);
                     }
                 }
+
+                if (log && System.currentTimeMillis() - lastLog > 10_000) {
+                    float paste = (float) (x * height * length + y * length + z);
+                    float total = (float) (width * height * length);
+                    float progression = paste / total;
+                    int remaining = Math.round(((total - paste) / paste) * (System.currentTimeMillis() - start) / 1000);
+                    Bukkit.getLogger().info("Pasting : " + Math.round(100 * progression) + " % " +
+                            "(" + remaining + " seconds remaining)");
+                    lastLog = System.currentTimeMillis();
+                }
+            }
+
+            if (log) {
+                Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
             }
         });
-
-
-        if (log) {
-            Bukkit.getLogger().info("Pasted successfully in " + (System.currentTimeMillis() - start) + " milliseconds.");
-        }
 
         defEvent.onPasteEnd(width, length);
     }

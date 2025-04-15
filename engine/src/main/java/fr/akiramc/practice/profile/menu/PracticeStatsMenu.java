@@ -154,7 +154,7 @@ public class PracticeStatsMenu extends Menu {
                     "§b▪ §7Highest: §b" + profileData.getGlobalHighestWinStreak(),
                     "§a▪ §7Playtime: §a" + profileData.getPlayTimeFormatted(),
                     " ",
-                    "§6§l» §eHistorique de parties"
+                    "§6§l»§r §eHistorique de parties"
             ).toItemStack();
         }
 
@@ -200,7 +200,7 @@ public class PracticeStatsMenu extends Menu {
                     "§b▪ §7Winstreak: §b" + stats.getWinStreak(),
                     "§b▪ §7Highest: §b" + stats.getHighestWinStreak(),
                     " ",
-                    "§6§l» §eHistorique de parties"
+                    "§6§l»§r §eHistorique de parties"
             ).hideItemFlags().toItemStack();
         }
 

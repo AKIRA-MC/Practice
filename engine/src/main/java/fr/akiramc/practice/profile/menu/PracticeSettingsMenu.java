@@ -23,7 +23,7 @@ public class PracticeSettingsMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Paramètres » Practice";
+        return "Paramètres";
     }
 
     @Override
@@ -35,6 +35,11 @@ public class PracticeSettingsMenu extends SmallPaginatedMenu {
         buttons.put(2, new DuelRequestsButton());
 
         return buttons;
+    }
+
+    @Override
+    public Menu getOldMenu() {
+        return oldMenu;
     }
 
     private class EloTabButton extends Button {
@@ -49,7 +54,7 @@ public class PracticeSettingsMenu extends SmallPaginatedMenu {
                     " " + (eloTab ? "§8" : "§2") + "▪" + (eloTab ? "§7" : "§a") + " Affichage vanilla",
                     " " + (!eloTab ? "§8" : "§2") + "▪" + (!eloTab ? "§7" : "§a") + " Affichage des elos",
                     " ",
-                    "§6§l» §eClique ici pour changer"
+                    "§6§l»§r §eClique ici pour changer"
             ).toItemStack();
         }
 
@@ -79,7 +84,7 @@ public class PracticeSettingsMenu extends SmallPaginatedMenu {
                     " " + (ranked ? "§8" : "§2") + "▪" + (ranked ? "§7" : "§a") + " Unranked Only",
                     " " + (!ranked ? "§8" : "§4") + "▪" + (!ranked ? "§7" : "§c") + " Ranked only",
                     " ",
-                    "§6§l» §eClique ici pour changer"
+                    "§6§l»§r §eClique ici pour changer"
             ).toItemStack();
         }
 
@@ -109,7 +114,7 @@ public class PracticeSettingsMenu extends SmallPaginatedMenu {
                     " " + (!duels ? "§8" : "§2") + "▪" + (!duels ? "§7" : "§a") + " Activés",
                     " " + (duels ? "§8" : "§4") + "▪" + (duels ? "§7" : "§c") + " Désactivés",
                     " ",
-                    "§6§l» §eClique ici pour changer"
+                    "§6§l»§r §eClique ici pour changer"
             ).toItemStack();
         }
 

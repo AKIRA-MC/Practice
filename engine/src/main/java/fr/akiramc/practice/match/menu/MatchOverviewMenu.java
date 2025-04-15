@@ -106,7 +106,7 @@ public class MatchOverviewMenu extends Menu {
                     "§7Permet d'afficher les",
                     "§7détails de ce joueur.",
                     " ",
-                    "§6§l» §eVoir les détails"
+                    "§6§l»§r §eVoir les détails"
             ).setName("§6§l" + matchPlayer.getName()).setSkullOwner(matchPlayer.getName()).toItemStack();
         }
 
@@ -123,7 +123,7 @@ public class MatchOverviewMenu extends Menu {
                     "§7Permet de regarder le replay",
                     "§7de ce match.",
                     " ",
-                    "§6§l» §eCliquez-ici pour y accéder"
+                    "§6§l»§r §eCliquez-ici pour y accéder"
             ).toItemStack();
         }
 

@@ -203,10 +203,10 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             ItemBuilder itemBuilder = new ItemBuilder(practiceEngine.getMatchHandler().getMatchOverviewItem(player, match));
-            itemBuilder.addLoreLine("§6§l» §eCliquez-ici pour voir les détails");
+            itemBuilder.addLoreLine("§6§l»§r §eCliquez-ici pour voir les détails");
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (profile.getRanks().hasPermission(RankWeight.RESP)) {
-                itemBuilder.addLoreLine("§6§l» §eTouche-drop: §cGérer le match");
+                itemBuilder.addLoreLine("§6§l»§r §eTouche-drop: §cGérer le match");
             }
             return itemBuilder.toItemStack();
         }
@@ -233,7 +233,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     " §8» " + (reversed ? "§a" : "§7") + "Ordre croissant",
                     " §8» " + (!reversed ? "§a" : "§7") + "Ordre décroissant",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer l'ordre"
+                    "§6§l»§r §eCliquez-ici pour changer l'ordre"
             ).toItemStack();
         }
 
@@ -255,7 +255,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     " §8» " + (onlyCompetition ? "§a" : "§7") + "Afficher les matchs compétitifs",
                     " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer le filtre"
+                    "§6§l»§r §eCliquez-ici pour changer le filtre"
             ).hideItemFlags().toItemStack();
         }
 
@@ -276,7 +276,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     " ",
                     " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : "§cAucun kit filtré"),
                     " ",
-                    "§6§l» §eCliquez-ici pour changer le filtre"
+                    "§6§l»§r §eCliquez-ici pour changer le filtre"
             ).toItemStack();
         }
 
@@ -319,7 +319,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                             " ",
                             " §8» " + (targetSearch != null ? "§a" + targetSearch : "§cAucun joueur recherché"),
                             " ",
-                            "§6§l» §eCliquez-ici pour rechercher un joueur").toItemStack(),
+                            "§6§l»§r §eCliquez-ici pour rechercher un joueur").toItemStack(),
                     "Rechercher un joueur",
                     "",
                     (player, s) -> {

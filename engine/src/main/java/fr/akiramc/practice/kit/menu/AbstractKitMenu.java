@@ -60,7 +60,7 @@ public interface AbstractKitMenu {
                 lore.add(" §a▪ §fEn queue: §a" + queueingSize);
                 lore.add(" ");
             }
-            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cDéjà en queue" : abstractKitMenu.isQueueMenu() ? "§6§l» §eRejoindre la queue" : "§6§l» §eSélectionner ce kit");
+            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cDéjà en queue" : abstractKitMenu.isQueueMenu() ? "§6§l»§r §eRejoindre la queue" : "§6§l»§r §eSélectionner ce kit");
 
             ItemStack iconStack = kit.getIconStack(player);
             ItemBuilder itemBuilder = new ItemBuilder(iconStack).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)

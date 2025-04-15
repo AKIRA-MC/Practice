@@ -101,7 +101,7 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
                             "§7Permet de te §btéléporter",
                             "§7sur ce joueur",
                             " ",
-                            "§6§l» §eClique pour te téléporter"
+                            "§6§l»§r §eClique pour te téléporter"
                     ).toItemStack();
         }
 
@@ -131,7 +131,7 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
                             "§7Permet de te §btéléporter",
                             "§7sur ce joueur",
                             " ",
-                            "§6§l» §eClique pour te téléporter"
+                            "§6§l»§r §eClique pour te téléporter"
                     ).toItemStack();
         }
 

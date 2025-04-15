@@ -1,18 +1,15 @@
 package fr.akiramc.practice.tablist.listener;
 
-import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.tablist.TablistHandler;
 import fr.akiramc.practice.tablist.setup.TabLayout;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.scoreboard.Team;
 
 @RequiredArgsConstructor
 public class TabListener implements Listener {

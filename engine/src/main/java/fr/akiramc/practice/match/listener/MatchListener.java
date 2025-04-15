@@ -2,6 +2,7 @@ package fr.akiramc.practice.match.listener;
 
 import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -58,6 +59,17 @@ public class MatchListener implements PacketListener, Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
 
+    @Override
+    public void onPacketSend(PacketSendEvent event) {
+        if (event.getPacketType() == PacketType.Play.Server.RESPAWN) {
+            Player player = event.getPlayer();
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+            if (practiceProfile.getMatch() != null) {
+                event.setCancelled(true);
+            }
+        }
+    }
+
     @EventHandler
     public void onExplode(ItemSpawnEvent event) {
         Location location = event.getLocation();
@@ -74,7 +86,7 @@ public class MatchListener implements PacketListener, Listener {
         }
     }
 
-    @EventHandler
+    /*@EventHandler
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player damager) {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(damager.getUniqueId());
@@ -86,7 +98,7 @@ public class MatchListener implements PacketListener, Listener {
                         event.getDamage(EntityDamageEvent.DamageModifier.BASE) * match.getKit().getCustomDamages().get(inHand));
             }
         }
-    }
+    }*/
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
@@ -170,6 +182,9 @@ public class MatchListener implements PacketListener, Listener {
             if (practiceProfile.getMatch() != null) {
                 ItemStack itemStack = player.getItemInHand();
                 int slot = player.getInventory().getHeldItemSlot();
+                if (practiceProfile.isSouping()) {
+                    return;
+                }
 
                 practiceProfile.setSouping(true);
                 practiceProfile.setLastSoupTime(System.currentTimeMillis());

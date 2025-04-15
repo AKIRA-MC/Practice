@@ -53,7 +53,7 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
                         "§7Permet de sélectionner une arène",
                         "§7aléatoire pour le match.",
                         " ",
-                        "§6§l» §eConfirmer la séléction"
+                        "§6§l»§r §eConfirmer la séléction"
                 ).toItemStack();
             }
 
@@ -89,7 +89,7 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
                     "§7Permet de sélectionner cette",
                     "§7arène pour le match.",
                     " ",
-                    "§6§l» §eConfirmer la séléction"
+                    "§6§l»§r §eConfirmer la séléction"
             ).toItemStack();
         }
 

@@ -275,6 +275,14 @@ public class EngineMatch implements Match, DataSerializable {
                 }
                 player.sendMessage(CC.prefix(teamBMessage, CC.AKIRA_PREFIX));
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
+
+                for (MatchPlayer matchPlayer1 : matchPlayers) {
+                    Player matchPlayer1Player = matchPlayer1.getPlayer();
+                    if (matchPlayer1Player != null) {
+                        matchPlayer1Player.hidePlayer(player);
+                        matchPlayer1Player.showPlayer(player);
+                    }
+                }
             }
         }
     }

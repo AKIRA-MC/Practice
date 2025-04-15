@@ -112,7 +112,7 @@ public class SpectatorMenu extends PaginatedMenu {
                     " ",
                     " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : "§cAucun kit filtré"),
                     " ",
-                    "§6§l» §eCliquez-ici pour changer le filtre"
+                    "§6§l»§r §eCliquez-ici pour changer le filtre"
             ).toItemStack();
         }
 
@@ -159,7 +159,7 @@ public class SpectatorMenu extends PaginatedMenu {
                     " §8» " + (onlyCompetition ? "§a" : "§7") + "Afficher les matchs compétitifs",
                     " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
                     " ",
-                    "§6§l» §eCliquez-ici pour changer le filtre"
+                    "§6§l»§r §eCliquez-ici pour changer le filtre"
             ).hideItemFlags().toItemStack();
         }
 
