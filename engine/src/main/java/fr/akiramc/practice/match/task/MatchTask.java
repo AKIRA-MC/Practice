@@ -173,6 +173,10 @@ public class MatchTask extends BukkitRunnable {
                     if (!specialKits) {
                         if (match.getStartTimer() != 0) {
                             player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
+                        } else {
+                            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                                Title.clearTitle(player);
+                            }, 30);
                         }
                         Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
                     } else if (match.getStartTimer() == 5) {

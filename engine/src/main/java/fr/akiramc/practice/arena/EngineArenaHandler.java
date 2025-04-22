@@ -7,6 +7,7 @@ import fr.akiramc.practice.arena.collection.ArenaCollection;
 import fr.akiramc.practice.arena.command.ArenaCommand;
 import fr.akiramc.practice.arena.command.type.ArenaType;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.match.task.ArenaCreatorTask;
 
 import java.util.*;
 
@@ -24,7 +25,11 @@ public class EngineArenaHandler implements ArenaHandler {
 
         this.arenaCollection = new ArenaCollection(practiceEngine);
 
-        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena));
+        this.arenaCollection.findAll(EngineArena.class).subscribe(engineArena -> this.arenas.put(engineArena.getName(), engineArena), throwable -> {
+            practiceEngine.getLogger().warning("Failed to load arena an arena: " + throwable.getMessage());
+        }, () -> {
+            new ArenaCreatorTask(practiceEngine, this);
+        });
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new ArenaType(this), Arena.class);

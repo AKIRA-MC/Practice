@@ -6,7 +6,5 @@ import org.bukkit.World;
 public interface ServerHandler {
     World getWorld();
 
-    World getArenasWorld();
-
     Location getSpawnLocation();
 }

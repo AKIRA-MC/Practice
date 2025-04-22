@@ -56,8 +56,8 @@ public interface AbstractKitMenu {
                     lore.add("§7" + s);
                 }
                 lore.add(" ");
-                lore.add(" §a▪ §fEn fight: §a" + playingSize);
-                lore.add(" §a▪ §fEn queue: §a" + queueingSize);
+                lore.add(" §6▪ §fEn fight: §6" + playingSize);
+                lore.add(" §6▪ §fEn queue: §6" + queueingSize);
                 lore.add(" ");
             }
             lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cDéjà en queue" : abstractKitMenu.isQueueMenu() ? "§6§l»§r §eRejoindre la queue" : "§6§l»§r §eSélectionner ce kit");

@@ -49,7 +49,7 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
         return Map.of(4, new Button() {
             @Override
             public ItemStack getItem(Player player) {
-                return new ItemBuilder(Material.NETHER_STAR).setName("§6§LArène Aléatoire").setLore(
+                return new ItemBuilder(Material.COMPASS).setName("§6§LArène Aléatoire").setLore(
                         "§7Permet de sélectionner une arène",
                         "§7aléatoire pour le match.",
                         " ",

@@ -2,14 +2,12 @@ package fr.akiramc.practice.server.addons.match;
 
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.util.TimeUtil;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -36,25 +34,12 @@ public class ReplayMatchAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return "§6┃ §f§lReplay";
+                        return " §fSpeed: §6" + match.getReplayProcess().getSpeed() + "x";
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "Speed") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
-                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-                        EngineMatch match = practiceProfile.getSpectatingMatch() == null ? null : (EngineMatch) practiceProfile.getSpectatingMatch();
-                        if (match == null || match.getReplayProcess() == null) {
-                            return null;
-                        }
-
-                        ChatColor chatColor = match.getReplayProcess().getSpeed() >= 1 ? ChatColor.GREEN : ChatColor.RED;
-                        return chatColor.toString() + match.getReplayProcess().getSpeed() + "x";
-                    }
-                },
-                new KeyValueSidebarEntry(sidebar, "Temps restant") {
-                    @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         EngineMatch match = practiceProfile.getSpectatingMatch() == null ? null : (EngineMatch) practiceProfile.getSpectatingMatch();
                         if (match == null || match.getReplayProcess() == null) {
@@ -62,7 +47,7 @@ public class ReplayMatchAddon extends SidebarAddon {
                         }
 
                         long time = match.getDuration() - match.getReplayProcess().getTicks() / 20 + 5;
-                        return "§b" + TimeUtil.niceTime(time * 1000L);
+                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime(time * 1000L);
                     }
                 }
         );

@@ -2,13 +2,11 @@ package fr.akiramc.practice.server.addons.lobby;
 
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.shared.API;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -28,42 +26,24 @@ public class PracticeInfoAddon extends SidebarAddon {
         return Arrays.asList(
                 new SidebarEntry(sidebar) {
                     @Override
-                    public String getLine(Player player, List<String> slots, int position, int remainingSize) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         if (!practiceProfile.isInLobby()) {
                             return null;
                         }
 
-                        return "§6┃ §f§lNetwork §f(§6" + API.getServerHandler().getNetworkPlayers().size() + "§f)";
-                    }
-                },     new KeyValueSidebarEntry(sidebar, "Joueurs") {
-                    @Override
-                    public String getValueFor(Player player) {
-                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-                        if (!practiceProfile.isInLobby()) {
-                            return null;
-                        }
-
-                        if (!practiceProfile.isInLobby()) {
-                            return null;
-                        }
-
-                        return ChatColor.YELLOW + String.valueOf(Bukkit.getOnlinePlayers().size());
+                        return " §f" + CC.translate(player, "scoreboard_players") + ": §6" + Bukkit.getOnlinePlayers().size();
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "En Fight") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         if (!practiceProfile.isInLobby()) {
                             return null;
                         }
 
-                        if (!practiceProfile.isInLobby()) {
-                            return null;
-                        }
-
-                        return ChatColor.YELLOW.toString() + practiceEngine.getMatchHandler().getPlayersInMatch();
+                        return " §f" + CC.translate(player, "scoreboard_fighting") + ": §6" + practiceEngine.getMatchHandler().getPlayersInMatch();
                     }
                 }
         );

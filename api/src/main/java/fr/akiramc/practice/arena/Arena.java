@@ -1,6 +1,7 @@
 package fr.akiramc.practice.arena;
 
 import fr.akiramc.practice.kit.Kit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -34,6 +35,8 @@ public interface Arena {
 
     void removeKit(Kit kit);
 
+    boolean isValid();
+
     List<ArenaPosition> getPositions();
 
     void setFree(ArenaPosition arenaPosition, boolean free);
@@ -55,4 +58,28 @@ public interface Arena {
     int getMaxHeight();
 
     void setMaxHeight(int maxHeight);
+
+    Location getPasteLocation();
+
+    void setPasteLocation(Location pasteLocation);
+
+    Location getCorner1();
+
+    void setCorner1(Location corner1);
+
+    Location getCorner2();
+
+    void setCorner2(Location corner2);
+
+    Location getCenter();
+
+    void setCenter(Location center);
+
+    Location getSpawn1();
+
+    void setSpawn1(Location spawn1);
+
+    Location getSpawn2();
+
+    void setSpawn2(Location spawn2);
 }

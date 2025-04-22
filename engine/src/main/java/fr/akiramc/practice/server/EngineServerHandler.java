@@ -6,7 +6,9 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.scoreboard.sidebar.EngineSidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
+import fr.akiramc.bukkit.scoreboard.sidebar.addons.SeparatorSidebarAddon;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -40,20 +42,17 @@ public class EngineServerHandler implements ServerHandler {
     private final TablistHandler tablistHandler;
 
     private final World world;
-    private final World arenasWorld;
     private final World arenasNetherWorld;
 
     private final Location spawnLocation;
-
 
     public EngineServerHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
         this.tablistHandler = new TablistHandler(practiceEngine);
 
-        this.arenasWorld = new WorldCreator("arenas").createWorld();
         this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 166, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 100.0, 0.5, 0, 0);
 
         this.loadWorldSettings();
         this.registerAddons();
@@ -73,6 +72,11 @@ public class EngineServerHandler implements ServerHandler {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
             BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
         }, 4 * 20);
+
+        EngineSidebar.SIDEBAR_END_LINE = "§7§m------------------";
+        EngineSidebar.SIDEBAR_START_LINE = "§7§m------------------";
+
+        CC.AKIRA_PREFIX = "";
     }
 
     private void registerOther() {
@@ -94,13 +98,7 @@ public class EngineServerHandler implements ServerHandler {
     }
 
     private void loadWorldSettings() {
-        world.setGameRuleValue("doDaylightCycle", "false");
-        world.setGameRuleValue("randomTickSpeed", "0");
-        world.setGameRuleValue("doMobSpawning", "false");
-        world.setGameRuleValue("doFireTick", "false");
-        world.setTime(6000);
-
-        for (World world : new World[]{arenasWorld, arenasNetherWorld}) {
+        for (World world : new World[]{world, arenasNetherWorld}) {
             world.setGameRuleValue("doDaylightCycle", "false");
             world.setGameRuleValue("randomTickSpeed", "0");
             world.setGameRuleValue("doMobSpawning", "false");
@@ -118,10 +116,9 @@ public class EngineServerHandler implements ServerHandler {
     private void registerAddons() {
         ScoreboardHandler scoreboardHandler = BukkitAPI.getScoreboardHandler();
         Sidebar sidebar = scoreboardHandler.getSidebar(world);
-        scoreboardHandler.setSidebarMirror(world, arenasWorld);
         scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
 
-        sidebar.updateTitle("§6§lPractice");
+        sidebar.updateTitle("§6§lAKIRA §7▏ §fPractice");
 
         // lobby
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
@@ -133,6 +130,7 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new FFAMatchAddon(practiceEngine));
         sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
         sidebar.registerAddon(new ReplayMatchAddon(practiceEngine));
+        sidebar.registerAddon(new SeparatorSidebarAddon(practiceEngine));
     }
 
     private void registerButtonOverrider() {

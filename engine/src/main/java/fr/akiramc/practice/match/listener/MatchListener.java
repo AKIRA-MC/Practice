@@ -59,17 +59,6 @@ public class MatchListener implements PacketListener, Listener {
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
 
-    @Override
-    public void onPacketSend(PacketSendEvent event) {
-        if (event.getPacketType() == PacketType.Play.Server.RESPAWN) {
-            Player player = event.getPlayer();
-            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-            if (practiceProfile.getMatch() != null) {
-                event.setCancelled(true);
-            }
-        }
-    }
-
     @EventHandler
     public void onExplode(ItemSpawnEvent event) {
         Location location = event.getLocation();

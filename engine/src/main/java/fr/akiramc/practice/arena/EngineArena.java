@@ -4,6 +4,7 @@ import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -13,8 +14,8 @@ import java.util.*;
 @Getter
 public class EngineArena implements Arena {
     private final List<EngineKit> kits = new ArrayList<>();
-    private final List<EngineArenaPosition> positions = new ArrayList<>();
 
+    private transient List<EngineArenaPosition> arenaPositions;
     private transient Collection<ArenaPosition> freePositions;
 
     private String name;
@@ -27,6 +28,13 @@ public class EngineArena implements Arena {
     private String schematicName;
 
     private boolean glassBorders = false;
+
+    private Location corner1;
+    private Location corner2;
+    private Location center;
+    private Location spawn1;
+    private Location spawn2;
+    private Location pasteLocation;
 
     public EngineArena(String name, Material icon) {
         this.name = name;
@@ -54,14 +62,23 @@ public class EngineArena implements Arena {
     }
 
     @Override
+    public boolean isValid() {
+        return spawn1 != null && spawn2 != null && schematicName != null && pasteLocation != null;
+    }
+
+    public List<EngineArenaPosition> getArenaPositions() {
+        return arenaPositions == null ? arenaPositions = new ArrayList<>() : arenaPositions;
+    }
+
+    @Override
     public List<ArenaPosition> getPositions() {
-        return Collections.unmodifiableList(positions);
+        return Collections.unmodifiableList(getArenaPositions());
     }
 
     @Override
     public void setFree(ArenaPosition arenaPosition, boolean free) {
         if (this.freePositions == null) {
-            this.freePositions = new HashSet<>(this.positions);
+            this.freePositions = new HashSet<>(getArenaPositions());
         }
 
         EngineArenaPosition position = (EngineArenaPosition) arenaPosition;
@@ -77,7 +94,7 @@ public class EngineArena implements Arena {
     @Override
     public EngineArenaPosition getFreePosition() {
         if (this.freePositions == null) {
-            this.freePositions = new HashSet<>(this.positions);
+            this.freePositions = new HashSet<>(getArenaPositions());
         }
 
         return (EngineArenaPosition) this.freePositions.stream().findAny().orElse(null);
@@ -85,12 +102,23 @@ public class EngineArena implements Arena {
 
     @Override
     public void addPosition(ArenaPosition position) {
-        this.positions.add((EngineArenaPosition) position);
+        getArenaPositions().add((EngineArenaPosition) position);
+
+        if (this.freePositions == null) {
+            this.freePositions = new HashSet<>(getArenaPositions());
+        }
+
+        this.freePositions.add(position);
     }
 
     @Override
     public void removePosition(ArenaPosition position) {
-        this.positions.remove((EngineArenaPosition) position);
+        getArenaPositions().remove((EngineArenaPosition) position);
+        if (this.freePositions == null) {
+            this.freePositions = new HashSet<>(getArenaPositions());
+        }
+
+        this.freePositions.remove(position);
     }
 
     @Override

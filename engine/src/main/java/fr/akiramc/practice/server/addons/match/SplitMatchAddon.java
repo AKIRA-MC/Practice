@@ -2,14 +2,13 @@ package fr.akiramc.practice.server.addons.match;
 
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
 import fr.akiramc.practice.profile.PracticeProfile;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -36,25 +35,13 @@ public class SplitMatchAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return "§6┃ §f§lParty Split";
-                    }
-                },
-                new KeyValueSidebarEntry(sidebar, "Ping") {
-                    @Override
-                    public String getValueFor(Player player) {
-                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
-                        if (match == null || match.isFFA() || match.getMatchPlayers().size() <= 2) {
-                            return null;
-                        }
-
                         int ping = practiceProfile.getPing();
-                        return ChatColor.GREEN.toString() + ping;
+                        return " §fPing: §6" + ping + "ms";
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "Votre Team") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
                         if (match == null || match.isFFA() || match.getMatchPlayers().size() <= 2) {
@@ -71,12 +58,12 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return ChatColor.GREEN.toString() + alivePlayers + "§8/§a" + totalPlayers;
+                        return " §f" + CC.translate(player, "scoreboard_your_team") + ": §6" + alivePlayers + "/" + totalPlayers;
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "Team Adverse") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
                         if (match == null || match.isFFA() || match.getMatchPlayers().size() <= 2) {
@@ -89,7 +76,7 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return ChatColor.RED.toString() + alivePlayers + "§8/§c" + totalPlayers;
+                        return " §f" + CC.translate(player, "scoreboard_other_team") + ": §6" + alivePlayers + "/" + totalPlayers;
                     }
                 }
         );

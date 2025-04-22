@@ -84,7 +84,7 @@ public class MatchPickKitMenu extends SmallPaginatedMenu {
             boolean banned = engineMatch.getBannedKits().contains(value);
 
             List<String> lore = new ArrayList<>();
-            List<String> format = Arrays.stream(formatLine(CC.translate(player, "kit.kit." + value.name() + ".description"), 30, 30, 0)
+            List<String> format = Arrays.stream(formatLine(CC.translate(player, "kit_kit_" + value.name() + "_description"), 30, 30, 0)
                     .split("\n")).toList();
             for (String s : format) {
                 lore.add("§7" + s);

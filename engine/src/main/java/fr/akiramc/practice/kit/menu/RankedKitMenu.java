@@ -27,7 +27,7 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
         Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
         int size = profileData.getSettings().isOnlyRanked() ? season.getKits().size() : (int) practiceEngine.getKitHandler().getKits()
                 .stream().filter(Kit::isQueue).count();
-        boolean smallKits = size <= 5;
+        boolean smallKits = size <= 7;
         int reduced = smallKits ? 9 : 0;
 
         for (int i = 0; i < 9 * (smallKits ? 3 : 4); i++) {
@@ -35,29 +35,26 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
         }
 
         for (int i : new int[]{0, 1, 7, 8, 9, 17, 18 - reduced, 26 - reduced, 27 - reduced, 28 - reduced, 34 - reduced, 35 - reduced}) {
-            buttons.put(i, new GlassButton(5));
+            buttons.put(i, new GlassButton(15));
         }
 
         if (profileData.getSettings().isOnlyRanked()) {
-            int i = smallKits ? 11 : 10;
+            int i = 10;
             for (Kit kit : season.getKits()) {
                 if (kit.isRanked()) {
                     buttons.put(i, new KitButton(practiceEngine, RankedKitMenu.this, kit));
                     i++;
                 }
             }
-            for (int j = i; j < (smallKits ? 16 : 17); j++) {
-                buttons.put(j, new GlassButton(8));
-            }
 
-            i = 19;
+            i = smallKits ? i : 19;
             for (Kit kit : season.getKits()) {
                 if (!kit.isRanked()) {
                     buttons.put(i, new KitButton(practiceEngine, RankedKitMenu.this, kit));
                     i++;
                 }
             }
-            if (i != 19) {
+            if (i > 19) {
                 for (int j = i; j < 26; j++) {
                     buttons.put(j, new GlassButton(8));
                 }

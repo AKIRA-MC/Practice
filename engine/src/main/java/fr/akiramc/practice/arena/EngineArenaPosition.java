@@ -31,11 +31,6 @@ public class EngineArenaPosition implements ArenaPosition {
     private transient List<Location> walls;
     private boolean free = true;
 
-    // serialization & deserialization
-    public EngineArenaPosition() {
-        this.practiceEngine = PracticeEngine.getInstance();
-    }
-
     public EngineArenaPosition(PracticeEngine practiceEngine, Location location) {
         this.center = location;
         this.corner1 = location;

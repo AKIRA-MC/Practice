@@ -19,6 +19,7 @@ import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
 import fr.akiramc.practice.match.recalculation.EloRecalculation;
+import fr.akiramc.practice.match.task.ArenaCreatorTask;
 import fr.akiramc.practice.match.task.ArenaUpdaterTask;
 import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;

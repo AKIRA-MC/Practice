@@ -27,7 +27,7 @@ public class PracticeUpdater implements ServerUpdater {
                 150,
                 System.currentTimeMillis(),
                 FIRST_UPDATE,
-                BukkitServerType.GAMES
+                BukkitServerType.PRACTICE
         );
     }
 }

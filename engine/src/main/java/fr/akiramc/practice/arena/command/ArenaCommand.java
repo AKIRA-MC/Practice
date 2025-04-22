@@ -1,13 +1,14 @@
 package fr.akiramc.practice.arena.command;
 
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.schematics.Schematic;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.arena.*;
+import fr.akiramc.practice.arena.Arena;
+import fr.akiramc.practice.arena.ArenaPosition;
+import fr.akiramc.practice.arena.EngineArena;
+import fr.akiramc.practice.arena.EngineArenaHandler;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -16,16 +17,15 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
-import java.io.File;
 import java.util.Collection;
 
 @RequiredArgsConstructor
-@MainCommand(names = "arena", helpCommand = "help", weight = RankWeight.ADMIN, description = "Gestion des arènes", displayName = "Arènes")
+@MainCommand(names = "arena", helpCommand = "help", weight = RankWeight.ADMIN, displayName = "Arènes")
 public class ArenaCommand {
     private final PracticeEngine practiceEngine;
     private final EngineArenaHandler arenaHandler;
 
-    @SubCommand(names = "list", description = "Liste des arènes", weight = RankWeight.ADMIN)
+    @SubCommand(names = "list", weight = RankWeight.ADMIN)
     public void arenasList(Player player) {
         Collection<Arena> arenas = arenaHandler.getArenas();
 
@@ -38,7 +38,7 @@ public class ArenaCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
-    @SubCommand(names = "setglassborders", description = "Bordures de glass", weight = RankWeight.ADMIN)
+    @SubCommand(names = "setglassborders", weight = RankWeight.ADMIN)
     public void setGlassBorders(Player player, @Param(name = "name") Arena arena) {
         arena.setGlassBorders(!arena.isGlassBorders());
         arenaHandler.saveArena(arena);
@@ -47,7 +47,7 @@ public class ArenaCommand {
                 "§f les bordures de glass de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "create", description = "Créer une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "create", weight = RankWeight.ADMIN)
     public void createArena(Player player, @Param(name = "name") String name, @Param(name = "icon") Material icon,
                             @Param(name = "data", baseValue = "0") int data) {
         if (arenaHandler.getArena(name) != null) {
@@ -62,7 +62,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("§fVous avez créé l'arène §a" + name + "§f avec succès.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "delete", description = "Supprimer une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "delete", weight = RankWeight.ADMIN)
     public void deleteArena(Player player, @Param(name = "name") String name) {
         EngineArena arena = (EngineArena) arenaHandler.getArena(name);
         if (arena == null) {
@@ -74,7 +74,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("§fVous avez supprimé l'arène §a" + name + "§f avec succès.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "info", description = "Informations sur une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "info", weight = RankWeight.ADMIN)
     public void arenaInfo(Player player, @Param(name = "name") Arena arena) {
         player.sendMessage("§7§m-----------------------------------");
         player.sendMessage(CC.prefix("§e" + arena.getName() + " §8[§e" + arena.getPositions().size() + "§8]", CC.AKIRA_PREFIX));
@@ -94,7 +94,7 @@ public class ArenaCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
-    @SubCommand(names = "tp", description = "Se téléporter dans une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "tp", weight = RankWeight.ADMIN)
     public void teleportToArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
         if (position >= arena.getPositions().size() || position < 0) {
             player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
@@ -105,7 +105,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez été téléporté dans l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "addkit", description = "Ajouter un kit à une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "addkit", weight = RankWeight.ADMIN)
     public void addKitToArena(Player player, @Param(name = "name") Arena arena, @Param(name = "kit") Kit kit) {
         if (arena.getKits().contains(kit)) {
             player.sendMessage(CC.prefix("§cCe kit est déjà dans cette arène.", CC.AKIRA_PREFIX));
@@ -117,7 +117,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez ajouté le kit §e" + kit.getName() + "§f à l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "removekit", description = "Supprimer un kit d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "removekit", weight = RankWeight.ADMIN)
     public void removeKitFromArena(Player player, @Param(name = "name") Arena arena, @Param(name = "kit") Kit kit) {
         if (!arena.getKits().contains(kit)) {
             player.sendMessage(CC.prefix("§cCe kit n'est pas dans cette arène.", CC.AKIRA_PREFIX));
@@ -129,32 +129,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez supprimé le kit §e" + kit.getName() + "§f de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "addposition", description = "Ajouter une position à une arène", weight = RankWeight.ADMIN)
-    public void addPositionToArena(Player player, @Param(name = "name") Arena arena) {
-        EngineArenaPosition position = new EngineArenaPosition(practiceEngine, player.getLocation());
-
-        arena.addPosition(position);
-        arenaHandler.saveArena(arena);
-
-        int number = arena.getPositions().size() - 1;
-
-        player.sendMessage(CC.prefix("Vous avez ajouté une position à l'arène §e" + arena.getName() + "§f §8(§e" + number + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "removeposition", description = "Supprimer une position d'une arène", weight = RankWeight.ADMIN)
-    public void removePositionFromArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        arena.removePosition(arena.getPositions().get(position));
-        arenaHandler.saveArena(arena);
-
-        player.sendMessage(CC.prefix("Vous avez supprimé la position §e" + position + "§f de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "seticon", description = "Changer l'icône d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "seticon", weight = RankWeight.ADMIN)
     public void setIconOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "icon") Material icon) {
         arena.setIcon(icon);
         arenaHandler.saveArena(arena);
@@ -162,7 +137,7 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez changé l'icône de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setbreakblocks", description = "Changer la permission de casser des blocs dans une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "setbreakblocks", weight = RankWeight.ADMIN)
     public void setBreakBlocksOfArena(Player player, @Param(name = "name") Arena arena) {
         arena.setCanBreakBlocks(!arena.isCanBreakBlocks());
         arenaHandler.saveArena(arena);
@@ -171,7 +146,7 @@ public class ArenaCommand {
                 "§f la permission de casser des blocs dans l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setname", description = "Changer le nom d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "setname", weight = RankWeight.ADMIN)
     public void setNameOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "newName") String newName) {
         arena.setName(newName);
         arenaHandler.saveArena(arena);
@@ -179,98 +154,62 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez changé le nom de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "save", description = "Sauvegarder une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "save", weight = RankWeight.ADMIN)
     public void saveArena(Player player, @Param(name = "name") Arena arena) {
         arenaHandler.saveArena(arena);
 
         player.sendMessage(CC.prefix("Vous avez sauvegardé l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setcorner1", description = "Définir le premier coin d'une arène", weight = RankWeight.ADMIN)
-    public void setCorner1OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setCorner1(player.getLocation());
+    @SubCommand(names = "setcorner1", weight = RankWeight.ADMIN)
+    public void setCorner1OfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setCorner1(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le premier coin de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the first corner of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setcorner2", description = "Définir le deuxième coin d'une arène", weight = RankWeight.ADMIN)
-    public void setCorner2OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setCorner2(player.getLocation());
+    @SubCommand(names = "setcorner2", weight = RankWeight.ADMIN)
+    public void setCorner2OfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setCorner2(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le deuxième coin de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the second corner of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setpaste", description = "Définir le point de paste d'une arène", weight = RankWeight.ADMIN)
-    public void setPasteOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setPasteLocation(player.getLocation());
+    @SubCommand(names = "setpaste", weight = RankWeight.ADMIN)
+    public void setPasteOfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setPasteLocation(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le point de paste de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the paste location of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setcenter", description = "Définir le centre d'une arène", weight = RankWeight.ADMIN)
-    public void setCenterOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setCenter(player.getLocation());
+    @SubCommand(names = "setcenter", weight = RankWeight.ADMIN)
+    public void setCenterOfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setCenter(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le centre de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the center of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setspawn1", description = "Définir le premier spawn d'une arène", weight = RankWeight.ADMIN)
-    public void setSpawn1OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setSpawn1(player.getLocation());
+    @SubCommand(names = "setspawn1", weight = RankWeight.ADMIN)
+    public void setSpawn1OfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setSpawn1(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le premier spawn de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the first spawn of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setspawn2", description = "Définir le deuxième spawn d'une arène", weight = RankWeight.ADMIN)
-    public void setSpawn2OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        arenaPosition.setSpawn2(player.getLocation());
+    @SubCommand(names = "setspawn2", weight = RankWeight.ADMIN)
+    public void setSpawn2OfArena(Player player, @Param(name = "name") Arena arena) {
+        arena.setSpawn2(player.getLocation());
         arenaHandler.saveArena(arena);
 
-        player.sendMessage(CC.prefix("Vous avez défini le deuxième spawn de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.prefix("Successfully set the second spawn of arena §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "positioninfo", description = "Informations sur une position d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "positioninfo", weight = RankWeight.ADMIN)
     public void positionInfo(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
         if (position >= arena.getPositions().size() || position < 0) {
             player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
@@ -316,84 +255,7 @@ public class ArenaCommand {
         player.sendMessage("§7§m-----------------------------------");
     }
 
-    @SubCommand(names = "tpcorner1", description = "Se téléporter au premier coin d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToCorner1OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getCorner1());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au premier coin de l'arène §e" + arena.getName() +
-                "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "tpcorner2", description = "Se téléporter au deuxième coin d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToCorner2OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getCorner2());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième coin de l'arène §e" + arena.getName() +
-                "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "tpcenter", description = "Se téléporter au centre d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToCenterOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getCenter());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au centre de l'arène §e" + arena.getName() + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "tpspawn1", description = "Se téléporter au premier spawn d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToSpawn1OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getSpawn1());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au premier spawn de l'arène §e" + arena.getName()
-                + "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "tpspawn2", description = "Se téléporter au deuxième spawn d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToSpawn2OfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getSpawn2());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au deuxième spawn de l'arène §e" + arena.getName() +
-                "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "tppaste", description = "Se téléporter au point de paste d'une position d'une arène", weight = RankWeight.ADMIN)
-    public void teleportToPasteOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
-            player.sendMessage(CC.prefix("§cCette position n'existe pas.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        ArenaPosition arenaPosition = arena.getPositions().get(position);
-        player.teleport(arenaPosition.getPasteLocation());
-        player.sendMessage(CC.prefix("Vous avez été téléporté au point de paste de l'arène §e" + arena.getName() +
-                "§f §8(§e" + position + "§8).", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "setmaxheight", description = "Changer la hauteur maximale d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "setmaxheight", weight = RankWeight.ADMIN)
     public void setMaxHeightOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "height") int height) {
         arena.setMaxHeight(height);
         arenaHandler.saveArena(arena);
@@ -401,41 +263,11 @@ public class ArenaCommand {
         player.sendMessage(CC.prefix("Vous avez changé la hauteur maximale de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 
-    @SubCommand(names = "setschematic", description = "Changer le schéma d'une arène", weight = RankWeight.ADMIN)
+    @SubCommand(names = "setschematic", weight = RankWeight.ADMIN)
     public void setSchematicOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "schematic") String schematicName) {
         arena.setSchematicName(schematicName);
         arenaHandler.saveArena(arena);
 
         player.sendMessage(CC.prefix("Vous avez changé le schéma de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
-    }
-
-    @SubCommand(names = "duplicate", description = "Dupliquer une arène", weight = RankWeight.ADMIN)
-    public void duplicateArena(Player player, @Param(name = "name") Arena arena) {
-        String schematicName = arena.getSchematicName();
-        if (schematicName == null) {
-            player.sendMessage(CC.prefix("§cCette arène n'a pas de schéma.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + schematicName + ".schematic"));
-        schematic.paste(player.getLocation(), false);
-
-        EngineArenaPosition position0 = (EngineArenaPosition) arena.getPositions().get(0);
-        double xDiff = player.getLocation().getX() - position0.getPasteLocation().getX();
-        double zDiff = player.getLocation().getZ() - position0.getPasteLocation().getZ();
-        double yDiff = player.getLocation().getY() - position0.getPasteLocation().getY();
-
-        EngineArenaPosition newPosition = new EngineArenaPosition(practiceEngine, player.getLocation());
-        // set the values of the new position by comparing the distance between the first position and the player's location
-        newPosition.setCorner1(position0.getCorner1().clone().add(xDiff, yDiff, zDiff));
-        newPosition.setCorner2(position0.getCorner2().clone().add(xDiff, yDiff, zDiff));
-        newPosition.setCenter(position0.getCenter().clone().add(xDiff, yDiff, zDiff));
-        newPosition.setSpawn1(position0.getSpawn1().clone().add(xDiff, yDiff, zDiff));
-        newPosition.setSpawn2(position0.getSpawn2().clone().add(xDiff, yDiff, zDiff));
-        newPosition.setPasteLocation(player.getLocation());
-        arena.addPosition(newPosition);
-        arenaHandler.saveArena(arena);
-
-        player.sendMessage(CC.prefix("Vous avez dupliqué l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
 }

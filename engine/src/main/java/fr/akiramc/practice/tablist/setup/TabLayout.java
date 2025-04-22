@@ -204,7 +204,7 @@ public class TabLayout {
     public void removeAll() {
         for (int i = 0; i < maxEntries; i++) {
             TabEntryInfo entryInfo = entryMapping.get(i);
-            if (entryInfo == null) {
+            if (entryInfo == null || entryInfo.getPlayerData() == null) {
                 continue;
             }
 

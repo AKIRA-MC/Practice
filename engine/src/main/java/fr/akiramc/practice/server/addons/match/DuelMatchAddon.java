@@ -2,14 +2,12 @@ package fr.akiramc.practice.server.addons.match;
 
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
-import fr.akiramc.bukkit.scoreboard.sidebar.entries.KeyValueSidebarEntry;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.Arrays;
@@ -30,36 +28,6 @@ public class DuelMatchAddon extends SidebarAddon {
                 new SidebarEntry(sidebar) {
                     @Override
                     public String getLine(Player player, List<String> list, int i, int i1) {
-                        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-                        Match match = practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch();
-                        if (match == null || match.isFFA() || match.getMatchPlayers().size() != 2) {
-                            return null;
-                        }
-
-                        if (practiceProfile.isSpectating()) {
-                            if (match.getTeamA().getMatchPlayers().size() != 1 || match.getTeamB().getMatchPlayers().size() != 1) {
-                                return null;
-                            }
-
-                            MatchPlayer playerA = match.getTeamA().getMatchPlayers().getFirst();
-                            MatchPlayer playerB = match.getTeamB().getMatchPlayers().getFirst();
-                            if (playerA == null || playerB == null) {
-                                return null;
-                            }
-
-                            PracticeProfile profileA = practiceEngine.getProfileHandler().getProfile(playerA.getUniqueId());
-                            PracticeProfile profileB = practiceEngine.getProfileHandler().getProfile(playerB.getUniqueId());
-                            if (profileA == null || profileB == null) {
-                                return null;
-                            }
-                        }
-
-                        return "§6┃ §f§lDuel";
-                    }
-                },
-                new KeyValueSidebarEntry(sidebar, "Ping") {
-                    @Override
-                    public String getValueFor(Player player) {
                         int pingA;
                         int pingB;
                         EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
@@ -100,12 +68,12 @@ public class DuelMatchAddon extends SidebarAddon {
                             pingB = targetProfile == null ? 0 : targetProfile.getPing();
                         }
 
-                        return ChatColor.GREEN.toString() + pingA + " §8┃ " + ChatColor.RED + pingB;
+                        return " §fPing: §6" + pingA + " §7┃ §6" + pingB;
                     }
                 },
-                new KeyValueSidebarEntry(sidebar, "CPS") {
+                new SidebarEntry(sidebar) {
                     @Override
-                    public String getValueFor(Player player) {
+                    public String getLine(Player player, List<String> list, int i, int i1) {
                         int cpsA;
                         int cpsB;
                         EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
@@ -147,7 +115,7 @@ public class DuelMatchAddon extends SidebarAddon {
                         }
 
                         practiceProfile.getRecentClicks().removeIf(clickTime -> clickTime + 1000 < System.currentTimeMillis());
-                        return ChatColor.GREEN.toString() + cpsA + " §8┃ " + ChatColor.RED + cpsB;
+                        return " §fCPS: §6" + cpsA + " §7┃ §6" + cpsB;
                     }
                 }
         );
