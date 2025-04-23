@@ -1,6 +1,5 @@
 package fr.akiramc.practice.profile.data;
 
-import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
@@ -15,6 +14,8 @@ import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.WrapperProfileData;
+import fr.akiramc.shared.profile.practice.statistics.WrapperPracticeStatisticData;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -28,22 +29,12 @@ import java.util.*;
 
 @Getter
 @Setter
-public class EngineProfileData implements ProfileData, DataSerializable {
+public class EngineProfileData extends WrapperProfileData implements ProfileData, DataSerializable {
     private transient final PracticeEngine practiceEngine;
-
-    @SerializedName("_id")
-    private UUID uniqueId;
-    private String name;
 
     private final EngineProfileSettings settings = new EngineProfileSettings();
 
     private final Map<String, List<ItemData>> savedInventories = new HashMap<>();
-    private final Map<String, EngineRankedStatisticData> rankedStatistics = new HashMap<>();
-
-    private int globalWinStreak = 0;
-    private int globalHighestWinStreak = 0;
-
-    private long playTime = 0L;
 
     private boolean statsReset = false;
     private boolean cancelStatsReset = false;
@@ -117,7 +108,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         if (!this.rankedStatistics.containsKey(kit.getName())) {
             this.rankedStatistics.put(kit.getName(), new EngineRankedStatisticData());
         }
-        return this.rankedStatistics.get(kit.getName());
+        return (RankedStatisticData) this.rankedStatistics.get(kit.getName());
     }
 
     @Override
@@ -302,7 +293,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         globalWinStreak = 0;
         globalHighestWinStreak = 0;
 
-        for (EngineRankedStatisticData stats : this.rankedStatistics.values()) {
+        for (WrapperPracticeStatisticData stats : this.rankedStatistics.values()) {
             stats.setElo(1400);
             stats.setHighestElo(1400);
             stats.setMatches(0);
@@ -355,10 +346,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
-        output.writeLong(uniqueId.getMostSignificantBits());
-        output.writeLong(uniqueId.getLeastSignificantBits());
-
-        ObjectDataHelper.writeString(output, name);
+        super.writeData(output);
 
         output.writeInt(savedInventories.size());
         for (Map.Entry<String, List<ItemData>> entry : savedInventories.entrySet()) {
@@ -375,19 +363,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
         settings.writeData(output);
 
-        output.writeInt(rankedStatistics.size());
-        for (Map.Entry<String, EngineRankedStatisticData> entry : rankedStatistics.entrySet()) {
-            String name = entry.getKey();
-            EngineRankedStatisticData data = entry.getValue();
-
-            ObjectDataHelper.writeString(output, name);
-            data.writeData(output);
-        }
-
-        output.writeInt(globalWinStreak);
-        output.writeInt(globalHighestWinStreak);
-        output.writeLong(playTime);
-
         output.writeBoolean(statsReset);
         output.writeBoolean(cancelStatsReset);
 
@@ -401,8 +376,7 @@ public class EngineProfileData implements ProfileData, DataSerializable {
 
     @Override
     public void readData(ObjectDataInput input) throws IOException {
-        this.uniqueId = new UUID(input.readLong(), input.readLong());
-        this.name = ObjectDataHelper.readString(input);
+        super.readData(input);
 
         int savedInventoriesSize = input.readInt();
         for (int i = 0; i < savedInventoriesSize; i++) {
@@ -421,19 +395,6 @@ public class EngineProfileData implements ProfileData, DataSerializable {
         }
 
         settings.readData(input);
-
-        int rankedStatisticsSize = input.readInt();
-        for (int i = 0; i < rankedStatisticsSize; i++) {
-            String name = ObjectDataHelper.readString(input);
-            EngineRankedStatisticData data = new EngineRankedStatisticData();
-            data.readData(input);
-
-            rankedStatistics.put(name, data);
-        }
-
-        globalWinStreak = input.readInt();
-        globalHighestWinStreak = input.readInt();
-        playTime = input.readLong();
 
         statsReset = input.readBoolean();
         cancelStatsReset = input.readBoolean();
