@@ -5,8 +5,9 @@ import fr.akiramc.practice.duel.DuelRequest;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.util.chat.SharedColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -90,4 +91,6 @@ public interface PracticeProfile {
     boolean hasPrime(Player player);
 
     boolean hasLite(Player player);
+
+    SharedColor getNameColor();
 }

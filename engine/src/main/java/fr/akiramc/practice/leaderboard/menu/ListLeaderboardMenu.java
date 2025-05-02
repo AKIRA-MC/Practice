@@ -9,9 +9,10 @@ import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.leaderboard.LeaderboardData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.menu.PracticeStatsMenu;
-import fr.akiramc.practice.season.Season;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
+import fr.akiramc.shared.util.chat.SharedColor;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -31,7 +32,7 @@ public class ListLeaderboardMenu extends PaginatedMenu {
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.##");
 
     private final PracticeEngine practiceEngine;
-    private final Season season;
+    private final PracticeSeason season;
     private final Collection<LeaderboardData> globalLeaderboard;
     private final String title;
     private final Menu oldMenu;
@@ -88,8 +89,8 @@ public class ListLeaderboardMenu extends PaginatedMenu {
             double winRate = leaderboardData.getWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
 
-            ChatColor rankColor = eloRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : eloRank.getColor();
-            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+            SharedColor rankColor = eloRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : eloRank.getColor();
+            SharedColor highestRankColor = highestRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : highestRank.getColor();
 
             return new ItemBuilder(Material.SKULL_ITEM).setSkullOwner(leaderboardData.getUsername()).setDurability(SkullType.PLAYER.ordinal())
                     .setName(leaderboardData.getPrefix() + leaderboardData.getUsername()).setLore(

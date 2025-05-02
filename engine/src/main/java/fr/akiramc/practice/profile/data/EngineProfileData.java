@@ -8,12 +8,10 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
-import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
 import fr.akiramc.shared.profile.practice.WrapperProfileData;
 import fr.akiramc.shared.profile.practice.statistics.WrapperPracticeStatisticData;
 import fr.akiramc.shared.util.ObjectDataHelper;
@@ -104,11 +102,11 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     }
 
     @Override
-    public RankedStatisticData getStatistics(Kit kit) {
+    public PracticeStatisticData getStatistics(Kit kit) {
         if (!this.rankedStatistics.containsKey(kit.getName())) {
-            this.rankedStatistics.put(kit.getName(), new EngineRankedStatisticData());
+            this.rankedStatistics.put(kit.getName(), new WrapperPracticeStatisticData());
         }
-        return (RankedStatisticData) this.rankedStatistics.get(kit.getName());
+        return this.rankedStatistics.get(kit.getName());
     }
 
     @Override
@@ -124,13 +122,12 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         int elo = 0;
         int size = 0;
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (!kit.isRanked()) {
                 continue;
             }
 
-            RankedStatisticData data = this.getStatistics(kit);
+            PracticeStatisticData data = this.getStatistics(kit);
             elo += data.getElo();
             size++;
         }
@@ -142,13 +139,12 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         int elo = 0;
         int size = 0;
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (!kit.isRanked()) {
                 continue;
             }
 
-            RankedStatisticData data = this.getStatistics(kit);
+            PracticeStatisticData data = this.getStatistics(kit);
             elo += data.getHighestElo();
             size++;
         }
@@ -159,9 +155,8 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     public int getGlobalMatches() {
         int matches = 0;
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        for (Kit kit : season.getKits()) {
-            RankedStatisticData data = this.getStatistics(kit);
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
+            PracticeStatisticData data = this.getStatistics(kit);
             matches += data.getMatches();
         }
         return matches;
@@ -171,9 +166,8 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     public int getGlobalWins() {
         int wins = 0;
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        for (Kit kit : season.getKits()) {
-            RankedStatisticData data = this.getStatistics(kit);
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
+            PracticeStatisticData data = this.getStatistics(kit);
             wins += data.getWins();
         }
         return wins;
@@ -185,7 +179,7 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
 
         int oldElo = this.getElo(kit);
 
-        RankedStatisticData stats = this.getStatistics(kit);
+        PracticeStatisticData stats = this.getStatistics(kit);
         if (stats.isDownRankMatch()) {
             stats.setDownRankMatch(false);
             stats.setElo(stats.getElo() + eloChanges);
@@ -230,7 +224,7 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
 
         int oldElo = this.getElo(kit);
 
-        RankedStatisticData stats = this.getStatistics(kit);
+        PracticeStatisticData stats = this.getStatistics(kit);
         if (stats.isUpRankMatch()) {
             stats.setUpRankMatch(false);
             stats.setElo(stats.getElo() - eloChanges);

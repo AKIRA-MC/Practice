@@ -20,11 +20,13 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
-import fr.akiramc.practice.season.Season;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.util.chat.SharedColor;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -152,7 +154,8 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
         UUID uniqueId = event.getUniqueId();
-        String name = API.getProfileHandler().getProfile(uniqueId).getName();
+        Profile profile = API.getProfileHandler().getProfile(uniqueId);
+        String name = profile.getName();
 
         if (practiceEngine.getMatchHandler().isEloRecalculation()) {
             event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "Le serveur est en train de recalculer les ELOs. Veuillez patienter.");
@@ -160,7 +163,10 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         }
 
         EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
-        EnginePracticeProfile profile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
+        EnginePracticeProfile practiceProfile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
+
+        SharedColor color = API.getProfileHandler().getColor(uniqueId);
+        practiceProfile.setNameColor(color);
 
         if (profileData == null) {
             profileData = new EngineProfileData(practiceEngine, uniqueId, name);
@@ -173,7 +179,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         }
 
         profileHandler.getOnlineProfilesData().put(uniqueId, profileData);
-        profileHandler.getProfiles().put(uniqueId, profile);
+        profileHandler.getProfiles().put(uniqueId, practiceProfile);
     }
 
     @EventHandler
@@ -244,7 +250,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         player.sendMessage(" §8» §6§lAKIRA Practice - Saison Beta");
         player.sendMessage();
 
-        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        PracticeSeason currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
         String seasonStart = TimeUtil.formatDate(currentSeason.getStartDate());
         String seasonEnd = TimeUtil.formatDate(currentSeason.getEndDate());
 

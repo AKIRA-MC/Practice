@@ -3,7 +3,7 @@ package fr.akiramc.practice.profile.data;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.data.settings.ProfileSettings;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
@@ -25,7 +25,7 @@ public interface ProfileData {
 
     int getElo(Kit kit);
 
-    RankedStatisticData getStatistics(Kit kit);
+    PracticeStatisticData getStatistics(Kit kit);
 
     String getEloFormat(Kit kit);
 

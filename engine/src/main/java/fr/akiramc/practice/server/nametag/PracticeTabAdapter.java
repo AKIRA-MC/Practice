@@ -1,27 +1,14 @@
 package fr.akiramc.practice.server.nametag;
 
-import com.viaversion.viaversion.api.Via;
-import com.viaversion.viaversion.api.protocol.version.ProtocolVersion;
-import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
-import fr.akiramc.practice.leaderboard.EngineLeaderboardData;
-import fr.akiramc.practice.leaderboard.LeaderboardData;
-import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
-import fr.akiramc.practice.season.Season;
 import fr.akiramc.practice.tablist.TabAdapter;
 import fr.akiramc.practice.tablist.TabEntry;
-import fr.akiramc.shared.API;
-import fr.akiramc.shared.profile.Profile;
-import fr.akiramc.shared.rank.Rank;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
 import org.bukkit.entity.Player;
 
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -50,20 +37,19 @@ public class PracticeTabAdapter implements TabAdapter {
                 profile.getHighestGlobalElo() + "§8)"));
         entries.add(new TabEntry(2, 2, eloRank.getFullName()));
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
         int y = 4;
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (kit.isRanked()) {
-                RankedStatisticData statistics = profile.getStatistics(kit);
+                PracticeStatisticData statistics = profile.getStatistics(kit);
                 entries.addAll(getTabEntry(kit, statistics, y));
                 y++;
             }
         }
 
         y++;
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (!kit.isRanked()) {
-                RankedStatisticData statistics = profile.getStatistics(kit);
+                PracticeStatisticData statistics = profile.getStatistics(kit);
                 entries.addAll(getTabEntry(kit, statistics, y));
                 y++;
             }
@@ -72,7 +58,7 @@ public class PracticeTabAdapter implements TabAdapter {
         return entries;
     }
 
-    private List<TabEntry> getTabEntry(Kit kit, RankedStatisticData data, int y) {
+    private List<TabEntry> getTabEntry(Kit kit, PracticeStatisticData data, int y) {
         EloRank eloRank = EloRank.getRank(data.getElo());
         EloRank highest = EloRank.getRank(data.getHighestElo());
         List<TabEntry> entries = new ArrayList<>();

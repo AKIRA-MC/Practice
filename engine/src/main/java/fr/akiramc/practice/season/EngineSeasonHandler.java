@@ -2,30 +2,47 @@ package fr.akiramc.practice.season;
 
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 public class EngineSeasonHandler implements SeasonHandler {
     private final PracticeEngine practiceEngine;
+
+    private final Map<PracticeSeason, List<Kit>> cacheKits = new HashMap<>();
 
     public EngineSeasonHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
     }
 
     @Override
-    public Season getCurrentSeason() {
-        return Season.ONE;
+    public PracticeSeason getCurrentSeason() {
+        return PracticeSeason.ONE;
     }
 
     @Override
-    public Season getSeason(int season) {
-        return Arrays.stream(Season.values()).filter(s -> s.getId() == season).findFirst().orElse(null);
+    public PracticeSeason getSeason(int season) {
+        return Arrays.stream(PracticeSeason.values()).filter(s -> s.getId() == season).findFirst().orElse(null);
     }
 
     @Override
     public List<Kit> getCurrentSeasonKits() {
-        return this.getCurrentSeason().getKits();
+        return getSeasonKit(getCurrentSeason());
+    }
+
+    @Override
+    public List<Kit> getSeasonKit(PracticeSeason season) {
+        if (!cacheKits.containsKey(season)) {
+            List<Kit> kits = new ArrayList<>();
+            for (String ladder : season.getLadders()) {
+                Kit kit = practiceEngine.getKitHandler().getKit(ladder);
+                if (kit != null) {
+                    kits.add(kit);
+                }
+            }
+            cacheKits.put(season, kits);
+        }
+
+        return cacheKits.get(season);
     }
 }

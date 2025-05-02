@@ -17,14 +17,14 @@ import fr.akiramc.practice.match.task.ReplayTask;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.replay.MatchReplay;
 import fr.akiramc.practice.replay.Replay;
 import fr.akiramc.practice.utils.DeathUtils;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
@@ -438,8 +438,8 @@ public class EngineMatch implements Match, DataSerializable {
                 this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
                         (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f.", CC.AKIRA_PREFIX));
             } else {
-                RankedStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
-                RankedStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
+                PracticeStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
+                PracticeStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
                 String winnerEloString = this.ranked ? " (" + winnerStats.getElo() + (winnerStats.isUpRankMatch() ? "*" : "") + ") " +
                         "(+" + eloChanges + ")" : "";
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +

@@ -13,11 +13,11 @@ import fr.akiramc.practice.leaderboard.command.LeaderboardCommand;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
 import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -136,7 +136,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     private void updateKitLeaderboards() {
         EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
 
-        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             List<EngineLeaderboardData> leaderboardDataList = new ArrayList<>();
             for (int i = 1; i <= 100; i++) {
                 EloRanking.RankingData rankingData = profileHandler.getEloRankings().get(kit).getRankingData(i);
@@ -158,7 +158,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 String value = i > 10 ? null : profile.getTextureValue();
                 String signature = i > 10 ? null : profile.getTextureSignature();
 
-                RankedStatisticData stats = profileData.getStatistics(kit);
+                PracticeStatisticData stats = profileData.getStatistics(kit);
                 String prefix = profile.getRanks().getColor();
                 EngineLeaderboardData leaderboardData = new EngineLeaderboardData(
                         uniqueId,
@@ -204,7 +204,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
                 case 2 -> ChatColor.YELLOW;
                 default -> ChatColor.WHITE;
             };
-            builder.line(new TextLine(color.toString() + (i + 1) + " §8» " + data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor() + data.getElo() + "§8)"));
+            builder.line(new TextLine(color.toString() + (i + 1) + " §8» " + data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor().toString() + data.getElo() + "§8)"
+            ));
         }
         builder.line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"));
 

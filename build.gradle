@@ -139,7 +139,6 @@ subprojects {
 
         relocate 'com.google.common', 'fr.akiramc.injector.guava'
         relocate 'com.google.gson', 'fr.akiramc.injector.gson'
-        relocate 'org.redisson', 'fr.akiramc.injector.redisson'
         relocate 'io.projectreactor', 'fr.akiramc.injector.reactor'
         relocate 'commons-codec', 'fr.akiramc.injector.commons-codec'
     }

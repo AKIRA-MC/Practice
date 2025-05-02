@@ -6,10 +6,10 @@ import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.season.Season;
 import org.bukkit.entity.Player;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
@@ -24,8 +24,8 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        int size = profileData.getSettings().isOnlyRanked() ? season.getKits().size() : (int) practiceEngine.getKitHandler().getKits()
+        List<Kit> kits = practiceEngine.getSeasonHandler().getCurrentSeasonKits();
+        int size = profileData.getSettings().isOnlyRanked() ? kits.size() : (int) practiceEngine.getKitHandler().getKits()
                 .stream().filter(Kit::isQueue).count();
         boolean smallKits = size <= 7;
         int reduced = smallKits ? 9 : 0;
@@ -40,7 +40,7 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
 
         if (profileData.getSettings().isOnlyRanked()) {
             int i = 10;
-            for (Kit kit : season.getKits()) {
+            for (Kit kit : kits) {
                 if (kit.isRanked()) {
                     buttons.put(i, new KitButton(practiceEngine, RankedKitMenu.this, kit));
                     i++;
@@ -48,7 +48,7 @@ public abstract class RankedKitMenu extends Menu implements AbstractKitMenu {
             }
 
             i = smallKits ? i : 19;
-            for (Kit kit : season.getKits()) {
+            for (Kit kit : kits) {
                 if (!kit.isRanked()) {
                     buttons.put(i, new KitButton(practiceEngine, RankedKitMenu.this, kit));
                     i++;

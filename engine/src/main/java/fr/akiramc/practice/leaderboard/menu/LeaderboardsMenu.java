@@ -11,8 +11,8 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
 import fr.akiramc.practice.leaderboard.LeaderboardData;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.season.Season;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -28,7 +28,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class LeaderboardsMenu extends Menu {
     private final PracticeEngine practiceEngine;
-    private final Season season;
+    private final PracticeSeason season;
     private final EngineLeaderboardHandler leaderboardHandler;
     private final boolean onlyHologram;
 
@@ -41,8 +41,8 @@ public class LeaderboardsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        boolean smallKits = season.getKits().size() <= 7;
+        List<Kit> kits = practiceEngine.getSeasonHandler().getSeasonKit(season);
+        boolean smallKits = kits.size() <= 7;
         int reduced = smallKits ? 9 : 0;
 
         for (int i = 0; i < 9 * (smallKits ? 3 : 4); i++) {
@@ -56,7 +56,7 @@ public class LeaderboardsMenu extends Menu {
         buttons.put(4, new GlobalButton());
 
         int i = 10;
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : kits) {
             if (kit.isRanked()) {
                 buttons.put(i, new KitButton(kit));
                 i++;
@@ -64,7 +64,7 @@ public class LeaderboardsMenu extends Menu {
         }
 
         i = smallKits ? i : 19;
-        for (Kit kit : season.getKits()) {
+        for (Kit kit : kits) {
             if (!kit.isRanked()) {
                 buttons.put(i, new KitButton(kit));
                 i++;

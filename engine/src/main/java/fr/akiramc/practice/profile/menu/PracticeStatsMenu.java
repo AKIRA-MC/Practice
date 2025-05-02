@@ -10,10 +10,11 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.menu.MatchHistoryMenu;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
-import fr.akiramc.practice.profile.data.statistics.RankedStatisticData;
-import fr.akiramc.practice.season.Season;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
+import fr.akiramc.shared.profile.practice.PracticeStatisticData;
+import fr.akiramc.shared.util.chat.SharedColor;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -23,6 +24,7 @@ import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,7 +39,7 @@ public class PracticeStatsMenu extends Menu {
     private final String playerName;
 
     private ProfileData profileData = null;
-    private final Season season;
+    private final PracticeSeason season;
 
     public PracticeStatsMenu(Menu oldMenu, UUID playerId, String playerName) {
         this.oldMenu = oldMenu;
@@ -47,7 +49,7 @@ public class PracticeStatsMenu extends Menu {
         this.season = practiceEngine.getSeasonHandler().getCurrentSeason();
     }
 
-    public PracticeStatsMenu(Menu oldMenu, UUID playerId, String playerName, Season season) {
+    public PracticeStatsMenu(Menu oldMenu, UUID playerId, String playerName, PracticeSeason season) {
         this.oldMenu = oldMenu;
         this.playerId = playerId;
         this.playerName = playerName;
@@ -77,8 +79,8 @@ public class PracticeStatsMenu extends Menu {
     public Map<Integer, Button> getButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        Season season = practiceEngine.getSeasonHandler().getCurrentSeason();
-        boolean smallKits = season.getKits().size() <= 7;
+        List<Kit> kits = practiceEngine.getSeasonHandler().getCurrentSeasonKits();
+        boolean smallKits = kits.size() <= 7;
         int reduced = smallKits ? 9 : 0;
 
         for (int i = 0; i < 9 * (smallKits ? 3 : 4); i++) {
@@ -93,7 +95,7 @@ public class PracticeStatsMenu extends Menu {
             buttons.put(4, new GlobalButton());
 
             int i = 10;
-            for (Kit kit : season.getKits()) {
+            for (Kit kit : kits) {
                 if (kit.isRanked()) {
                     buttons.put(i, new KitButton(kit));
                     i++;
@@ -101,7 +103,7 @@ public class PracticeStatsMenu extends Menu {
             }
 
             i = smallKits ? i : 19;
-            for (Kit kit : season.getKits()) {
+            for (Kit kit : kits) {
                 if (!kit.isRanked()) {
                     buttons.put(i, new KitButton(kit));
                     i++;
@@ -136,8 +138,8 @@ public class PracticeStatsMenu extends Menu {
             double winRate = profileData.getGlobalWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
 
-            ChatColor rankColor = globalRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : globalRank.getColor();
-            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+            SharedColor rankColor = globalRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : globalRank.getColor();
+            SharedColor highestRankColor = highestRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : highestRank.getColor();
 
             return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(
                     "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
@@ -168,7 +170,7 @@ public class PracticeStatsMenu extends Menu {
 
         @Override
         public ItemStack getItem(Player player) {
-            RankedStatisticData stats = profileData.getStatistics(kit);
+            PracticeStatisticData stats = profileData.getStatistics(kit);
 
             int elo = stats.getElo();
             EloRank rank = EloRank.getRank(elo);
@@ -183,8 +185,8 @@ public class PracticeStatsMenu extends Menu {
             double winRate = stats.getWins() / (double) (losses);
             ChatColor winColor = winRate >= 1 ? ChatColor.GREEN : ChatColor.RED;
 
-            ChatColor rankColor = rank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : rank.getColor();
-            ChatColor highestRankColor = highestRank.getColor() == ChatColor.GRAY ? ChatColor.DARK_GRAY : highestRank.getColor();
+            SharedColor rankColor = rank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : rank.getColor();
+            SharedColor highestRankColor = highestRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : highestRank.getColor();
 
             return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(
                     "§8▪ §7Ranking: §f" + profileData.getRanking(kit),

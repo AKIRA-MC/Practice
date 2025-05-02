@@ -1,17 +1,16 @@
 package fr.akiramc.practice.match.recalculation;
 
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityVelocity;
 import com.mongodb.client.model.Filters;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.match.*;
+import fr.akiramc.practice.match.EngineMatch;
+import fr.akiramc.practice.match.EngineMatchHandler;
+import fr.akiramc.practice.match.MatchHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
-import fr.akiramc.practice.profile.data.statistics.EngineRankedStatisticData;
-import fr.akiramc.practice.season.Season;
-import fr.akiramc.shared.API;
 import fr.akiramc.shared.mongo.MongoCollection;
-import org.bson.Document;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
+import fr.akiramc.shared.profile.practice.statistics.WrapperPracticeStatisticData;
 import org.bukkit.Bukkit;
 
 import java.util.ArrayList;
@@ -127,8 +126,8 @@ public class EloRecalculation {
                 performedResets.add(loserResets.get(0));
             }
 
-            EngineRankedStatisticData winnerStats = winnerProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new EngineRankedStatisticData());
-            EngineRankedStatisticData loserStats = loserProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new EngineRankedStatisticData());
+            WrapperPracticeStatisticData winnerStats = winnerProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new WrapperPracticeStatisticData());
+            WrapperPracticeStatisticData loserStats = loserProfile.getRankedStatistics().getOrDefault(match.getKit().getName(), new WrapperPracticeStatisticData());
 
             int winnerElo = winnerStats.getElo();
             int loserElo = loserStats.getElo();
@@ -224,7 +223,7 @@ public class EloRecalculation {
     }
 
     private boolean isFromSeason(EngineMatch match) {
-        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        PracticeSeason currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
         long startDate = currentSeason.getStartDate();
         long endDate = currentSeason.getEndDate();
         long matchTime = match.getStartTime();

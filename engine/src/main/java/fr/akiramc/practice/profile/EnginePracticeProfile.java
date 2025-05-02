@@ -15,12 +15,14 @@ import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.EloRank;
+import fr.akiramc.shared.util.chat.SharedColor;
+import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.*;
@@ -68,6 +70,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private boolean souping = false;
     private long lastSoupTime = -1L;
+
+    private SharedColor nameColor = SharedColor.GRAY;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
@@ -241,7 +245,9 @@ public class EnginePracticeProfile implements PracticeProfile {
                 if (i % 6 == 0) {
                     spawnFireworks(player.getEyeLocation());
                 }
-                Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(eloRank.getItemStack())
+
+                ItemStack itemStack = SpigotConversionUtil.toBukkitItemStack(eloRank.getItemStack());
+                Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(itemStack)
                         .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
                 item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
                 Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);

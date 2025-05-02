@@ -9,7 +9,7 @@ import fr.akiramc.bukkit.hologram.HologramBuilder;
 import fr.akiramc.bukkit.hologram.line.TextLine;
 import fr.akiramc.bukkit.util.Skin;
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.profile.data.statistics.EloRank;
+import fr.akiramc.shared.profile.practice.EloRank;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;

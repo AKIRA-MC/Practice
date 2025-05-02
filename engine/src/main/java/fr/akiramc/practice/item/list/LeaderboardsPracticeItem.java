@@ -7,7 +7,7 @@ import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
 import fr.akiramc.practice.leaderboard.menu.LeaderboardsMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.season.Season;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -32,7 +32,7 @@ public class LeaderboardsPracticeItem implements PracticeItem {
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         EngineLeaderboardHandler leaderboardHandler = practiceEngine.getLeaderboardHandler();
-        Season currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
+        PracticeSeason currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
         BukkitAPI.getMenuHandler().openMenu(player, new LeaderboardsMenu(practiceEngine, currentSeason, leaderboardHandler, true));
     }
 

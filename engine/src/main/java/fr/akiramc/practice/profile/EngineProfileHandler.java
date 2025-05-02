@@ -12,9 +12,12 @@ import fr.akiramc.practice.profile.command.ProfileCommand;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.elo.EloRanking;
+import fr.akiramc.practice.profile.elo.function.list.GlobalEloFunction;
+import fr.akiramc.practice.profile.elo.function.list.KitEloFunction;
 import fr.akiramc.practice.profile.listener.ProfileListener;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.hazelcast.HazelcastHandler;
+import fr.akiramc.shared.profile.practice.WrapperProfileData;
 import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -27,7 +30,7 @@ import java.util.function.Consumer;
 public class EngineProfileHandler implements ProfileHandler {
     private final PracticeEngine practiceEngine;
 
-    private final IMap<UUID, EngineProfileData> profileDataMap;
+    private final IMap<UUID, WrapperProfileData> profileDataMap;
     private final ProfileDataCollection profileDataCollection;
 
     private final Map<UUID, EngineProfileData> onlineProfilesData = new HashMap<>();
@@ -46,14 +49,12 @@ public class EngineProfileHandler implements ProfileHandler {
         this.profileDataMap = hazelcastHandler.getMap(HazelcastHandler.PRACTICE_PROFILES);
         this.profileDataMap.clear();
 
-        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
-            this.eloRankings.put(kit, new EloRanking(practiceEngine, this, profileDataCollection,
-                    profileData -> profileData.getStatistics(kit).getElo(),
-                    profileData -> profileData.getStatistics(kit).getMatches() > 0));
+        for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
+            this.eloRankings.put(kit, new EloRanking(practiceEngine, this, profileDataCollection, kit.getName(false),
+                    new KitEloFunction(kit), profileData -> profileData.getStatistics(kit).getMatches() > 0));
         }
-        this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection,
-                ProfileData::getGlobalElo,
-                profileData -> profileData.getGlobalMatches() > 0);
+        this.globalRanking = new EloRanking(practiceEngine, this, profileDataCollection, "global",
+                new GlobalEloFunction(), profileData -> profileData.getGlobalMatches() > 0);
 
         PluginManager pluginManager = Bukkit.getPluginManager();
         pluginManager.registerEvents(new ProfileListener(practiceEngine, this), practiceEngine);
@@ -99,7 +100,7 @@ public class EngineProfileHandler implements ProfileHandler {
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            return profileDataMap.get(uniqueId);
+            return (ProfileData) profileDataMap.get(uniqueId);
         }
 
         return profileDataCollection.loadProfileData(uniqueId).block();
@@ -113,7 +114,7 @@ public class EngineProfileHandler implements ProfileHandler {
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            profileDataMap.getAsync(uniqueId).thenAccept(callback);
+            profileDataMap.getAsync(uniqueId).thenAccept(wrapperProfileData -> callback.accept((EngineProfileData) wrapperProfileData));
             return;
         }
 

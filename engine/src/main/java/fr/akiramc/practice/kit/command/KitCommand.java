@@ -49,7 +49,7 @@ public class KitCommand {
             if (profileHandler.getOnlineProfilesData().containsKey(profileData.getUniqueId())) {
                 profileData = profileHandler.getOnlineProfilesData().get(profileData.getUniqueId());
             } else if (profileHandler.getProfileDataMap().containsKey(profileData.getUniqueId())) {
-                profileData = profileHandler.getProfileDataMap().get(profileData.getUniqueId());
+                profileData = (EngineProfileData) profileHandler.getProfileDataMap().get(profileData.getUniqueId());
             }
 
             profileData.getSavedInventories().remove(kit.getName());

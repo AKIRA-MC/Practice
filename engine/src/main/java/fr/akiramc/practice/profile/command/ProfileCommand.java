@@ -7,8 +7,9 @@ import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
-import fr.akiramc.practice.season.Season;
+import fr.akiramc.practice.profile.menu.NameColorMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +35,7 @@ public class ProfileCommand {
             profileData.getStatsResets().add(System.currentTimeMillis());
             profileData.resetStats();
             profileData.setPlayTime(0L);
-            for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeason().getKits()) {
+            for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
                 profileData.getStatistics(kit).setHighestElo(1400);
             }
             practiceEngine.getProfileHandler().saveProfileData(profileData);
@@ -58,7 +59,8 @@ public class ProfileCommand {
         profileData.setStatsResetTokens(number);
         practiceEngine.getProfileHandler().saveProfileData(profileData);
 
-        sender.sendMessage(CC.prefix("Le joueur §a" + profileData.getName() + "§f a désormais §a" + number + "§f token(s) de réinitialisation de statistiques.", CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.prefix("Le joueur §a" + profileData.getName() + "§f a désormais §a" + number + "§f token(s) de réinitialisation de statistiques.",
+                CC.AKIRA_PREFIX));
     }
 
     @Command(names = "elorecalculation", weight = RankWeight.ADMIN)
@@ -124,5 +126,16 @@ public class ProfileCommand {
             sender.sendMessage(CC.prefix("Le dernier reset de statistiques de §a" + profileData.getName() + "§f ne sera pas annulé lors " +
                     "de l'elo recalculation.", CC.AKIRA_PREFIX));
         }
+    }
+
+    @Command(names = "namecolor", async = true)
+    public void setNameColor(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (!profile.hasLite(player)) {
+            player.sendMessage(CC.prefix("§cVous devez au moins posséder le Lite.", CC.AKIRA_PREFIX));
+            return;
+        }
+
+        BukkitAPI.getMenuHandler().openMenu(player.getPlayer(), new NameColorMenu(practiceEngine));
     }
 }
