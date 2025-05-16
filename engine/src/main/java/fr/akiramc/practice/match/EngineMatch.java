@@ -96,6 +96,7 @@ public class EngineMatch implements Match, DataSerializable {
     private transient int bestOf;
     private transient int teamAScore = 0;
     private transient int teamBScore = 0;
+    private transient boolean randomArena;
 
     public EngineMatch() {
         this.practiceEngine = PracticeEngine.getInstance();
@@ -103,11 +104,11 @@ public class EngineMatch implements Match, DataSerializable {
 
     public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
                        EngineArenaPosition position, boolean ranked, boolean isFFA) {
-        this(practiceEngine, kit, arena, position, ranked, isFFA, 1);
+        this(practiceEngine, kit, arena, position, ranked, isFFA, 1, false);
     }
 
-    public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
-                       EngineArenaPosition position, boolean ranked, boolean isFFA, int bestOf) {
+    public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena, EngineArenaPosition position,
+                       boolean ranked, boolean isFFA, int bestOf, boolean randomArena) {
         this.practiceEngine = practiceEngine;
         this.kit = kit;
         this.arena = arena;
@@ -118,6 +119,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.replay = new Replay(getUniqueId(), this);
         this.replayTask = new ReplayTask(practiceEngine, this, replay);
         this.bestOf = bestOf;
+        this.randomArena = randomArena;
 
         if (!kit.getKits().isEmpty()) {
             specialKits = true;
@@ -250,14 +252,14 @@ public class EngineMatch implements Match, DataSerializable {
         setupTeam(teamB, teamBMessage);
     }
 
-    private String getStartMessage(EngineMatchTeam teamB, MatchPlayer leaderBPlayer, Profile leaderB, ProfileData leaderBData, String base) {
+    private String getStartMessage(EngineMatchTeam team, MatchPlayer leaderPlayer, Profile leader, ProfileData leaderData, String base) {
         String teamAMessage;
-        String colorB = leaderB == null ? null : leaderB.getDisplayPrefix().substring(0, 2);
-        String leaderBFormat = leaderB == null ? "§7" + leaderBPlayer.getName() : colorB + leaderB.getDisplayName();
+        String color = leader == null ? null : practiceEngine.getProfileHandler().getProfile(leader.getUniqueId()).getNameColor().toString();
+        String leaderBFormat = leader == null ? "§7" + leaderPlayer.getName() : color + leader.getDisplayName();
         teamAMessage = String.format(
                 base,
-                teamB.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
-                        leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderBData.getEloFormat(kit) : ""),
+                team.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
+                        leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderData.getEloFormat(kit) : ""),
                 arena.getFormattedName()
         );
         return teamAMessage;
@@ -272,6 +274,8 @@ public class EngineMatch implements Match, DataSerializable {
                 SitUtil.sit(player, false);
                 if (engineMatchPlayer.getSelectedKit() != null) {
                     engineMatchPlayer.getSelectedKit().getKit().onStart(matchPlayer, player);
+                } else {
+                    MatchKit.values()[0].getKit().onStart(matchPlayer, player);
                 }
                 player.sendMessage(CC.prefix(teamBMessage, CC.AKIRA_PREFIX));
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
@@ -504,7 +508,10 @@ public class EngineMatch implements Match, DataSerializable {
                         return;
                     }
 
-                    EngineMatch newMatch = new EngineMatch(practiceEngine, kit, arena, arenaPosition, ranked, isFFA, bestOf);
+                    EngineArena randomArena =  practiceEngine.getArenaHandler().getRandomArena(kit);
+                    EngineArenaPosition randomArenaPosition = randomArena.getFreePosition();
+
+                    EngineMatch newMatch = new EngineMatch(practiceEngine, kit, randomArena, randomArenaPosition, ranked, isFFA, bestOf, this.randomArena);
                     newMatch.setTeamAScore(teamAScore);
                     newMatch.setTeamBScore(teamBScore);
 

@@ -7,6 +7,7 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.Match;
@@ -25,11 +26,15 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
+import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.util.TimeUtil;
 import fr.akiramc.shared.util.chat.SharedColor;
 import lombok.RequiredArgsConstructor;
+import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
@@ -222,6 +227,10 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
             offlinePlayerData.getZombie().remove();
 
+            if (!match.isStarted()) {
+                SitUtil.sit(player, true);
+            }
+
             for (PracticeProfile spectator : match.getSpectators()) {
                 Player target = spectator.getPlayer();
                 if (target == null) {
@@ -376,6 +385,50 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         if (profile != null && !profile.isPlaying()) {
             if (event.getTo().getBlockY() <= 0) {
                 profile.teleportToSpawn();
+            }
+        }
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onAsyncPlayerTalkedLowest(AsyncPlayerChatEvent event) {
+        Player player = event.getPlayer();
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        Rank rank = profile.getDisplayRank();
+        ChatColor chatColor = rank.getWeight() <= 0 ? ChatColor.GRAY : ChatColor.WHITE;
+
+        PracticeProfile practiceProfile = profileHandler.getProfile(player);
+        Match match = practiceProfile.getMatch();
+
+        event.setCancelled(true);
+        String rankColor = profile.getDisplayRank().getPrefix().substring(0, 2);
+        TextComponent prefix = new TextComponent((profile.getDisplayRank().isSpaceAfterPrefix() ? rankColor + "[" + rank.getName() + "] " : ""));
+        TextComponent matchComponent = new TextComponent("§a[Match] ");
+
+        TextComponent name = new TextComponent(player.getName());
+        name.setColor(ChatColor.getByChar(practiceProfile.getNameColor().getCode()).asBungee());
+
+        TextComponent arrow = new TextComponent(" §8§l» ");
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            TextComponent message = new TextComponent(event.getMessage());
+            message.setColor(chatColor.asBungee());
+
+            if (message.getText().startsWith(onlinePlayer.getName()) || message.getText().contains(onlinePlayer.getName() + " ")
+                    || message.getText().endsWith(" " + onlinePlayer.getName())) {
+                message.setText(message.getText().replace(onlinePlayer.getName(), "§b@" + onlinePlayer.getName() + chatColor));
+                onlinePlayer.playSound(onlinePlayer.getLocation(), Sound.NOTE_PLING, 1.0F, 1.0F);
+            }
+
+            PracticeProfile onlinePracticeProfile = profileHandler.getProfile(onlinePlayer);
+            Match onlinePlayerMatch = onlinePracticeProfile.getMatch();
+            if (match != null && onlinePlayerMatch == match) {
+                onlinePlayer.spigot().sendMessage(matchComponent, prefix, name, arrow, message);
+            } else {
+                onlinePlayer.spigot().sendMessage(prefix, name, arrow, message);
             }
         }
     }

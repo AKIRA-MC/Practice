@@ -270,4 +270,15 @@ public class ArenaCommand {
 
         player.sendMessage(CC.prefix("Vous avez changé le schéma de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
     }
+
+    @SubCommand(names = "toggleautomaticpositions", weight = RankWeight.ADMIN)
+    public void toggleAutomaticPositions(Player player, @Param(name = "name") Arena arena) {
+        EngineArena engineArena = (EngineArena) arena;
+
+        engineArena.setAutomaticPositions(!engineArena.isAutomaticPositions());
+        arenaHandler.saveArena(arena);
+
+        player.sendMessage(CC.prefix("Vous avez " + (engineArena.isAutomaticPositions() ? "§aactivé" : "§cdésactivé") +
+                "§f la création automatique des positions de l'arène §e" + arena.getName() + "§f.", CC.AKIRA_PREFIX));
+    }
 }

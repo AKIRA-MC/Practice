@@ -18,6 +18,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
 import java.util.Collection;
 
 @RequiredArgsConstructor
@@ -189,6 +190,16 @@ public class KitCommand {
                 (kit.isCanCraft() ? "craftable" : "uncraftable") + "§f.", CC.AKIRA_PREFIX));
     }
 
+    @SubCommand(names = "toggleobsidiankill", description = "Mettre un kit en obsidian kill", weight = RankWeight.ADMIN)
+    public void toggleObsidianKill(Player player, @Param(name = "name") Kit kit) {
+        EngineKit engineKit = (EngineKit) kit;
+        engineKit.setObsidianKill(!engineKit.isObsidianKill());
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Le kit §e" + kit.getName() + " §fa été mis en mode §e" +
+                (engineKit.isObsidianKill() ? "obsidian kill" : "no obsidian kill") + "§f.", CC.AKIRA_PREFIX));
+    }
+
     @SubCommand(names = "setheadvalue", description = "Change la valeur de la tête d'un kit", weight = RankWeight.ADMIN)
     public void setHeadValue(Player player, @Param(name = "name") Kit kit, @Param(name = "headValue") String headValue) {
         kit.setHeadValue(headValue);
@@ -251,5 +262,15 @@ public class KitCommand {
         kitHandler.saveKit(engineKit);
 
         player.sendMessage(CC.prefix("Le kit §e" + matchKit.getName() + " §fa été supprimé du kit §e" + engineKit.getName() + "§f.", CC.AKIRA_PREFIX));
+    }
+
+    @SubCommand(names = "setpotioneffects", description = "Change les potions d'un kit", weight = RankWeight.ADMIN)
+    public void setPotionEffects(Player player, @Param(name = "name") Kit kit) {
+        EngineKit engineKit = (EngineKit) kit;
+
+        engineKit.setPotionEffects(new ArrayList<>(player.getActivePotionEffects()));
+        kitHandler.saveKit(kit);
+
+        player.sendMessage(CC.prefix("Les potions du kit §e" + kit.getName() + " §fa été changées avec §asuccès§f.", CC.AKIRA_PREFIX));
     }
 }

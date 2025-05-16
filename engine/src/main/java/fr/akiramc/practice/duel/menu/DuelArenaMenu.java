@@ -36,7 +36,7 @@ public class DuelArenaMenu extends AbstractArenaMenu {
 
         if (bestOf == -1) {
             if (profile.hasPrime(player)) {
-                BukkitAPI.getMenuHandler().openMenu(player, new BestOfMatchMenu(practiceEngine, targetProfile, arena, this));
+                BukkitAPI.getMenuHandler().openMenu(player, new BestOfMatchMenu(practiceEngine, targetProfile, arena, this, randomArena));
                 return;
             } else {
                 bestOf = 1;
@@ -53,6 +53,6 @@ public class DuelArenaMenu extends AbstractArenaMenu {
         }
 
         player.closeInventory();
-        duelHandler.sendDuelRequest(player, target, kit, arena, bestOf);
+        duelHandler.sendDuelRequest(player, target, kit, arena, bestOf, randomArena);
     }
 }

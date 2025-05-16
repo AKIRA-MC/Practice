@@ -17,6 +17,7 @@ import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -44,6 +45,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private boolean reversed = true;
     private boolean onlyCompetition = false;
     private String targetSearch = null;
+    private PracticeSeason season = null;
 
     private int pages = -1;
 
@@ -53,12 +55,13 @@ public class MatchHistoryMenu extends PaginatedMenu {
         this.practiceEngine = PracticeEngine.getInstance();
     }
 
-    public MatchHistoryMenu(Menu oldMenu, Profile profile, Kit onlyKit, boolean reversed, boolean onlyCompetition, String targetSearch) {
+    public MatchHistoryMenu(Menu oldMenu, Profile profile, Kit onlyKit, boolean reversed, boolean onlyCompetition, String targetSearch, PracticeSeason season) {
         this(oldMenu, profile);
         this.onlyKit = onlyKit;
         this.reversed = reversed;
         this.onlyCompetition = onlyCompetition;
         this.targetSearch = targetSearch;
+        this.season = season;
     }
 
     @Override
@@ -89,7 +92,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         alreadyRequested = true;
         MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
-        matchCollection.countMatches(profile, onlyKit, onlyCompetition, targetSearch).subscribe(matches -> {
+        matchCollection.countMatches(profile, onlyKit, onlyCompetition, targetSearch, season).subscribe(matches -> {
             pages = (int) Math.ceil((double) matches / (7 * 3));
 
             if (pages == 0) {
@@ -113,7 +116,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
         requesting = true;
         MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
-        matchCollection.findMatches(profile, onlyKit, onlyCompetition, targetSearch, reversed, 7 * 3, (newPage - 1) * (7 * 3))
+        matchCollection.findMatches(profile, onlyKit, onlyCompetition, targetSearch, reversed, 7 * 3, (newPage - 1) * (7 * 3), season)
                 .buffer(7 * 3).subscribe(engineMatches -> {
                     for (EngineMatch engineMatch : engineMatches) {
                         for (MatchPlayer matchPlayer : engineMatch.getTeamA().getMatchPlayers()) {
@@ -240,7 +243,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             loadedMatches.clear();
-            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, !reversed, onlyCompetition, targetSearch));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, !reversed, onlyCompetition, targetSearch, season));
         }
     }
 
@@ -262,7 +265,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             loadedMatches.clear();
-            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, !onlyCompetition, targetSearch));
+            BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, !onlyCompetition, targetSearch, season));
         }
     }
 
@@ -304,7 +307,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 @Override
                 public void onClick(Player player, Kit kit) {
                     loadedMatches.clear();
-                    BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, kit, reversed, onlyCompetition, targetSearch));
+                    BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, kit, reversed, onlyCompetition, targetSearch, season));
                 }
             });
         }
@@ -324,7 +327,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
                     "",
                     (player, s) -> {
                         loadedMatches.clear();
-                        BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s));
+                        BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s, season));
                     }
             );
         }

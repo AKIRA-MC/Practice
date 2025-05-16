@@ -1,7 +1,9 @@
 package fr.akiramc.practice.season;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.season.command.types.SeasonType;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
 
 import java.util.*;
@@ -13,6 +15,8 @@ public class EngineSeasonHandler implements SeasonHandler {
 
     public EngineSeasonHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
+
+        BukkitAPI.getCommandHandler().registerType(new SeasonType(this), PracticeSeason.class);
     }
 
     @Override

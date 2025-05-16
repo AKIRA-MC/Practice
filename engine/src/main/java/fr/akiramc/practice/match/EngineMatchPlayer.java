@@ -18,6 +18,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
@@ -67,6 +68,8 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private ItemStack[] deathInventory = new ItemStack[36];
     private ItemStack[] deathArmor = new ItemStack[4];
     private List<PotionEffect> potionEffects = new ArrayList<>();
+
+    private final Map<EntityDamageEvent.DamageCause, Double> damageCauses = new HashMap<>();
 
     public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team) {
         this.practiceEngine = practiceEngine;
@@ -145,6 +148,12 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             output.writeInt(potionEffect.getDuration());
             output.writeInt(potionEffect.getAmplifier());
         }
+
+        output.writeInt(damageCauses.size());
+        for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : damageCauses.entrySet()) {
+            output.writeInt(entry.getKey().ordinal());
+            output.writeDouble(entry.getValue());
+        }
     }
 
     @Override
@@ -188,6 +197,13 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         for (int i = 0; i < potionEffectsSize; i++) {
             PotionEffect potionEffect = new PotionEffect(PotionEffectType.getById(input.readInt()), input.readInt(), input.readInt());
             this.potionEffects.add(potionEffect);
+        }
+
+        int damageCausesSize = input.readInt();
+        for (int i = 0; i < damageCausesSize; i++) {
+            EntityDamageEvent.DamageCause damageCause = EntityDamageEvent.DamageCause.values()[input.readInt()];
+            double value = input.readDouble();
+            this.damageCauses.put(damageCause, value);
         }
     }
 

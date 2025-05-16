@@ -2,7 +2,6 @@ package fr.akiramc.practice.match.listener;
 
 import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3d;
@@ -11,6 +10,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
@@ -97,13 +97,48 @@ public class MatchListener implements PacketListener, Listener {
     }
 
     @EventHandler
+    public void onChestEnchantInteract(PlayerInteractEvent event) {
+        Player player = event.getPlayer();
+
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK) {
+            Block block = event.getClickedBlock();
+            if (block != null && (block.getType() == Material.ENCHANTMENT_TABLE || block.getType() == Material.CHEST) && !player.isSneaking()) {
+                event.setCancelled(true);
+            }
+        }
+     }
+
+    @EventHandler
     public void onDamage(EntityDamageEvent event) {
-        if (!(event.getEntity() instanceof Player)) {
+        if (!(event.getEntity() instanceof Player player)) {
             return;
         }
 
         if (event.getCause().name().contains("EXPLOSION")) {
             event.setDamage(event.getDamage() * 1.75);
+        }
+
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+        if (practiceProfile.getMatch() == null) {
+            return;
+        }
+
+        EngineKit engineKit = (EngineKit) practiceProfile.getMatch().getKit();
+        Material suffocatingBlock = player.getEyeLocation().getBlock().getType();
+        long lastSuffocatingDamage = practiceProfile.getLastSuffocatingTime();
+        if (suffocatingBlock == Material.OBSIDIAN && engineKit.isObsidianKill()) {
+            if (System.currentTimeMillis() - lastSuffocatingDamage > 1000) {
+                practiceProfile.setSuffocatingTicks(0);
+            }
+
+            if (practiceProfile.getSuffocatingTicks() >= 20) {
+                player.setHealth(0);
+                event.setCancelled(true);
+                player.getWorld().playSound(player.getLocation(), Sound.ITEM_BREAK, 1f, 1f);
+            } else {
+                practiceProfile.setSuffocatingTicks(practiceProfile.getSuffocatingTicks() + 1);
+                practiceProfile.setLastSuffocatingTime(System.currentTimeMillis());
+            }
         }
     }
 
@@ -171,7 +206,7 @@ public class MatchListener implements PacketListener, Listener {
             if (practiceProfile.getMatch() != null) {
                 ItemStack itemStack = player.getItemInHand();
                 int slot = player.getInventory().getHeldItemSlot();
-                if (practiceProfile.isSouping()) {
+                if (practiceProfile.isSouping() && System.currentTimeMillis() - practiceProfile.getLastSoupTime() < 50) {
                     return;
                 }
 
@@ -707,6 +742,13 @@ public class MatchListener implements PacketListener, Listener {
             zombie.getEquipment().setArmorContents(player.getInventory().getArmorContents());
 
             offlinePlayerData.setZombie(zombie);
+
+            Bukkit.getScheduler().runTaskLater(practiceEngine.getPlugin(), () -> {
+                Player newPlayer = Bukkit.getPlayer(player.getUniqueId());
+                if (offlinePlayerData.getZombie() != null && offlinePlayerData.getZombie().getUniqueId().equals(zombie.getUniqueId()) && newPlayer == null) {
+                    zombie.damage(9999);
+                }
+            }, 3 * 20 * 60);
         }
 
         if (practiceProfile.getSpectatingMatch() != null) {

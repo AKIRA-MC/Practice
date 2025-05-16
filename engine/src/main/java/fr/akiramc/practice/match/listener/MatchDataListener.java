@@ -12,6 +12,7 @@ import fr.akiramc.practice.replay.action.list.PlayerDamageAction;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
@@ -223,6 +224,11 @@ public class MatchDataListener implements Listener {
             matchDamager.setCriticalHits(matchDamager.getCriticalHits() + 1);
         }
         if (player.isBlocking()) {
+            if (matchPlayer.getBlockedHits() >= 20) {
+                event.setDamage(EntityDamageEvent.DamageModifier.BLOCKING, 0.0F);
+                return;
+            }
+
             matchPlayer.setBlockedHits(matchPlayer.getBlockedHits() + 1);
         }
     }
@@ -293,6 +299,12 @@ public class MatchDataListener implements Listener {
             playerDamageActions.add(new PlayerDamageAction(player.getUniqueId(), sharpness, critical));
 
             matchPlayer.setDamageTaken(matchPlayer.getDamageTaken() + (event.getFinalDamage() / 2));
+
+            EntityDamageEvent.DamageCause cause = event.getCause();
+            if (cause == EntityDamageEvent.DamageCause.FIRE_TICK) {
+                cause = EntityDamageEvent.DamageCause.FIRE;
+            }
+            matchPlayer.getDamageCauses().put(cause, matchPlayer.getDamageCauses().getOrDefault(cause, 0.0) + (event.getFinalDamage() / 2));
         }
     }
 
@@ -415,8 +427,35 @@ public class MatchDataListener implements Listener {
                 return;
             }
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
+
+            Material blockType = event.getBlock().getType();
+            Block block = event.getBlock();
+            if (blockType == Material.STONE || blockType.name().contains("ORE")) {
+                event.setCancelled(true);
+
+                playBreakSound(player, block.getLocation(), block);
+                block.setType(Material.AIR);
+                block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.0, 0.5), new ItemStack(Material.COBBLESTONE));
+            }
+
+            if (blockType == Material.TORCH || blockType.name().contains("RAIL") || blockType == Material.FENCE) {
+                event.setCancelled(true);
+
+                playBreakSound(player, block.getLocation(), block);
+                block.setType(Material.AIR);
+            }
         } else {
             event.setCancelled(true);
+        }
+    }
+
+    private void playBreakSound(Player exclude, Location location, Block block) {
+        net.minecraft.server.v1_8_R3.Block a = net.minecraft.server.v1_8_R3.Block.getById(block.getTypeId());
+
+        for (Entity nearbyEntity : location.getWorld().getNearbyEntities(location, 20, 20, 20)) {
+            if (nearbyEntity instanceof Player player && !exclude.equals(player)) {
+                player.playSound(block.getLocation(), a.stepSound.getBreakSound(), (a.stepSound.getVolume1() + 1.0F) / 2.0F, a.stepSound.getVolume2() * 0.8F);
+            }
         }
     }
 

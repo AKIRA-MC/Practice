@@ -72,6 +72,8 @@ public class EnginePracticeProfile implements PracticeProfile {
     private long lastSoupTime = -1L;
 
     private SharedColor nameColor = SharedColor.GRAY;
+    private long suffocatingTicks = 0;
+    private long lastSuffocatingTime = 0;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;

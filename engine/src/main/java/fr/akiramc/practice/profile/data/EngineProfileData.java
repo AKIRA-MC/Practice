@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
+import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -262,8 +263,15 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     public void announceUpRank(Kit kit, int elo, boolean highest) {
         if (highest) {
             API.getProfileHandler().loadProfile(this.uniqueId, profile -> {
+                Player player = Bukkit.getPlayer(this.uniqueId);
+                if (player == null) {
+                    return;
+                }
+
+                PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+
                 EloRank eloRank = EloRank.getRank(elo + 100);
-                Bukkit.broadcastMessage(CC.prefix(profile.getDisplayPrefix().substring(0, 2) + this.getDisplayName() + " §fa atteint le rang " +
+                Bukkit.broadcastMessage(CC.prefix(practiceProfile.getNameColor() + this.getDisplayName() + " §fa atteint le rang " +
                         eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
             });
         }

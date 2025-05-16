@@ -17,7 +17,10 @@ public enum MatchKit {
     SCOUT("Scout", ChatColor.AQUA, "kits.scout", new ItemStack(Material.POTION, 1, (byte) 8194), ScoutKit.class),
     SNAIL("Snail", ChatColor.DARK_AQUA, "kits.snail", new ItemStack(Material.SOUL_SAND), SnailKit.class),
     ANCHOR("Anchor", ChatColor.RED, "kits.anchor", new ItemStack(Material.ANVIL), AnchorKit.class),
-    MAGMA("Magma", ChatColor.GOLD, "kits.magma", new ItemStack(Material.MAGMA_CREAM), MagmaKit.class);
+    MAGMA("Magma", ChatColor.GOLD, "kits.magma", new ItemStack(Material.MAGMA_CREAM), MagmaKit.class),
+    VIPER("Viper", ChatColor.DARK_GREEN, "kits.viper", new ItemStack(Material.SPIDER_EYE), ViperKit.class),
+    MONK("Monk", ChatColor.YELLOW, "kits.monk", new ItemStack(Material.BLAZE_ROD), MonkKit.class),
+    BOXER("Boxer", ChatColor.YELLOW, "kits.boxer", new ItemStack(Material.STONE_SWORD), BoxerKit.class);
 
     private final String name;
     private final ChatColor color;

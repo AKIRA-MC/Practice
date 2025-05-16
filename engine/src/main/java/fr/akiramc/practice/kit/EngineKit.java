@@ -9,6 +9,7 @@ import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -35,6 +36,7 @@ public class EngineKit implements Kit {
     private boolean canBeFFA = true;
     private boolean noHunger = false;
     private boolean showHealth = false;
+    private boolean obsidianKill = false;
     private ItemStack[] items = new ItemStack[36];
     private ItemStack[] armor = new ItemStack[4];
 
@@ -43,6 +45,8 @@ public class EngineKit implements Kit {
     private final Map<Material, Double> customDamages = new HashMap<>();
 
     private final List<MatchKit> kits = new ArrayList<>();
+
+    private List<PotionEffect> potionEffects = new ArrayList<>();
 
     public EngineKit() {
         this.practiceEngine = PracticeEngine.getInstance();

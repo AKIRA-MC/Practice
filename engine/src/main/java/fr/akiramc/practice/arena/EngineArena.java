@@ -28,6 +28,7 @@ public class EngineArena implements Arena {
     private String schematicName;
 
     private boolean glassBorders = false;
+    private boolean automaticPositions = false;
 
     private Location corner1;
     private Location corner2;
@@ -63,7 +64,7 @@ public class EngineArena implements Arena {
 
     @Override
     public boolean isValid() {
-        return spawn1 != null && spawn2 != null && schematicName != null && pasteLocation != null;
+        return ((spawn1 != null && spawn2 != null) || automaticPositions) && schematicName != null && pasteLocation != null;
     }
 
     public List<EngineArenaPosition> getArenaPositions() {

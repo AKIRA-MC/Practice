@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match.kits;
 
+import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatchPlayer;
@@ -9,10 +10,12 @@ import lombok.Getter;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
 
 @Getter
@@ -30,6 +33,41 @@ public class AbstractMatchKit implements Listener {
         this.kit = kit;
 
         Bukkit.getPluginManager().registerEvents(this, practiceEngine);
+    }
+
+    @EventHandler
+    public void onTick(ServerTickEvent event) {
+        Iterator<Map.Entry<MatchPlayer, Long>> iterator = latestActivation.entrySet().iterator();
+
+        while (iterator.hasNext()) {
+            Map.Entry<MatchPlayer, Long> entry = iterator.next();
+            MatchPlayer matchPlayer = entry.getKey();
+            long lastActivation = entry.getValue();
+
+            if (matchPlayer.getMatch().isFinished()) {
+                iterator.remove();
+                continue;
+            }
+
+            long timeLeft = (lastActivation + (getCooldownAmount() * 1000L)) - System.currentTimeMillis();
+            if (timeLeft < -1_000) {
+                iterator.remove();
+                continue;
+            }
+
+            int secondsLeft = Math.toIntExact(timeLeft / 1000);
+            float millisecondsLeft = timeLeft % 1000;
+
+            Player player = matchPlayer.getPlayer();
+            if (player != null) {
+                if (secondsLeft >= 0) {
+                    player.setLevel(secondsLeft);
+                }
+                if (millisecondsLeft >= 0) {
+                    player.setExp(millisecondsLeft / 1000);
+                }
+            }
+        }
     }
 
     public int getCooldownAmount() {
@@ -92,7 +130,7 @@ public class AbstractMatchKit implements Listener {
         return matchPlayer != null && matchPlayer.getSelectedKit() == kit;
     }
 
-    private String formatTime(long timeLeft) {
+    protected String formatTime(long timeLeft) {
         long seconds = timeLeft / 1000;
         long tenthsOfSecond = (timeLeft % 1000) / 100; // Just get the first digit of milliseconds
 

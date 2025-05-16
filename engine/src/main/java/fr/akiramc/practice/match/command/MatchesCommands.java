@@ -1,6 +1,7 @@
 package fr.akiramc.practice.match.command;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.command.EngineCommandHandler;
 import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.util.chat.CC;
@@ -11,8 +12,8 @@ import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.match.menu.MatchHistoryMenu;
 import fr.akiramc.practice.match.menu.MatchOverviewMenu;
 import fr.akiramc.shared.API;
-import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.entity.Player;
 
@@ -26,12 +27,16 @@ public class MatchesCommands {
     @Command(names = "matchups")
     public void matchUps(Player sender, @Param(name = "player1", completePlayers = true) String playerA,
                          @Param(name = "player2", completePlayers = true) String playerB,
-                         @Param(name = "kit", baseValue = "default", tabCompleteClass = Kit.class) String kitName) {
+                         @Param(name = "kit", baseValue = "default", tabCompleteClass = Kit.class) String kitName,
+                         @Param(name = "season", baseValue = "default", tabCompleteClass = PracticeSeason.class) String seasonName) {
         Kit kit = practiceEngine.getKitHandler().getKit(kitName);
-        if (!kitName.equals("default") && kit == null) {
+        if ((!kitName.equals("default") && !kitName.equalsIgnoreCase("global")) && kit == null) {
             sender.sendMessage(CC.prefix("§cLe kit §4" + kitName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
+
+        PracticeSeason season = (PracticeSeason) ((EngineCommandHandler) BukkitAPI.getCommandHandler()).getTypesMap().get(PracticeSeason.class)
+                .transform(sender, seasonName);
 
         UUID playerAUniqueId = API.getProfileHandler().getUniqueId(playerA);
         UUID playerBUniqueId = API.getProfileHandler().getUniqueId(playerB);
@@ -41,18 +46,22 @@ public class MatchesCommands {
         }
 
         API.getProfileHandler().loadProfile(playerAUniqueId, profile ->
-                BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(null, profile, kit, true, false, playerB)));
+                BukkitAPI.getMenuHandler().openMenu(sender, new MatchHistoryMenu(null, profile, kit, true, false, playerB, season)));
     }
 
     @Command(names = "compare", async = true)
     public void compareCommand(Player sender, @Param(name = "player1", completePlayers = true) String playerA,
                                @Param(name = "player2", completePlayers = true) String playerB,
-                               @Param(name = "kit", baseValue = "default", tabCompleteClass = Kit.class) String kitName) {
+                               @Param(name = "kit", baseValue = "default", tabCompleteClass = Kit.class) String kitName,
+                               @Param(name = "season", baseValue = "default", tabCompleteClass = PracticeSeason.class) String seasonName) {
         Kit kit = practiceEngine.getKitHandler().getKit(kitName);
-        if (!kitName.equals("default") && kit == null) {
+        if ((!kitName.equals("default") && !kitName.equalsIgnoreCase("global")) && kit == null) {
             sender.sendMessage(CC.prefix("§cLe kit §4" + kitName + " §cn'existe pas.", CC.AKIRA_PREFIX));
             return;
         }
+
+        PracticeSeason season = (PracticeSeason) ((EngineCommandHandler) BukkitAPI.getCommandHandler()).getTypesMap().get(PracticeSeason.class)
+                .transform(sender, seasonName);
 
         UUID playerAUniqueId = API.getProfileHandler().getUniqueId(playerA);
         UUID playerBUniqueId = API.getProfileHandler().getUniqueId(playerB);
@@ -65,14 +74,14 @@ public class MatchesCommands {
         Profile profileB = API.getProfileHandler().loadProfile(playerBUniqueId);
 
         MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
-        matchCollection.comparePlayers(playerAUniqueId, playerBUniqueId, kit).subscribe(integerIntegerPair -> {
-            boolean playerAWon = integerIntegerPair.getFirst() > integerIntegerPair.getSecond();
+        matchCollection.comparePlayers(playerAUniqueId, playerBUniqueId, kit, season).subscribe(pair -> {
+            boolean playerAWon = pair.getFirst() > pair.getSecond();
             String kitDisplay = kit == null ? "Global" : kit.getName();
             sender.sendMessage(CC.prefix("Comparaison des matchs en §6§l" + kitDisplay + "§f:", CC.AKIRA_PREFIX));
-            sender.sendMessage(CC.prefix(profileA.getRanks().getColor() + profileA.getName() + " §8[" +
-                    (playerAWon ? "§a" : "§c") + integerIntegerPair.getFirst() + "§8] §7- §8[" +
-                    (playerAWon ? "§c" : "§a") + integerIntegerPair.getSecond() + "§8] §f" +
-                    profileB.getRanks().getColor() + profileB.getName(), CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.prefix(API.getProfileHandler().getColor(profileA.getUniqueId()) + profileA.getName() + " §8[" +
+                    (playerAWon ? "§a" : "§c") + pair.getFirst() + "§8] §7- §8[" +
+                    (playerAWon ? "§c" : "§a") + pair.getSecond() + "§8] §f" +
+                    API.getProfileHandler().getColor(profileB.getUniqueId()) + profileB.getName(), CC.AKIRA_PREFIX));
         });
 
     }

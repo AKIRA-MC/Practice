@@ -95,8 +95,12 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 nametags.put(onlinePlayer.getName(), new BufferedNametag("-zz", "§7§o",
                         "", true, true, onlinePlayer.getName()));
             } else {
-                String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() ? profile.getDisplayPrefix().substring(0, 2) :
-                        profile.getDisplayPrefix() + (profile.getDisplayRank().isSpaceAfterPrefix() ? " " : "");
+                String nameColor = onlinePracticeProfile.getNameColor().toString();
+                String rankColor = rank.getName().substring(0, 2);
+                String nameWithoutColor = rank.getName().substring(2);
+                String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() ?
+                        profile.getDisguise().isDisguised() ? "§7" :  nameColor:
+                        (profile.getDisplayRank().isSpaceAfterPrefix() ? rankColor + "[" + nameWithoutColor + "] " + nameColor : "§7");
 
                 nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +
                         alphabetRank.get(rank) + prefixFormatted, "", false, true,

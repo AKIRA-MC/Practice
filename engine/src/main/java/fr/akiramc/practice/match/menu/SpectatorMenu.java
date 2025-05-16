@@ -11,6 +11,7 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -19,10 +20,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @RequiredArgsConstructor
 public class SpectatorMenu extends PaginatedMenu {
@@ -182,6 +180,7 @@ public class SpectatorMenu extends PaginatedMenu {
         public ItemStack getItem(Player player) {
             String type = match.isRanked() ? "§cRanked" : "§aUnranked";
             ItemBuilder itemBuilder = new ItemBuilder(match.getKit().getIconStack(player)).setName("§6§l" + match.getKit().getName()).hideItemFlags();
+            long currentTime = System.currentTimeMillis();
             List<String> lore = new ArrayList<>(List.of(
                     " ",
                     "§6┃ §f§lInformations:",

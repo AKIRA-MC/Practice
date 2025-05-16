@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match.kits.impl;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.kits.AbstractMatchKit;
@@ -25,7 +26,7 @@ public class NinjaKit extends AbstractMatchKit {
 
     @Override
     public int getCooldownAmount() {
-        return 8;
+        return 10;
     }
 
     @EventHandler
@@ -68,8 +69,8 @@ public class NinjaKit extends AbstractMatchKit {
         }
 
         if (gotHitLately(matchPlayer)) {
-            long timeLeft = (latestDamage.get(matchPlayer) + 1_500) - System.currentTimeMillis();
-            sendCooldownMessage(player, timeLeft);
+            long timeLeft = (latestDamage.get(matchPlayer) + 1_700) - System.currentTimeMillis();
+            player.sendMessage(CC.prefix("§cTu as pris un dégât ! Tu peux Ninja dans §4" + formatTime(timeLeft) + "s§c.", PREFIX));
             return;
         }
 
@@ -78,7 +79,7 @@ public class NinjaKit extends AbstractMatchKit {
     }
 
     private boolean gotHitLately(MatchPlayer matchPlayer) {
-        return latestDamage.containsKey(matchPlayer) && System.currentTimeMillis() - latestDamage.get(matchPlayer) < 1_000;
+        return latestDamage.containsKey(matchPlayer) && System.currentTimeMillis() - latestDamage.get(matchPlayer) < 1_700;
     }
 
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGHEST)

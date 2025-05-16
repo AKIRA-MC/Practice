@@ -3,7 +3,6 @@ package fr.akiramc.practice.party.command;
 import fr.akiramc.bukkit.command.annotations.MainCommand;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.command.annotations.SubCommand;
-import fr.akiramc.bukkit.command.help.HelpCommand;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.party.*;
@@ -90,7 +89,7 @@ public class PartyCommand {
         practiceProfile.getParty().addInvite(target.getUniqueId());
 
         Profile leaderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
-        TextComponent textComponent = new TextComponent(CC.prefix(leaderProfile.getDisplayPrefix().substring(0, 2) + leaderProfile.getDisplayName() +
+        TextComponent textComponent = new TextComponent(CC.prefix(practiceProfile.getNameColor().toString() + leaderProfile.getDisplayName() +
                 " §fvous a invité dans sa §dparty§f. §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
         textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/party join " + sender.getName()));
         target.spigot().sendMessage(textComponent);

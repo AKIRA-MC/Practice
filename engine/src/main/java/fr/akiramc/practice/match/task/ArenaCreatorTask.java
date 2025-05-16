@@ -52,7 +52,7 @@ public class ArenaCreatorTask implements Runnable{
             }
         }
 
-        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 50, TimeUnit.MILLISECONDS);
+        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -98,14 +98,16 @@ public class ArenaCreatorTask implements Runnable{
             newPosition.getCorner2().setWorld(world);
         }
 
-        newPosition.setSpawn1(arena.getSpawn1().clone().add(xDiff, 0, zDiff));
-        newPosition.getSpawn1().setWorld(world);
+        if (!arena.isAutomaticPositions()) {
+            newPosition.setSpawn1(arena.getSpawn1().clone().add(xDiff, 0, zDiff));
+            newPosition.getSpawn1().setWorld(world);
 
-        newPosition.setSpawn2(arena.getSpawn2().clone().add(xDiff, 0, zDiff));
-        newPosition.getSpawn2().setWorld(world);
+            newPosition.setSpawn2(arena.getSpawn2().clone().add(xDiff, 0, zDiff));
+            newPosition.getSpawn2().setWorld(world);
 
-        newPosition.setCenter(arena.getCenter().clone().add(xDiff, 0, zDiff));
-        newPosition.getCenter().setWorld(world);
+            newPosition.setCenter(arena.getCenter().clone().add(xDiff, 0, zDiff));
+            newPosition.getCenter().setWorld(world);
+        }
 
         newPosition.setPasteLocation(location);
 
@@ -121,6 +123,20 @@ public class ArenaCreatorTask implements Runnable{
             public Schematic.BlockInfo onPaste(Location loc, Schematic.BlockInfo info) {
                 if (info.material == Material.STONE && info.data != 0) {
                     info.data = 0;
+                }
+                if (arena.isAutomaticPositions()) {
+                    if (info.material == Material.EMERALD_BLOCK) {
+                        newPosition.setCenter(loc.clone().add(0.5, 0, 0.5));
+                        info.material = Material.AIR;
+                    }
+                    if (info.material == Material.GOLD_BLOCK) {
+                        newPosition.setSpawn1(loc.clone().add(0.5, 0, 0.5));
+                        info.material = Material.AIR;
+                    }
+                    if (info.material == Material.DIAMOND_BLOCK) {
+                        newPosition.setSpawn2(loc.clone().add(0.5, 0, 0.5));
+                        info.material = Material.AIR;
+                    }
                 }
                 return info;
             }

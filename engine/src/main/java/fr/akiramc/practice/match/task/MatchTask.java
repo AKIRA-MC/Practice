@@ -11,6 +11,7 @@ import fr.akiramc.practice.kit.menu.EditKitMenu;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
+import fr.akiramc.practice.match.MatchTeam;
 import fr.akiramc.practice.match.kits.menu.MatchBanKitMenu;
 import fr.akiramc.practice.match.kits.menu.MatchPickKitMenu;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -25,6 +26,7 @@ import org.bukkit.Sound;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.Arrays;
@@ -122,15 +124,33 @@ public class MatchTask extends BukkitRunnable {
         }
 
         player.getInventory().setArmorContents(match.getKit().getArmor());
-        player.teleport(toTeleport);
+        if (match.getArena().isAutomaticPositions()) {
+            makeLookAtLocation(toTeleport, match.getPosition().getCenter());
+        }
+        player.teleport(toTeleport.clone().add(0, 0.5, 0));
         player.setGameMode(GameMode.SURVIVAL);
 
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-            SitUtil.sit(player, true);
+            if (!match.isFFA()) {
+                SitUtil.sit(player, true);
+                for (PotionEffect potionEffect : match.getKit().getPotionEffects()) {
+                    player.addPotionEffect(potionEffect);
+                }
+            }
             player.updateInventory();
         }, 2L);
 
         profile.setMatch(match);
+    }
+
+    public void makeLookAtLocation(Location toChange, Location target) {
+        double deltaX = target.getX() - toChange.getX();
+        double deltaZ = target.getZ() - toChange.getZ();
+
+        double yaw = Math.toDegrees(Math.atan2(deltaZ, deltaX)) - 90;
+
+        toChange.setYaw((float) yaw);
+        toChange.setPitch(0);
     }
 
     public ItemStack editAttackDamageAttribute(ItemStack sword, double damage) {
@@ -186,8 +206,16 @@ public class MatchTask extends BukkitRunnable {
 
                         if (!match.isSelectedBans()) {
                             player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 2f);
-                            player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §cban§f.", CC.AKIRA_PREFIX));
-                            BukkitAPI.getMenuHandler().openMenu(player, new MatchBanKitMenu(match, (EngineMatchPlayer) matchPlayer));
+
+                            if (match.isFFA()) {
+                                match.setStartTimer(0);
+                            } else {
+                                MatchTeam team = match.getTeam(player.getUniqueId());
+                                if (team.getLeader() != null && team.getLeader().equals(matchPlayer)) {
+                                    player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §cban§f.", CC.AKIRA_PREFIX));
+                                    BukkitAPI.getMenuHandler().openMenu(player, new MatchBanKitMenu(match, (EngineMatchPlayer) matchPlayer));
+                                }
+                            }
                         }
                     }
 

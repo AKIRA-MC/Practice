@@ -10,6 +10,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
@@ -65,12 +66,12 @@ public class ScoutKit extends AbstractMatchKit {
                 return;
             }
 
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 20 * 20, 1, false, false));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 17 * 20 + 10, 1, false, false));
             usePower(matchPlayer);
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.LOWEST)
     public void onDeath(PlayerDeathEvent event) {
         Player player = event.getEntity();
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
@@ -80,7 +81,6 @@ public class ScoutKit extends AbstractMatchKit {
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) profile.getMatch().getMatchPlayer(profile.getUniqueId());
         if (matchPlayer != null && matchPlayer.getSelectedKit() == kit) {
-            ItemStack[] armor = player.getInventory().getArmorContents();
             ItemStack[] contents = player.getInventory().getContents();
             for (int i = 0; i < contents.length; i++) {
                 ItemStack content = contents[i];

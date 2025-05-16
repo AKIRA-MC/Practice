@@ -23,6 +23,7 @@ public class BestOfMatchMenu extends GlassMenu {
     private final PracticeProfile targetProfile;
     private final Arena arena;
     private final DuelArenaMenu duelArenaMenu;
+    private final boolean randomArena;
 
     @Override
     public String getTitle(Player player) {

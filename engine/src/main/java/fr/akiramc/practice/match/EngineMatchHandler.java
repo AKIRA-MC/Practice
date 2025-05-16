@@ -19,13 +19,13 @@ import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
 import fr.akiramc.practice.match.recalculation.EloRecalculation;
-import fr.akiramc.practice.match.task.ArenaCreatorTask;
 import fr.akiramc.practice.match.task.ArenaUpdaterTask;
 import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.Setter;
@@ -79,7 +79,7 @@ public class EngineMatchHandler implements MatchHandler {
         pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);
         pluginManager.registerEvents(new MatchDataListener(practiceEngine, this), practiceEngine);
 
-        PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this), PacketListenerPriority.LOWEST);
+        PacketEvents.getAPI().getEventManager().registerListener(new MatchListener(practiceEngine, this), PacketListenerPriority.MONITOR);
 
         this.eloRecalculationProcess = new EloRecalculation(practiceEngine);
 
@@ -127,6 +127,9 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public ItemStack getMatchOverviewItem(Player player, Match match) {
+        long currentTime = System.currentTimeMillis();
+        PracticeSeason season = Arrays.stream(PracticeSeason.values()).filter(practiceSeason -> practiceSeason.getStartDate() <= currentTime && practiceSeason.getEndDate() >= currentTime)
+                .findFirst().orElse(PracticeSeason.ONE);
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
                 "§6┃ §f§lInformations",
@@ -134,6 +137,7 @@ public class EngineMatchHandler implements MatchHandler {
                 " §6▪ §fKit: §e" + match.getKit().getName(),
                 " §6▪ §fArène: §e" + (match.getArena() == null ? "§cUnknown" : match.getArena().getFormattedName()),
                 " §6▪ §fDurée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
+                " §e▪ §fSaison: §e" + season.getName(),
                 " ",
                 "§2┃ §a§lGagnant"
         ));
@@ -285,13 +289,10 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public int getEloChanges(int winnerElo, int loserElo) {
-        int k = 36;
+        int k = 31;
         double expectedOutcome = 1.0 / (1 + Math.pow(10, (double) (loserElo - winnerElo) / 400));
         int changes = (int) Math.round(k * (1 - expectedOutcome));
 
-        if (changes >= 31) {
-            changes = 31;
-        }
         return changes == 0 ? 1 : changes;
     }
 }

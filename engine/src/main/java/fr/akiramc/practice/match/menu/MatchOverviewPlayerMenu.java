@@ -15,10 +15,13 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.SkullType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -28,11 +31,36 @@ import java.util.*;
 
 @RequiredArgsConstructor
 public class MatchOverviewPlayerMenu extends Menu {
+    public static final Map<EntityDamageEvent.DamageCause, Pair<String, ChatColor>> DAMAGE_CAUSE_MAP = new HashMap<>() {{
+        put(EntityDamageEvent.DamageCause.BLOCK_EXPLOSION, Pair.of("Explosion", ChatColor.RED));
+        put(EntityDamageEvent.DamageCause.CONTACT, Pair.of("Cactus", ChatColor.GREEN));
+        put(EntityDamageEvent.DamageCause.CUSTOM, Pair.of("Custom", ChatColor.LIGHT_PURPLE));
+        put(EntityDamageEvent.DamageCause.DROWNING, Pair.of("Drowning", ChatColor.BLUE));
+        put(EntityDamageEvent.DamageCause.ENTITY_ATTACK, Pair.of("Player", ChatColor.RED));
+        put(EntityDamageEvent.DamageCause.ENTITY_EXPLOSION, Pair.of("Explosion", ChatColor.RED));
+        put(EntityDamageEvent.DamageCause.FALL, Pair.of("Fall", ChatColor.WHITE));
+        put(EntityDamageEvent.DamageCause.FALLING_BLOCK, Pair.of("Falling Block", ChatColor.YELLOW));
+        put(EntityDamageEvent.DamageCause.FIRE, Pair.of("Fire", ChatColor.YELLOW));
+        put(EntityDamageEvent.DamageCause.FIRE_TICK, Pair.of("Fire Tick", ChatColor.YELLOW));
+        put(EntityDamageEvent.DamageCause.LAVA, Pair.of("Lava", ChatColor.GOLD));
+        put(EntityDamageEvent.DamageCause.LIGHTNING, Pair.of("Lightning", ChatColor.YELLOW));
+        put(EntityDamageEvent.DamageCause.MAGIC, Pair.of("Magic", ChatColor.AQUA));
+        put(EntityDamageEvent.DamageCause.MELTING, Pair.of("Melting", ChatColor.AQUA));
+        put(EntityDamageEvent.DamageCause.POISON, Pair.of("Poison", ChatColor.DARK_GREEN));
+        put(EntityDamageEvent.DamageCause.PROJECTILE, Pair.of("Projectile", ChatColor.GRAY));
+        put(EntityDamageEvent.DamageCause.STARVATION, Pair.of("Starvation", ChatColor.DARK_PURPLE));
+        put(EntityDamageEvent.DamageCause.SUFFOCATION, Pair.of("Suffocation", ChatColor.DARK_GRAY));
+        put(EntityDamageEvent.DamageCause.THORNS, Pair.of("Thorns", ChatColor.DARK_GREEN));
+        put(EntityDamageEvent.DamageCause.VOID, Pair.of("Void", ChatColor.BLACK));
+        put(EntityDamageEvent.DamageCause.WITHER, Pair.of("Wither", ChatColor.DARK_GRAY));
+    }};
     public static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("0.0");
 
     private final Match match;
     private final MatchPlayer matchPlayer;
     private final Menu oldMenu;
+
+    private boolean details = false;
 
     @Override
     public String getTitle(Player player) {
@@ -169,10 +197,46 @@ public class MatchOverviewPlayerMenu extends Menu {
                 lore.add(" §c▪ §fPotions: §c" + matchPlayer.getLeftPotions());
             }
 
+            if (details) {
+                EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                List<EntityDamageEvent.DamageCause> sortedDamageCauses = engineMatchPlayer.getDamageCauses().keySet().stream()
+                        .sorted((cause1, cause2) -> {
+                            double damage1 = engineMatchPlayer.getDamageCauses().get(cause1);
+                            double damage2 = engineMatchPlayer.getDamageCauses().get(cause2);
+                            return Double.compare(damage2, damage1);
+                        }).toList();
+
+                lore.add(" ");
+                lore.add("§4▎ §f§lDégâts reçus par type");
+                for (EntityDamageEvent.DamageCause sortedDamageCause : sortedDamageCauses) {
+                    double damage = engineMatchPlayer.getDamageCauses().get(sortedDamageCause);
+                    Pair<String, ChatColor> itemStackPair = DAMAGE_CAUSE_MAP.get(sortedDamageCause);
+
+                    String name = itemStackPair.getLeft();
+                    ChatColor color = itemStackPair.getRight();
+                    String damageString = DECIMAL_FORMAT.format(damage);
+
+                    lore.add(" " + color + "▪ §f" + name + ": §c" + damageString + "§4❤");
+                }
+            }
+
+            lore.add(" ");
+            lore.add("§6§l» §eClique pour " + (details ? "désactiver" : "activer") + " les dégâts");
+
             Material material = matchPlayer.getPotionAccuracy() == -1 ? Material.MUSHROOM_SOUP : Material.POTION;
             byte data = matchPlayer.getPotionAccuracy() == -1 ? (byte) 0 : (byte) 16389;
             return new ItemBuilder(material).setDurability(data).setName("§c§lInformations").hideItemFlags()
                     .setAmount(matchPlayer.getLeftPotions() > 0 ? matchPlayer.getLeftPotions() : 1).setLore(lore).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            details = !details;
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
         }
     }
 

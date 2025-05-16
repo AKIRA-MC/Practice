@@ -19,6 +19,7 @@ import fr.akiramc.practice.utils.typeadapters.PotionEffectTypeAdapter;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import kotlin.Pair;
 import org.bson.Document;
 import org.bson.conversions.Bson;
@@ -56,9 +57,13 @@ public class MatchCollection extends MongoCollection {
                 .map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineMatch.class));
     }
 
-    public Mono<Long> countMatches(Profile profile, @Nullable Kit kit, boolean ranked, @Nullable String playerSearch) {
+    public Mono<Long> countMatches(Profile profile, @Nullable Kit kit, boolean ranked, @Nullable String playerSearch, PracticeSeason season) {
         String uniqueId = profile.getUniqueId().toString();
         Bson query = Filters.and(
+                (season != null ? Filters.and(
+                        Filters.gte("startTime", season.getStartDate()),
+                        Filters.lte("startTime", season.getEndDate())
+                ) : Filters.empty()),
                 Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
@@ -74,9 +79,13 @@ public class MatchCollection extends MongoCollection {
         return Mono.from(collection.countDocuments(query));
     }
 
-    public Flux<EngineMatch> findMatches(Profile profile, @Nullable Kit kit, boolean ranked, @Nullable String playerSearch, boolean reversed, int limit, int skip) {
+    public Flux<EngineMatch> findMatches(Profile profile, @Nullable Kit kit, boolean ranked, @Nullable String playerSearch, boolean reversed, int limit, int skip, PracticeSeason season) {
         String uniqueId = profile.getUniqueId().toString();
         Bson query = Filters.and(
+                (season != null ? Filters.and(
+                        Filters.gte("startTime", season.getStartDate()),
+                        Filters.lte("startTime", season.getEndDate())
+                ) : Filters.empty()),
                 Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
@@ -93,8 +102,12 @@ public class MatchCollection extends MongoCollection {
                 .map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineMatch.class));
     }
 
-    public Mono<Pair<Integer, Integer>> comparePlayers(UUID playerA, UUID playerB, @Nullable Kit kit) {
+    public Mono<Pair<Integer, Integer>> comparePlayers(UUID playerA, UUID playerB, @Nullable Kit kit, PracticeSeason season) {
         Bson query = Filters.and(
+                (season != null ? Filters.and(
+                        Filters.gte("startTime", season.getStartDate()),
+                        Filters.lte("startTime", season.getEndDate())
+                ) : Filters.empty()),
                 Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerA.toString())),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerA.toString()))
@@ -131,16 +144,16 @@ public class MatchCollection extends MongoCollection {
 
                 // Determine playerA's isDead status
                 if (playerAInTeamA) {
-                    playerADead = teamAPlayers.get(0).getBoolean("isDead");
+                    playerADead = teamAPlayers.getFirst().getBoolean("isDead");
                 } else if (playerAInTeamB) {
-                    playerADead = teamBPlayers.get(0).getBoolean("isDead");
+                    playerADead = teamBPlayers.getFirst().getBoolean("isDead");
                 }
 
                 // Determine playerB's isDead status
                 if (playerBInTeamA) {
-                    playerBDead = teamAPlayers.get(0).getBoolean("isDead");
+                    playerBDead = teamAPlayers.getFirst().getBoolean("isDead");
                 } else if (playerBInTeamB) {
-                    playerBDead = teamBPlayers.get(0).getBoolean("isDead");
+                    playerBDead = teamBPlayers.getFirst().getBoolean("isDead");
                 }
 
                 // Determine who won

@@ -47,10 +47,16 @@ public class PartyInfoPracticeItem implements PracticeItem {
         StringBuilder members = new StringBuilder();
         for (PartyMember member : party.getMembers()) {
             if (member.isLeader()) {
-                members.append("§a").append(member.getName()).append("§7, ");
+                members.append("§a").append(member.getName());
+                break;
+            }
+        }
+
+        for (PartyMember member : party.getMembers()) {
+            if (member.isLeader()) {
                 continue;
             }
-            members.append(member.getName()).append("§7, ");
+            members.append("§7, ").append(member.getName());
         }
 
         player.sendMessage("  §7■ §eMembres §7(§e" + party.getMembers().size() + "§7): §f" + members);

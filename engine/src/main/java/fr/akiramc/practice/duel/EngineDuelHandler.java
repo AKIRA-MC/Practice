@@ -28,9 +28,9 @@ public class EngineDuelHandler implements DuelHandler {
     }
 
     @Override
-    public void sendDuelRequest(Player player, Player target, Kit kit, Arena arena, int bestOf) {
+    public void sendDuelRequest(Player player, Player target, Kit kit, Arena arena, int bestOf, boolean randomArena) {
         EngineDuelRequest duelRequest = new EngineDuelRequest(practiceEngine, player.getUniqueId(), target.getUniqueId(),
-                (EngineArena) arena, (EngineKit) kit, bestOf);
+                (EngineArena) arena, (EngineKit) kit, bestOf, randomArena);
         duelRequest.send(player, target);
     }
 

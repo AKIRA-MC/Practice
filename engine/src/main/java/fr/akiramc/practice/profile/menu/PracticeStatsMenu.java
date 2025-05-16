@@ -160,7 +160,7 @@ public class PracticeStatsMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             API.getProfileHandler().loadProfile(profileData.getUniqueId(), profile -> BukkitAPI.getMenuHandler().openMenu(player,
-                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, null, true, true, null)));
+                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, null, true, true, null, season)));
         }
     }
 
@@ -206,7 +206,7 @@ public class PracticeStatsMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             API.getProfileHandler().loadProfile(profileData.getUniqueId(), profile -> BukkitAPI.getMenuHandler().openMenu(player,
-                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, kit, true, true, null)));
+                    new MatchHistoryMenu(PracticeStatsMenu.this, profile, kit, true, true, null, season)));
         }
     }
 }
