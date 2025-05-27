@@ -33,15 +33,16 @@ public class PracticeTabAdapter implements TabAdapter {
         EloRank eloRank = EloRank.getRank(profile.getGlobalElo());
         EloRank highest = EloRank.getRank(profile.getHighestGlobalElo());
         entries.add(new TabEntry(0, 2, "§6Global"));
-        entries.add(new TabEntry(1, 2, eloRank.getColor().toString() + profile.getGlobalElo() + " §8(" + highest.getColor().toString() +
-                profile.getHighestGlobalElo() + "§8)"));
+        String peakElo = profile.getSettings().isDisabledPeakEloInTabElo() ? " §8(§7" + highest.getColor().toString() +
+                profile.getHighestGlobalElo() + "§8)" : "";
+        entries.add(new TabEntry(1, 2, eloRank.getColor().toString() + profile.getGlobalElo() + peakElo));
         entries.add(new TabEntry(2, 2, eloRank.getFullName()));
 
         int y = 4;
         for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (kit.isRanked()) {
                 PracticeStatisticData statistics = profile.getStatistics(kit);
-                entries.addAll(getTabEntry(kit, statistics, y));
+                entries.addAll(getTabEntry(profile, kit, statistics, y));
                 y++;
             }
         }
@@ -50,7 +51,7 @@ public class PracticeTabAdapter implements TabAdapter {
         for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
             if (!kit.isRanked()) {
                 PracticeStatisticData statistics = profile.getStatistics(kit);
-                entries.addAll(getTabEntry(kit, statistics, y));
+                entries.addAll(getTabEntry(profile, kit, statistics, y));
                 y++;
             }
         }
@@ -58,13 +59,14 @@ public class PracticeTabAdapter implements TabAdapter {
         return entries;
     }
 
-    private List<TabEntry> getTabEntry(Kit kit, PracticeStatisticData data, int y) {
+    private List<TabEntry> getTabEntry(ProfileData profileData, Kit kit, PracticeStatisticData data, int y) {
         EloRank eloRank = EloRank.getRank(data.getElo());
         EloRank highest = EloRank.getRank(data.getHighestElo());
         List<TabEntry> entries = new ArrayList<>();
         entries.add(new TabEntry(0, y, "§6" + kit.getName()));
-        entries.add(new TabEntry(1, y, eloRank.getColor().toString() + data.getElo() + " §8(" + highest.getColor().toString() +
-                data.getHighestElo() + "§8)"));
+        String peakElo = profileData.getSettings().isDisabledPeakEloInTabElo() ? " §8(§7" + highest.getColor().toString() +
+                data.getHighestElo() + "§8)" : "";
+        entries.add(new TabEntry(1, y, eloRank.getColor().toString() + data.getElo() + peakElo));
         entries.add(new TabEntry(2, y, eloRank.getFullName()));
         return entries;
     }

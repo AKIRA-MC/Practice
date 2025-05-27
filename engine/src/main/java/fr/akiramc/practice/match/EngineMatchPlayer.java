@@ -69,7 +69,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     private ItemStack[] deathArmor = new ItemStack[4];
     private List<PotionEffect> potionEffects = new ArrayList<>();
 
-    private final Map<EntityDamageEvent.DamageCause, Double> damageCauses = new HashMap<>();
+    private Map<EntityDamageEvent.DamageCause, Double> damageCauses = new HashMap<>();
 
     public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team) {
         this.practiceEngine = practiceEngine;
@@ -114,8 +114,9 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         output.writeLong(uniqueId.getMostSignificantBits());
         output.writeLong(uniqueId.getLeastSignificantBits());
 
-        output.writeInt(bannedKit == null ? -1 : bannedKit.ordinal());
-        output.writeInt(selectedKit == null ? -1 : selectedKit.ordinal());
+        ObjectDataHelper.writeString(output, bannedKit == null ? "null" : bannedKit.name());
+        ObjectDataHelper.writeString(output, selectedKit == null ? "null" : selectedKit.name());
+
         output.writeInt(hits);
         output.writeInt(blockedHits);
         output.writeInt(criticalHits);
@@ -149,10 +150,14 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             output.writeInt(potionEffect.getAmplifier());
         }
 
-        output.writeInt(damageCauses.size());
-        for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : damageCauses.entrySet()) {
-            output.writeInt(entry.getKey().ordinal());
-            output.writeDouble(entry.getValue());
+        if (damageCauses == null) {
+            output.writeInt(0);
+        } else {
+            output.writeInt(damageCauses.size());
+            for (Map.Entry<EntityDamageEvent.DamageCause, Double> entry : damageCauses.entrySet()) {
+                output.writeInt(entry.getKey().ordinal());
+                output.writeDouble(entry.getValue());
+            }
         }
     }
 
@@ -161,11 +166,11 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.name = ObjectDataHelper.readString(input);
         this.uniqueId = new UUID(input.readLong(), input.readLong());
 
-        int bannedKitOrdinal = input.readInt();
-        this.bannedKit = bannedKitOrdinal == -1 ? null : MatchKit.values()[bannedKitOrdinal];
+        String bannedKitName = input.readString();
+        this.bannedKit = bannedKitName == null || bannedKitName.equals("null") ? null : MatchKit.valueOf(bannedKitName);
 
-        int selectedKitOrdinal = input.readInt();
-        this.selectedKit = selectedKitOrdinal == -1 ? null : MatchKit.values()[selectedKitOrdinal];
+        String selectedKitName = input.readString();
+        this.selectedKit = selectedKitName == null || selectedKitName.equals("null") ? null : MatchKit.valueOf(selectedKitName);
 
         this.hits = input.readInt();
         this.blockedHits = input.readInt();
@@ -264,6 +269,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
                 if (match.isFinished()) {
                     practiceProfile.teleportToSpawn();
                     practiceProfile.refreshInventory();
+                    practiceProfile.refreshLobbyVisibility();
                 } else {
                     match.addSpectator(practiceProfile);
                 }

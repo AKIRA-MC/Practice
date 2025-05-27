@@ -39,6 +39,7 @@ import org.bukkit.potion.PotionEffectType;
 import java.io.IOException;
 import java.text.DecimalFormat;
 import java.util.*;
+import java.util.function.Function;
 
 @Getter
 @Setter
@@ -48,10 +49,11 @@ public class EngineMatch implements Match, DataSerializable {
     private transient PracticeEngine practiceEngine;
 
     @SerializedName("_id")
-    private UUID uniqueId = UUID.randomUUID();
+    private String id = "";
 
     private EngineKit kit;
     private EngineArena arena;
+    private boolean randomKit = false;
 
     private transient MatchTask matchTask;
 
@@ -79,6 +81,7 @@ public class EngineMatch implements Match, DataSerializable {
     private transient Replay replay;
 
     private int duration = 0;
+    private int startDuration = 0;
     private long startTime = System.currentTimeMillis();
 
     private boolean nullified = false;
@@ -116,7 +119,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.ranked = ranked;
         this.isFFA = isFFA;
         this.matchTask = new MatchTask(practiceEngine, this);
-        this.replay = new Replay(getUniqueId(), this);
+        this.replay = new Replay(getId(), this);
         this.replayTask = new ReplayTask(practiceEngine, this, replay);
         this.bestOf = bestOf;
         this.randomArena = randomArena;
@@ -128,11 +131,11 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
-        output.writeLong(uniqueId.getMostSignificantBits());
-        output.writeLong(uniqueId.getLeastSignificantBits());
+        ObjectDataHelper.writeString(output, id);
 
         ObjectDataHelper.writeString(output, kit.getName(false));
         ObjectDataHelper.writeString(output, arena == null ? "$unknown" : arena.getName());
+        output.writeBoolean(randomKit);
 
         teamA.writeData(output);
         teamB.writeData(output);
@@ -142,7 +145,9 @@ public class EngineMatch implements Match, DataSerializable {
         output.writeBoolean(isFFA);
 
         output.writeInt(duration);
+        output.writeInt(startDuration);
         output.writeLong(startTime);
+        output.writeBoolean(specialKits);
 
         output.writeBoolean(nullified);
         output.writeLong(manualNullified == null ? 0 : manualNullified.getMostSignificantBits());
@@ -153,7 +158,7 @@ public class EngineMatch implements Match, DataSerializable {
 
     @Override
     public void readData(ObjectDataInput input) throws IOException {
-        this.uniqueId = new UUID(input.readLong(), input.readLong());
+        this.id = ObjectDataHelper.readString(input);
 
         this.kit = practiceEngine.getKitHandler().getKit(ObjectDataHelper.readString(input));
         String arenaName = ObjectDataHelper.readString(input);
@@ -162,6 +167,7 @@ public class EngineMatch implements Match, DataSerializable {
         } else {
             this.arena = practiceEngine.getArenaHandler().getArena(arenaName);
         }
+        this.randomKit = input.readBoolean();
 
         this.teamA = new EngineMatchTeam(practiceEngine, this);
         this.teamA.readData(input);
@@ -174,7 +180,9 @@ public class EngineMatch implements Match, DataSerializable {
         this.isFFA = input.readBoolean();
 
         this.duration = input.readInt();
+        this.startDuration = input.readInt();
         this.startTime = input.readLong();
+        this.specialKits = input.readBoolean();
 
         this.nullified = input.readBoolean();
         this.manualNullified = new UUID(input.readLong(), input.readLong());
@@ -229,44 +237,15 @@ public class EngineMatch implements Match, DataSerializable {
         EngineMatchTeam teamA = getTeamA();
         EngineMatchTeam teamB = getTeamB();
 
-        String teamAMessage;
-        String teamBMessage;
-        if (isFFA) {
-            String defaultMessage = "Le match FFA sur l'arène §e" + arena.getFormattedName() + "§f a débuté.";
-            teamAMessage = defaultMessage;
-            teamBMessage = defaultMessage;
-        } else {
-            MatchPlayer leaderAPlayer = teamA.getLeader();
-            MatchPlayer leaderBPlayer = teamB.getLeader();
-            Profile leaderA = API.getProfileHandler().getProfile(leaderAPlayer.getUniqueId());
-            Profile leaderB = API.getProfileHandler().getProfile(leaderBPlayer.getUniqueId());
-            ProfileData leaderAData = practiceEngine.getProfileHandler().loadProfileData(leaderAPlayer.getUniqueId());
-            ProfileData leaderBData = practiceEngine.getProfileHandler().loadProfileData(leaderBPlayer.getUniqueId());
-
-            String base = "Le match contre %s§f sur l'arène §e%s§f a débuté.";
-            teamAMessage = getStartMessage(teamB, leaderBPlayer, leaderB, leaderBData, base);
-            teamBMessage = getStartMessage(teamA, leaderAPlayer, leaderA, leaderAData, base);
-        }
-
-        setupTeam(teamA, teamAMessage);
-        setupTeam(teamB, teamBMessage);
+        setupTeam(teamA);
+        setupTeam(teamB);
     }
 
-    private String getStartMessage(EngineMatchTeam team, MatchPlayer leaderPlayer, Profile leader, ProfileData leaderData, String base) {
-        String teamAMessage;
-        String color = leader == null ? null : practiceEngine.getProfileHandler().getProfile(leader.getUniqueId()).getNameColor().toString();
-        String leaderBFormat = leader == null ? "§7" + leaderPlayer.getName() : color + leader.getDisplayName();
-        teamAMessage = String.format(
-                base,
-                team.getMatchPlayers().size() > 1 ? "l'équipe de " + leaderBFormat :
-                        leaderBFormat + (this.ranked ? " §favec un ranking de " + leaderData.getEloFormat(kit) : ""),
-                arena.getFormattedName()
-        );
-        return teamAMessage;
-    }
+    // The getStartMessage method has been removed as its functionality is now directly handled
+    // in the setupTeam method with proper translation keys for each scenario
 
-    private void setupTeam(EngineMatchTeam teamB, String teamBMessage) {
-        for (MatchPlayer matchPlayer : teamB.getMatchPlayers()) {
+    private void setupTeam(EngineMatchTeam team) {
+        for (MatchPlayer matchPlayer : team.getMatchPlayers()) {
             EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
             Player player = matchPlayer.getPlayer();
 
@@ -277,7 +256,40 @@ public class EngineMatch implements Match, DataSerializable {
                 } else {
                     MatchKit.values()[0].getKit().onStart(matchPlayer, player);
                 }
-                player.sendMessage(CC.prefix(teamBMessage, CC.AKIRA_PREFIX));
+
+                if (isFFA) {
+                    String arenaName = arena.getFormattedName();
+                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ffa_started",
+                            "Le match FFA sur l'arène §e{0}§f a débuté.", arenaName));
+                } else {
+                    // Use proper translation for duel messages
+                    MatchTeam opposingTeam = team.equals(teamA) ? teamB : teamA;
+                    MatchPlayer opposingLeader = opposingTeam.getLeader();
+                    Profile opposingProfile = API.getProfileHandler().getProfile(opposingLeader.getUniqueId());
+                    ProfileData opposingData = practiceEngine.getProfileHandler().loadProfileData(opposingLeader.getUniqueId());
+                    
+                    // Get the formatted name of the opposing team leader
+                    String color = opposingProfile == null ? null : practiceEngine.getProfileHandler().getProfile(opposingProfile.getUniqueId()).getNameColor().toString();
+                    String leaderFormat = opposingProfile == null ? "§7" + opposingLeader.getName() : color + opposingProfile.getDisplayName();
+                    
+                    if (opposingTeam.getMatchPlayers().size() > 1) {
+                        // Team message
+                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_team_duel_started",
+                                "Le match contre l'équipe de {0}§f sur l'arène §e{1}§f a débuté.", 
+                                leaderFormat, arena.getFormattedName()));
+                    } else if (ranked) {
+                        // Ranked solo duel
+                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_duel_started",
+                                "Le match contre {0}§f avec un ranking de {1} sur l'arène §e{2}§f a débuté.", 
+                                leaderFormat, opposingData.getEloFormat(kit), arena.getFormattedName()));
+                    } else {
+                        // Normal solo duel
+                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_duel_started",
+                                "Le match contre {0}§f sur l'arène §e{1}§f a débuté.", 
+                                leaderFormat, arena.getFormattedName()));
+                    }
+                }
+
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
 
                 for (MatchPlayer matchPlayer1 : matchPlayers) {
@@ -348,6 +360,8 @@ public class EngineMatch implements Match, DataSerializable {
 
                 if (!matchPlayer.isDead()) {
                     addSpectator(practiceProfile, true);
+                } else {
+                    practiceProfile.refreshLobbyVisibility();
                 }
             }
         }
@@ -434,13 +448,14 @@ public class EngineMatch implements Match, DataSerializable {
 
             if (isFFA) {
                 MatchPlayer winner = winningTeam.getAlivePlayers().getFirst();
-                this.broadcast(CC.prefix("§a" + winner.getName() + " §fa gagné le match.", CC.AKIRA_PREFIX));
+                // Using broadcast which will send to all players
+                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ffa_winner", "§a{0} §fa gagné le match.", winner.getName()));
 
                 this.getTeamA().removeMatchPlayer(winner);
                 this.getTeamB().addMatchPlayer(winner);
             } else if (party) {
-                this.broadcast(CC.prefix("L'équipe de §a" + winningTeam.getName() + " §fa gagné le match contre l'équipe de §c" +
-                        (winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName()) + "§f.", CC.AKIRA_PREFIX));
+                String losingTeamName = winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName();
+                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_team_winner", "L'équipe de §a{0} §fa gagné le match contre l'équipe de §c{1}§f.", winningTeam.getName(), losingTeamName));
             } else {
                 PracticeStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
                 PracticeStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
@@ -448,23 +463,33 @@ public class EngineMatch implements Match, DataSerializable {
                         "(+" + eloChanges + ")" : "";
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
                         "(-" + eloChanges + ")" : "";
-                this.broadcast(CC.prefix("§a" + winningTeam.getLeader().getName() + winnerEloString + " §fa gagné le match contre §c" +
-                                (winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName()) + loserEloString + "§f.",
-                        CC.AKIRA_PREFIX));
+                String losingTeamLeader = winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName();
+                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_winner", "§a{0}{1} §fa gagné le match contre §c{2}{3}§f.",
+                        winningTeam.getLeader().getName(), winnerEloString, losingTeamLeader, loserEloString));
             }
 
-            practiceEngine.getMatchHandler().saveMatch(this);
-            practiceEngine.getReplayHandler().saveReplay(replay);
-            for (MatchPlayer matchPlayer : matchPlayers) {
-                profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
-                    profileData.setPlayTime(profileData.getPlayTime() + (this.duration * 1000L));
-                    profileHandler.saveProfileData(profileData);
+            practiceEngine.getMatchHandler().getCounterCollection().nextId().subscribe(id -> {
+                this.id = id;
+                replay.setId(id);
+
+                practiceEngine.getMatchHandler().saveMatch(this);
+                practiceEngine.getReplayHandler().saveReplay(replay);
+                for (MatchPlayer matchPlayer : matchPlayers) {
+                    profileHandler.loadProfileData(matchPlayer.getUniqueId(), profileData -> {
+                        profileData.setPlayTime(profileData.getPlayTime() + (this.duration * 1000L));
+                        profileHandler.saveProfileData(profileData);
+                    });
+                }
+
+                this.broadcastComponent(player -> {
+                    String summaryMessage = CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_summary_available", "Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]");
+                    TextComponent textComponent = new TextComponent(summaryMessage);
+                    // Note: Since TextComponents cannot be easily translated with player context in the broadcast method,
+                    // we keep this as is for now. A more comprehensive solution would be to modify the broadcast method.
+                    textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.id));
+                    return textComponent;
                 });
-            }
-
-            TextComponent textComponent = new TextComponent(CC.prefix("Un §erésumé§f du match est disponible. §e[§6≡ §eRésumé]", CC.AKIRA_PREFIX));
-            textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/match " + this.uniqueId.toString()));
-            this.broadcast(textComponent);
+            });
 
             bestOfLock:
             if (bestOf > 1) {
@@ -482,7 +507,7 @@ public class EngineMatch implements Match, DataSerializable {
                 String teamBColor = teamBWon ? "§6" : teamAWon ? "§7" : (winningTeam == teamB ? "§a" : "§c");
                 String teamADisplay = teamAColor + teamA.getName() + " §8[" + teamAColor + teamAScore + "§8]";
                 String teamBDisplay = "§8[" + teamBColor + teamBScore + "§8] " + teamBColor + teamB.getName();
-                this.broadcast(CC.prefix("§fScore : " + teamADisplay + " §7- " + teamBDisplay, CC.AKIRA_PREFIX));
+                this.broadcast(otherPlayer -> CC.translateOrDefault(CC.AKIRA_PREFIX, otherPlayer, "match_engine_match_score", "§fScore : {0} §7- {1}", teamADisplay, teamBDisplay));
 
                 if (teamAScore >= winsNeeded || teamBScore >= winsNeeded) {
                     break bestOfLock;
@@ -491,7 +516,13 @@ public class EngineMatch implements Match, DataSerializable {
                 Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
                     EngineArenaPosition arenaPosition = arena.getFreePosition();
                     if (arenaPosition == null) {
-                        this.broadcast(CC.prefix("§cIl n'y a plus de place dans cette arène, le best of ne peut pas continuer", CC.AKIRA_PREFIX));
+                        for (MatchPlayer matchPlayer : matchPlayers) {
+                            Player player = matchPlayer.getPlayer();
+                            if (player != null) {
+                                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_no_arena_space",
+                                        "§cIl n'y a plus de place dans cette arène, le best of ne peut pas continuer"));
+                            }
+                        }
                         return;
                     }
 
@@ -504,11 +535,17 @@ public class EngineMatch implements Match, DataSerializable {
                             .filter(matchPlayer -> matchPlayer.getProfile() != null && matchPlayer.getProfile().getPlayer() != null)
                             .toList();
                     if (teamAValidPlayers.isEmpty() || teamBValidPlayers.isEmpty()) {
-                        this.broadcast(CC.prefix("§cUn des deux équipes n'a plus de joueurs, le best of ne peut pas continuer", CC.AKIRA_PREFIX));
+                        for (MatchPlayer matchPlayer : matchPlayers) {
+                            Player player = matchPlayer.getPlayer();
+                            if (player != null) {
+                                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_no_players",
+                                        "§cUn des deux équipes n'a plus de joueurs, le best of ne peut pas continuer"));
+                            }
+                        }
                         return;
                     }
 
-                    EngineArena randomArena =  practiceEngine.getArenaHandler().getRandomArena(kit);
+                    EngineArena randomArena = practiceEngine.getArenaHandler().getRandomArena(kit);
                     EngineArenaPosition randomArenaPosition = randomArena.getFreePosition();
 
                     EngineMatch newMatch = new EngineMatch(practiceEngine, kit, randomArena, randomArenaPosition, ranked, isFFA, bestOf, this.randomArena);
@@ -545,11 +582,11 @@ public class EngineMatch implements Match, DataSerializable {
     }
 
     @Override
-    public void broadcast(String text) {
+    public void broadcast(Function<Player, String> consumer) {
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             Player player = matchPlayer.getPlayer();
             if (player != null) {
-                player.sendMessage(text);
+                player.sendMessage(consumer.apply(player));
             }
         }
 
@@ -560,18 +597,18 @@ public class EngineMatch implements Match, DataSerializable {
 
             Player player = spectator.getPlayer();
             if (player != null) {
-                player.sendMessage(text);
+                player.sendMessage(consumer.apply(player));
             }
         }
     }
 
     @Override
-    public void broadcast(TextComponent text) {
+    public void broadcastComponent(Function<Player, TextComponent> consumer) {
         List<UUID> alreadySent = new ArrayList<>();
         for (MatchPlayer matchPlayer : this.matchPlayers) {
             Player player = matchPlayer.getPlayer();
             if (player != null) {
-                player.spigot().sendMessage(text);
+                player.spigot().sendMessage(consumer.apply(player));
                 alreadySent.add(matchPlayer.getUniqueId());
             }
         }
@@ -579,7 +616,7 @@ public class EngineMatch implements Match, DataSerializable {
         for (PracticeProfile spectator : this.spectators) {
             Player player = spectator.getPlayer();
             if (player != null && !alreadySent.contains(spectator.getUniqueId())) {
-                player.spigot().sendMessage(text);
+                player.spigot().sendMessage(consumer.apply(player));
             }
         }
     }
@@ -622,7 +659,7 @@ public class EngineMatch implements Match, DataSerializable {
                 continue;
             }
 
-            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, matchPlayer.getTeam().equals(team) ? "§c" : "§a"));
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, matchPlayer.getTeam().equals(team) ? "§c" : "§a", otherPlayer));
             alreadySent.add(otherMatchPlayer.getUniqueId());
         }
 
@@ -633,25 +670,20 @@ public class EngineMatch implements Match, DataSerializable {
             }
 
             String color = matchPlayer.getTeam().equals(teamA) ? "§c" : "§a";
-            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color));
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color, otherPlayer));
         }
     }
 
-    private String getDeathMessage(MatchPlayer matchPlayer, Player player, Player killer, String teamColor) {
+    private String getDeathMessage(MatchPlayer matchPlayer, Player player, Player killer, String teamColor, Player toSend) {
         String deathReason = DeathUtils.getDeathMessage(player);
 
-        StringBuilder message = new StringBuilder(CC.prefix(teamColor + matchPlayer.getName() + " §f" + deathReason, CC.AKIRA_PREFIX));
+        StringBuilder message = new StringBuilder(CC.translateOrDefault(CC.AKIRA_PREFIX, toSend, "match_engine_match_death_message", "{0}{1} §f{2}", teamColor, matchPlayer.getName(), deathReason));
         if (killer != null) {
-            message.append(" par ").append(teamColor.equals("§c") ? "§a" : "§c").append(killer.getName())
-                    .append(" §8(§c").append(HEALTH_FORMAT.format(killer.getHealth() / 2D)).append("§c❤§8)");
+            String killerColor = teamColor.equals("§c") ? "§a" : "§c";
+            message.append(" by").append(CC.translateOrDefault(toSend, "match_engine_match_killer_info", " {0}{1} §8(§c{2}§c❤§8)", killerColor, killer.getName(), HEALTH_FORMAT.format(killer.getHealth() / 2D)));
         }
 
         return message.toString();
-    }
-
-    @Override
-    public String getId() {
-        return this.uniqueId.toString().substring(0, 6);
     }
 
     @Override
@@ -692,6 +724,8 @@ public class EngineMatch implements Match, DataSerializable {
                 Player matchPlayerPlayer = matchPlayer.getPlayer();
                 if (matchPlayerPlayer != null && !matchPlayer.isDead()) {
                     matchPlayerPlayer.hidePlayer(player);
+
+                    player.showPlayer(matchPlayerPlayer);
                 }
             }
 
@@ -724,6 +758,9 @@ public class EngineMatch implements Match, DataSerializable {
         Player player = spectator.getPlayer();
         if (player != null) {
             player.setAllowFlight(false);
+
+            PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+            profile.refreshLobbyVisibility();
 
             if (!newMatch) {
                 spectator.teleportToSpawn();

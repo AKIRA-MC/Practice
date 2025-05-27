@@ -11,7 +11,6 @@ import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.SimpleKitMenu;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
@@ -20,7 +19,10 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 public class SpectatorMenu extends PaginatedMenu {
@@ -31,7 +33,7 @@ public class SpectatorMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Matches en cours";
+        return CC.translateOrDefault(player, "spectator_menu_title", "Matches en cours");
     }
 
     @Override
@@ -80,10 +82,12 @@ public class SpectatorMenu extends PaginatedMenu {
             buttons.put(22, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
-                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Match").setLore(
-                            "§7Il n'y a aucun match",
-                            "§7à afficher"
-                    ).toItemStack();
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                            .setName(CC.translateOrDefault(player, "spectator_menu_no_match_title", "§c§lAucun Match"))
+                            .setLore(
+                                CC.translateOrDefault(player, "spectator_menu_no_match_line1", "§7Il n'y a aucun match"),
+                                CC.translateOrDefault(player, "spectator_menu_no_match_line2", "§7à afficher")
+                            ).toItemStack();
                 }
             });
         }
@@ -103,15 +107,17 @@ public class SpectatorMenu extends PaginatedMenu {
     private class OnlyKitButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.HOPPER).setName("§6§lFiltrer par kit").setLore(
-                    "§7Permet de §afiltrer§7 les matchs",
-                    "§7pour n'afficher que les matchs",
-                    "§7avec un kit spécifique",
-                    " ",
-                    " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : "§cAucun kit filtré"),
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour changer le filtre"
-            ).toItemStack();
+            return new ItemBuilder(Material.HOPPER)
+                    .setName(CC.translateOrDefault(player, "spectator_menu_filter_kit_title", "§6§lFiltrer par kit"))
+                    .setLore(
+                        CC.translateOrDefault(player, "spectator_menu_filter_kit_line1", "§7Permet de §afiltrer§7 les matchs"),
+                        CC.translateOrDefault(player, "spectator_menu_filter_kit_line2", "§7pour n'afficher que les matchs"),
+                        CC.translateOrDefault(player, "spectator_menu_filter_kit_line3", "§7avec un kit spécifique"),
+                        " ",
+                        " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : CC.translateOrDefault(player, "spectator_menu_filter_kit_none", "§cAucun kit filtré")),
+                        " ",
+                        CC.translateOrDefault(player, "spectator_menu_filter_kit_click", "§6§l»§r §eCliquez-ici pour changer le filtre")
+                    ).toItemStack();
         }
 
         @Override
@@ -123,17 +129,17 @@ public class SpectatorMenu extends PaginatedMenu {
                 }
 
                 @Override
-                public List<String> getCustomStartLore() {
+                public List<String> getCustomStartLore(Player player) {
                     return List.of(
-                            "§7Permet de n'afficher que",
-                            "§7ce kit dans le menu",
-                            "§7spectateur."
+                            CC.translateOrDefault(player, "spectator_menu_filter_kit_custom_line1", "§7Permet de n'afficher que"),
+                            CC.translateOrDefault(player, "spectator_menu_filter_kit_custom_line2", "§7ce kit dans le menu"),
+                            CC.translateOrDefault(player, "spectator_menu_filter_kit_custom_line3", "§7spectateur.")
                     );
                 }
 
                 @Override
                 public String getPrePaginatedTitle(Player player) {
-                    return "Filtrer par kit";
+                    return CC.translateOrDefault(player, "spectator_menu_filter_kit_menu_title", "Filtrer par kit");
                 }
 
                 @Override
@@ -149,16 +155,18 @@ public class SpectatorMenu extends PaginatedMenu {
     private class OnlyCompetitiveButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.GOLD_AXE).setName("§6§lMatchs compétitifs").setLore(
-                    "§7Permet de §afiltrer§7 les matchs",
-                    "§7pour n'afficher que les matchs",
-                    "§7compétitifs",
-                    " ",
-                    " §8» " + (onlyCompetition ? "§a" : "§7") + "Afficher les matchs compétitifs",
-                    " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour changer le filtre"
-            ).hideItemFlags().toItemStack();
+            return new ItemBuilder(Material.GOLD_AXE)
+                    .setName(CC.translateOrDefault(player, "spectator_menu_filter_competitive_title", "§6§lMatchs compétitifs"))
+                    .setLore(
+                        CC.translateOrDefault(player, "spectator_menu_filter_competitive_line1", "§7Permet de §afiltrer§7 les matchs"),
+                        CC.translateOrDefault(player, "spectator_menu_filter_competitive_line2", "§7pour n'afficher que les matchs"),
+                        CC.translateOrDefault(player, "spectator_menu_filter_competitive_line3", "§7compétitifs"),
+                        " ",
+                        " §8» " + (onlyCompetition ? "§a" : "§7") + CC.translateOrDefault(player, "spectator_menu_filter_competitive_show", "Afficher les matchs compétitifs"),
+                        " §8» " + (!onlyCompetition ? "§a" : "§7") + CC.translateOrDefault(player, "spectator_menu_filter_competitive_show_all", "Afficher tous les matchs"),
+                        " ",
+                        CC.translateOrDefault(player, "spectator_menu_filter_competitive_click", "§6§l»§r §eCliquez-ici pour changer le filtre")
+                    ).hideItemFlags().toItemStack();
         }
 
         @Override
@@ -178,30 +186,31 @@ public class SpectatorMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            String type = match.isRanked() ? "§cRanked" : "§aUnranked";
+            String type = match.isRanked() ? 
+                CC.translateOrDefault(player, "spectator_menu_match_ranked", "§cRanked") : 
+                CC.translateOrDefault(player, "spectator_menu_match_unranked", "§aUnranked");
             ItemBuilder itemBuilder = new ItemBuilder(match.getKit().getIconStack(player)).setName("§6§l" + match.getKit().getName()).hideItemFlags();
-            long currentTime = System.currentTimeMillis();
             List<String> lore = new ArrayList<>(List.of(
                     " ",
-                    "§6┃ §f§lInformations:",
-                    " §e▪ §fType: " + type,
-                    " §e▪ §fJoueurs: §e" + match.getMatchPlayers().size(),
-                    " §e▪ §fDurée: §e" + TimeUtil.niceTime(match.getDuration()),
-                    " §e▪ §fArène: §e" + match.getArena().getFormattedName(),
+                    CC.translateOrDefault(player, "spectator_menu_match_info_header", "§6┃ §f§lInformations:"),
+                    " §e▪ §f" + CC.translateOrDefault(player, "spectator_menu_match_type", "Type: {0}", type),
+                    " §e▪ §f" + CC.translateOrDefault(player, "spectator_menu_match_players", "Joueurs: §e{0}", String.valueOf(match.getMatchPlayers().size())),
+                    " §e▪ §f" + CC.translateOrDefault(player, "spectator_menu_match_duration", "Durée: §e{0}", TimeUtil.niceTime(match.getDuration())),
+                    " §e▪ §f" + CC.translateOrDefault(player, "spectator_menu_match_arena", "Arène: §e{0}", match.getArena().getFormattedName()),
                     " "
             ));
             if (match.isFFA()) {
-                lore.add("§2┃ §f§lJoueurs:");
+                lore.add(CC.translateOrDefault(player, "spectator_menu_match_players_header", "§2┃ §f§lJoueurs:"));
                 match.getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName()));
             } else {
-                lore.add("§2┃ §a§lTeam A:");
+                lore.add(CC.translateOrDefault(player, "spectator_menu_match_team_a_header", "§2┃ §a§lTeam A:"));
                 match.getTeamA().getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName()));
                 lore.add(" ");
-                lore.add("§4┃ §c§lTeam B:");
+                lore.add(CC.translateOrDefault(player, "spectator_menu_match_team_b_header", "§4┃ §c§lTeam B:"));
                 match.getTeamB().getMatchPlayers().forEach(matchPlayer -> lore.add(" §c▪ §f" + matchPlayer.getName()));
             }
             lore.add(" ");
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
             if (match.isRanked()) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
@@ -219,12 +228,12 @@ public class SpectatorMenu extends PaginatedMenu {
         public void clicked(Player player, ClickType clickType) {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
             if (!practiceProfile.isInLobby() && !practiceProfile.isSpectating()) {
-                player.sendMessage(CC.prefix("§cVous ne pouvez pas rejoindre un match en étant en jeu.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "spectator_menu_cannot_join_ingame", "§cVous ne pouvez pas rejoindre un match en étant en jeu."));
                 return;
             }
 
             if (match == null) {
-                player.sendMessage(CC.prefix("§cCe joueur n'est pas en jeu.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "spectator_menu_player_not_ingame", "§cCe joueur n'est pas en jeu."));
                 return;
             }
 

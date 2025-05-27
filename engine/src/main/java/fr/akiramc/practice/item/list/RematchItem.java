@@ -32,12 +32,12 @@ public class RematchItem implements PracticeItem {
     @Override
     public String getName(PracticeProfile profile, Player player) {
         if (!profile.getLastQueueKits().isEmpty()) {
-            return "§6§lRematch";
+            return CC.translateOrDefault(player, "item_rematch_title", "§6§lRematch");
         }
         if (profile.getLastDuelUniqueId() != null) {
             PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(profile.getLastDuelUniqueId());
             if (targetProfile != null) {
-                return "§7Rematch §6§l" + targetProfile.getName();
+                return CC.translateOrDefault(player, "item_rematch_with_player", "§7Rematch §6§l{0}", targetProfile.getName());
             }
         }
         return null;
@@ -49,7 +49,7 @@ public class RematchItem implements PracticeItem {
         ProfileSettings profileSettings = profileData.getSettings();
 
         if (!profile.isInLobby()) {
-            player.sendMessage(CC.prefix("§cVous devez être dans le lobby pour rejoindre une queue.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "item_rematch_must_be_in_lobby", "§cVous devez être dans le lobby pour rejoindre une queue."));
             return;
         }
 
@@ -71,7 +71,7 @@ public class RematchItem implements PracticeItem {
                 profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
             }
             profile.getLastQueueKits().clear();
-            player.sendMessage(CC.prefix("Vous avez rejoint toutes vos §aqueues §fprécédentes.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "item_rematch_joined_all_queues", "Vous avez rejoint toutes vos §aqueues §fprécédentes."));
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
     }

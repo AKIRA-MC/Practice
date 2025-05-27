@@ -8,6 +8,8 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.SitUtil;
+import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.Match;
@@ -24,11 +26,15 @@ import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.rank.Rank;
-import fr.akiramc.shared.util.TimeUtil;
+import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.chat.SharedColor;
+import fr.akiramc.spigot.AkiraSpigot;
+import fr.akiramc.spigot.api.event.player.PlayerTrackerUpdateEvent;
+import fr.akiramc.spigot.knockback.Knockback;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
@@ -48,7 +54,11 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.*;
+import org.bukkit.util.Vector;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import java.util.UUID;
 
 @RequiredArgsConstructor
@@ -74,6 +84,27 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         }
     }
 
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onFlight(PlayerToggleFlightEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player);
+        ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
+
+        if (profile.isInLobby() && profile.hasLite(player) && event.isFlying() && !profileData.getSettings().isFlying()) {
+            profile.setLastFlightEnabled(System.currentTimeMillis());
+            event.setCancelled(true);
+            player.setAllowFlight(false);
+
+            Vector velocity = player.getLocation().getDirection().multiply(1.6);
+            velocity.setY(Math.min(1.3, Math.max(0, velocity.getY()) + 1));
+
+            player.setVelocity(velocity);
+            player.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1f, 1f);
+            ParticleEffect.SMOKE_NORMAL.display(0.3f, 0.3f, 0.3f, 0, 20, player.getLocation(), 100);
+            ParticleEffect.FLAME.display(0.3f, 0.3f, 0.3f, 0, 7, player.getLocation(), 100);
+        }
+    }
+
     @EventHandler
     public void onDamage(EntityDamageByEntityEvent event) {
         if (!(event.getDamager() instanceof Player player) || !(event.getEntity() instanceof Player target)) {
@@ -86,7 +117,6 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         if (practiceProfile.isInLobby() && targetProfile.isInLobby() && player.getItemInHand().getType() == Material.DIAMOND_SWORD) {
             player.performCommand("duel " + target.getName());
         }
-
     }
 
     @Override
@@ -163,7 +193,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         String name = profile.getName();
 
         if (practiceEngine.getMatchHandler().isEloRecalculation()) {
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "Le serveur est en train de recalculer les ELOs. Veuillez patienter.");
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "ELO Recalc in progress. Please try again later.");
             return;
         }
 
@@ -193,10 +223,16 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
 
+        Profile sharedProfile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (!sharedProfile.getRanks().hasPermission(RankWeight.STAFF) && profileData.getSettings().isRankPrefix()) {
+            profileData.getSettings().setRankPrefix(true);
+            profileHandler.saveProfileData(profileData);
+        }
+
         event.setJoinMessage(null);
 
         if (profile == null || profileData == null) {
-            player.kickPlayer("Une erreur est survenue lors de la récupération de votre profil.");
+            player.kickPlayer("An internal error occurred while joining the server.");
             return;
         }
 
@@ -227,6 +263,15 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
             offlinePlayerData.getZombie().remove();
 
+            Knockback<?, ?, ?, ?> knockback;
+            EngineKit engineKit = (EngineKit) match.getKit();
+            if (engineKit.getKnockbackProfile() == null) {
+                knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile("vanilla");
+            } else {
+                knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile(engineKit.getKnockbackProfile());
+            }
+            player.setKnockback(knockback);
+
             if (!match.isStarted()) {
                 SitUtil.sit(player, true);
             }
@@ -248,25 +293,57 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                     target.hidePlayer(player);
                     target.showPlayer(player);
                 }
+
+                for (PracticeProfile spectator : match.getSpectators()) {
+                    Player target = spectator.getPlayer();
+                    if (target == null) {
+                        continue;
+                    }
+                    target.hidePlayer(player);
+                    target.showPlayer(player);
+                }
             }, 5);
             return;
         }
         profile.refreshInventory();
         profile.teleportToSpawn();
 
-        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
-        player.sendMessage();
-        player.sendMessage(" §8» §6§lAKIRA Practice - Saison Beta");
-        player.sendMessage();
+        player.sendMessage("§8§m--------------------------------------§1§2§3§4");
 
         PracticeSeason currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
-        String seasonStart = TimeUtil.formatDate(currentSeason.getStartDate());
-        String seasonEnd = TimeUtil.formatDate(currentSeason.getEndDate());
+        String seasonStart = formatDate(player, currentSeason.getStartDate());
+        String seasonEnd = formatDate(player, currentSeason.getEndDate());
 
-        player.sendMessage("  §8■ §7Début: §e" + seasonStart);
-        player.sendMessage("  §8■ §7Fin: §e" + seasonEnd);
-        player.sendMessage();
-        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+        player.sendMessage(" §f" + CC.translate(player, "season") + "§8: §6" + practiceEngine.getSeasonHandler().getCurrentSeason().getName());
+        player.sendMessage(CC.translate(player, "welcome_season_start", seasonStart));
+        player.sendMessage(CC.translate(player, "welcome_season_end", seasonEnd));
+        player.sendMessage("§8§m--------------------------------------§1§2§3§5");
+    }
+
+    public static String formatDate(Player player, long dateInMillis) {
+        if (dateInMillis == 0) {
+            return "";
+        }
+
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        Locale locale = profile.getLang() == TranslationLang.FR ? Locale.FRANCE : profile.getLang() == TranslationLang.EN ? Locale.ENGLISH : Locale.GERMAN;
+        SimpleDateFormat formatter = new SimpleDateFormat("d MMMM yyyy", locale);
+        Date date = new Date(dateInMillis);
+        return formatter.format(date);
+    }
+
+    @EventHandler
+    public void onTrack(PlayerTrackerUpdateEvent event) {
+        Player player = event.getPlayer();
+
+        if (event.isTracked()) {
+            PracticeProfile practiceProfile = profileHandler.getProfile(player);
+
+            ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
+            if (practiceProfile.isInLobby() && !profileData.getSettings().isLobbyVisibility()) {
+                event.setCancelled(true);
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -284,6 +361,14 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                 party.disband();
             } else {
                 party.removePlayer(partyMember);
+            }
+        }
+
+        for (PracticeProfile onlineProfile : profileHandler.getOnlineProfiles()) {
+            EnginePracticeProfile enginePracticeProfile = (EnginePracticeProfile) onlineProfile;
+            if (enginePracticeProfile.getFollowingPlayer() != null && enginePracticeProfile.getFollowingPlayer().equals(practiceProfile)) {
+                enginePracticeProfile.setFollowingPlayer(null);
+                player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "unfollowed_player", practiceProfile.getName()));
             }
         }
 
@@ -382,9 +467,14 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     public void onMove(PlayerMoveEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile != null && !profile.isPlaying()) {
+        if (profile != null && profile.isInLobby()) {
             if (event.getTo().getBlockY() <= 0) {
                 profile.teleportToSpawn();
+            }
+
+            if (profile.hasLite(player) && player.isOnGround() && !player.getAllowFlight() && System.currentTimeMillis() - profile.getLastFlightEnabled() > 500) {
+                profile.setLastFlightEnabled(System.currentTimeMillis());
+                player.setAllowFlight(true);
             }
         }
     }
@@ -403,9 +493,12 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         PracticeProfile practiceProfile = profileHandler.getProfile(player);
         Match match = practiceProfile.getMatch();
 
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+        boolean prefixDisabled = !profileData.getSettings().isRankPrefix();
+
         event.setCancelled(true);
         String rankColor = profile.getDisplayRank().getPrefix().substring(0, 2);
-        TextComponent prefix = new TextComponent((profile.getDisplayRank().isSpaceAfterPrefix() ? rankColor + "[" + rank.getName() + "] " : ""));
+        TextComponent prefix = new TextComponent((profile.getDisplayRank().isSpaceAfterPrefix() && !prefixDisabled ? rankColor + "[" + rank.getName() + "] " : ""));
         TextComponent matchComponent = new TextComponent("§a[Match] ");
 
         TextComponent name = new TextComponent(player.getName());

@@ -3,12 +3,11 @@ package fr.akiramc.practice.match.menu;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
-import fr.akiramc.practice.match.MatchTeam;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
@@ -28,7 +27,7 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Téléporteur";
+        return CC.translateOrDefault(player, "match_spectator_menu_title", "Téléporteur");
     }
 
     @Override
@@ -40,18 +39,18 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
     public Map<Integer, Button> getGlobalButtons(Player player) {
         Map<Integer, Button> buttons = new HashMap<>();
 
-        boolean nonePlayers = match.getReplayProcess() != null ?
-                match.getReplayProcess().getFakeEntities().values().stream().noneMatch(entity -> entity.getHealth() > 0) :
-                match.getMatchPlayers().stream().noneMatch(MatchPlayer::isDead);
+        boolean nonePlayers = match.getReplayProcess() != null && match.getReplayProcess().getFakeEntities().values().stream().noneMatch(entity -> entity.getHealth() > 0);
 
         if (nonePlayers) {
             buttons.put(13, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
-                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Joueur").setLore(
-                            "§7Il n'y a aucun joueur",
-                            "§7à afficher"
-                    ).toItemStack();
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                            .setName(CC.translateOrDefault(player, "match_spectator_menu_no_player_title", "§c§lAucun Joueur"))
+                            .setLore(
+                                CC.translateOrDefault(player, "match_spectator_menu_no_player_line1", "§7Il n'y a aucun joueur"),
+                                CC.translateOrDefault(player, "match_spectator_menu_no_player_line2", "§7à afficher")
+                            ).toItemStack();
                 }
             });
         }
@@ -97,11 +96,12 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
                 chatColor = ChatColor.RED;
             }
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(matchPlayer.getName())
-                    .setName(chatColor + matchPlayer.getName()).setLore(
-                            "§7Permet de te §btéléporter",
-                            "§7sur ce joueur",
+                    .setName(chatColor + matchPlayer.getName())
+                    .setLore(
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_line1", "§7Permet de te §btéléporter"),
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_line2", "§7sur ce joueur"),
                             " ",
-                            "§6§l»§r §eClique pour te téléporter"
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_click", "§6§l»§r §eClique pour te téléporter")
                     ).toItemStack();
         }
 
@@ -127,11 +127,12 @@ public class MatchSpectatorMenu extends SmallPaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(entity.getGameProfile().getName())
-                    .setName(entity.getTeamPrefix() + entity.getGameProfile().getName()).setLore(
-                            "§7Permet de te §btéléporter",
-                            "§7sur ce joueur",
+                    .setName(entity.getTeamPrefix() + entity.getGameProfile().getName())
+                    .setLore(
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_line1", "§7Permet de te §btéléporter"),
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_line2", "§7sur ce joueur"),
                             " ",
-                            "§6§l»§r §eClique pour te téléporter"
+                            CC.translateOrDefault(player, "match_spectator_menu_teleport_click", "§6§l»§r §eClique pour te téléporter")
                     ).toItemStack();
         }
 

@@ -70,7 +70,7 @@ public class NinjaKit extends AbstractMatchKit {
 
         if (gotHitLately(matchPlayer)) {
             long timeLeft = (latestDamage.get(matchPlayer) + 1_700) - System.currentTimeMillis();
-            player.sendMessage(CC.prefix("§cTu as pris un dégât ! Tu peux Ninja dans §4" + formatTime(timeLeft) + "s§c.", PREFIX));
+            player.sendMessage(CC.translateOrDefault(PREFIX, player, "match_ninja_kit_damage_cooldown", "§cTu as pris un dégât ! Tu peux Ninja dans §4{0}s§c.", formatTime(timeLeft)));
             return;
         }
 

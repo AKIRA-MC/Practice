@@ -31,7 +31,7 @@ public class MatchesCommands {
                          @Param(name = "season", baseValue = "default", tabCompleteClass = PracticeSeason.class) String seasonName) {
         Kit kit = practiceEngine.getKitHandler().getKit(kitName);
         if ((!kitName.equals("default") && !kitName.equalsIgnoreCase("global")) && kit == null) {
-            sender.sendMessage(CC.prefix("§cLe kit §4" + kitName + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_kit_not_exist", "§cLe kit §4{0} §cn'existe pas.", kitName));
             return;
         }
 
@@ -41,7 +41,7 @@ public class MatchesCommands {
         UUID playerAUniqueId = API.getProfileHandler().getUniqueId(playerA);
         UUID playerBUniqueId = API.getProfileHandler().getUniqueId(playerB);
         if (playerAUniqueId == null || playerBUniqueId == null) {
-            sender.sendMessage(CC.prefix("§cUn des joueurs n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_player_not_exist", "§cUn des joueurs n'existe pas."));
             return;
         }
 
@@ -56,7 +56,7 @@ public class MatchesCommands {
                                @Param(name = "season", baseValue = "default", tabCompleteClass = PracticeSeason.class) String seasonName) {
         Kit kit = practiceEngine.getKitHandler().getKit(kitName);
         if ((!kitName.equals("default") && !kitName.equalsIgnoreCase("global")) && kit == null) {
-            sender.sendMessage(CC.prefix("§cLe kit §4" + kitName + " §cn'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_kit_not_exist", "§cLe kit §4{0} §cn'existe pas.", kitName));
             return;
         }
 
@@ -65,8 +65,8 @@ public class MatchesCommands {
 
         UUID playerAUniqueId = API.getProfileHandler().getUniqueId(playerA);
         UUID playerBUniqueId = API.getProfileHandler().getUniqueId(playerB);
-        if (playerAUniqueId == null || playerBUniqueId == null || playerAUniqueId.equals(playerBUniqueId)) {
-            sender.sendMessage(CC.prefix("§cUn des joueurs n'existe pas.", CC.AKIRA_PREFIX));
+        if (playerAUniqueId == null || playerBUniqueId == null) {
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_player_not_exist", "§cUn des joueurs n'existe pas."));
             return;
         }
 
@@ -75,30 +75,26 @@ public class MatchesCommands {
 
         MatchCollection matchCollection = practiceEngine.getMatchHandler().getMatchCollection();
         matchCollection.comparePlayers(playerAUniqueId, playerBUniqueId, kit, season).subscribe(pair -> {
-            boolean playerAWon = pair.getFirst() > pair.getSecond();
+            boolean playerAWon = pair.first() > pair.second();
             String kitDisplay = kit == null ? "Global" : kit.getName();
-            sender.sendMessage(CC.prefix("Comparaison des matchs en §6§l" + kitDisplay + "§f:", CC.AKIRA_PREFIX));
-            sender.sendMessage(CC.prefix(API.getProfileHandler().getColor(profileA.getUniqueId()) + profileA.getName() + " §8[" +
-                    (playerAWon ? "§a" : "§c") + pair.getFirst() + "§8] §7- §8[" +
-                    (playerAWon ? "§c" : "§a") + pair.getSecond() + "§8] §f" +
-                    API.getProfileHandler().getColor(profileB.getUniqueId()) + profileB.getName(), CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_compare_title", "Comparaison des matchs en §6§l{0}§f:", kitDisplay));
+            String player1Score = (playerAWon ? "§a" : "§c") + pair.first();
+            String player2Score = (playerAWon ? "§c" : "§a") + pair.second();
+            String player1NameColored = API.getProfileHandler().getColor(profileA.getUniqueId()) + profileA.getName();
+            String player2NameColored = API.getProfileHandler().getColor(profileB.getUniqueId()) + profileB.getName();
+            
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_compare_result", 
+                "{0} §8[{1}§8] §7- §8[{2}§8] §f{3}", 
+                player1NameColored, player1Score, player2Score, player2NameColored));
         });
 
     }
 
     @Command(names = "match")
     public void matchCommand(Player sender, @Param(name = "id") String id) {
-        UUID uuid;
-        try {
-            uuid = UUID.fromString(id);
-        } catch (IllegalArgumentException e) {
-            sender.sendMessage(CC.prefix("§cL'id de ce match est invalide.", CC.AKIRA_PREFIX));
-            return;
-        }
-
-        matchHandler.loadMatch(uuid, match -> {
+        matchHandler.loadMatch(id, match -> {
             if (match == null) {
-                sender.sendMessage(CC.prefix("§cCe match n'existe pas.", CC.AKIRA_PREFIX));
+                sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "matches_commands_match_not_exist", "§cCe match n'existe pas."));
                 return;
             }
 

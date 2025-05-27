@@ -3,6 +3,7 @@ package fr.akiramc.practice.party.menu;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.pagination.reduced.ReducedPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.duel.DuelHandler;
@@ -28,7 +29,7 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Autres Parties";
+        return CC.translateOrDefault(player, "other_parties_menu_title", "Autres Parties");
     }
 
     @Override
@@ -36,13 +37,15 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
         Map<Integer, Button> buttons = new HashMap<>();
 
         if (practiceEngine.getPartyHandler().getParties().size() == 1) {
-            buttons.put(40, new Button() {
+            buttons.put(13, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
-                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucune Party").setLore(
-                            "§7Il n'y a aucune party",
-                            "§7à afficher"
-                    ).toItemStack();
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                            .setName(CC.translateOrDefault(player, "other_parties_menu_none_title", "§c§lAucune Party"))
+                            .setLore(
+                                CC.translateOrDefault(player, "other_parties_menu_none_lore_1", "§7Il n'y a aucune party"),
+                                CC.translateOrDefault(player, "other_parties_menu_none_lore_2", "§7à afficher")
+                            ).toItemStack();
                 }
             });
         }
@@ -89,15 +92,20 @@ public class OtherPartiesMenu extends ReducedPaginatedMenu {
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
             lore.add(" ");
-            lore.add("§8┃ §eMembres:");
+            lore.add(CC.translateOrDefault(player, "other_parties_menu_members_header", "§8┃ §eMembres:"));
             for (PartyMember member : otherParty.getMembers()) {
                 lore.add(" §8» §7" + member.getName());
             }
             lore.add(" ");
-            lore.add("§6§l»§r §eCliquez pour défier cette partie");
+            lore.add(CC.translateOrDefault(player, "other_parties_menu_click_to_duel", "§6§l»§r §eCliquez pour défier cette partie"));
 
-            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(otherParty.getLeader().getName())
-                    .setLore(lore).setName("§6§l" + otherParty.getLeader().getName() + " §8(§e" + otherParty.getMembers().size() + "§8)").toItemStack();
+            return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal())
+                    .setSkullOwner(otherParty.getLeader().getName())
+                    .setLore(lore)
+                    .setName(CC.translateOrDefault(player, "other_parties_menu_party_item", "§6§l{0} §8(§e{1}§8)", 
+                        otherParty.getLeader().getName(), 
+                        String.valueOf(otherParty.getMembers().size())))
+                    .toItemStack();
         }
 
         @Override

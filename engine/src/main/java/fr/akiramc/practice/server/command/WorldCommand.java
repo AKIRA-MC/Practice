@@ -54,11 +54,14 @@ public class WorldCommand {
     public void worldList(Player player) {
         List<World> worlds = Bukkit.getWorlds();
         player.sendMessage("§7§m-----------------------------------");
-        player.sendMessage(CC.prefix("Il y a un total de §a" + worlds.size() + " §fmondes.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_list_total", 
+            "Il y a un total de §a{0} §fmondes.", String.valueOf(worlds.size())));
         player.sendMessage(" ");
         for (World world : worlds) {
-            TextComponent textComponent = new TextComponent(CC.prefix("§e" + world.getName() + "§8[§e" +
-                    world.getPlayers().size() + "§8] §8» §aSe téléporter", CC.AKIRA_PREFIX));
+            TextComponent textComponent = new TextComponent(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_list_item",
+                "§e{0}§8[§e{1}§8] §8» §aSe téléporter", 
+                world.getName(), 
+                String.valueOf(world.getPlayers().size())));
             textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/world tp " + world.getName()));
             player.spigot().sendMessage(textComponent);
         }
@@ -69,25 +72,32 @@ public class WorldCommand {
     public void save(Player sender) {
         Bukkit.savePlayers();
         Bukkit.getWorlds().forEach(World::save);
-        sender.sendMessage("§aLes mondes ont été sauvegardés.");
+        sender.sendMessage(CC.translateOrDefault(sender, "world_save_success", "§aLes mondes ont été sauvegardés."));
     }
 
     @SubCommand(names = "tp", description = "Se téléporter dans un monde", weight = RankWeight.ADMIN)
     public void teleportToWorld(Player player, @Param(name = "monde") World world) {
         player.teleport(world.getSpawnLocation());
-        player.sendMessage(CC.prefix("Vous avez été téléporté dans le monde §e" + world.getName() + "§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_teleport_success", 
+            "Vous avez été téléporté dans le monde §e{0}§f.", world.getName()));
     }
 
     @SubCommand(names = "info", description = "Informations sur un monde", weight = RankWeight.ADMIN)
     public void worldInfo(Player player, @Param(name = "monde") World world) {
         player.sendMessage("§7§m-----------------------------------");
-        player.sendMessage(CC.prefix("§e" + world.getName() + "§8[§e" + world.getPlayers().size() + "§8]", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_title", 
+            "§e{0}§8[§e{1}§8]", world.getName(), String.valueOf(world.getPlayers().size())));
         player.sendMessage("§7§m-----------------------------------");
-        player.sendMessage(CC.prefix("§7Joueurs: §f" + world.getPlayers().size(), CC.AKIRA_PREFIX));
-        player.sendMessage(CC.prefix("§7Temps: §f" + world.getTime(), CC.AKIRA_PREFIX));
-        player.sendMessage(CC.prefix("§7Type: §f" + world.getWorldType(), CC.AKIRA_PREFIX));
-        player.sendMessage(CC.prefix("§7Environnement: §f" + world.getEnvironment(), CC.AKIRA_PREFIX));
-        player.sendMessage(CC.prefix("§7Difficulté: §f" + world.getDifficulty(), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_players", 
+            "§7Joueurs: §f{0}", String.valueOf(world.getPlayers().size())));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_time", 
+            "§7Temps: §f{0}", String.valueOf(world.getTime())));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_type", 
+            "§7Type: §f{0}", world.getWorldType().toString()));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_environment", 
+            "§7Environnement: §f{0}", world.getEnvironment().toString()));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "world_info_difficulty", 
+            "§7Difficulté: §f{0}", world.getDifficulty().toString()));
         player.sendMessage("§7§m-----------------------------------");
     }
 }

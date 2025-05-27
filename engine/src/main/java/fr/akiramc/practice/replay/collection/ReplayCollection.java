@@ -17,7 +17,6 @@ import fr.akiramc.practice.utils.typeadapters.LocationTypeAdapter;
 import fr.akiramc.practice.utils.typeadapters.PotionEffectTypeAdapter;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
-import io.netty.handler.codec.mqtt.MqttMessageBuilders;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.bukkit.Location;
@@ -28,7 +27,6 @@ import reactor.core.publisher.Mono;
 
 import java.util.Collections;
 import java.util.NoSuchElementException;
-import java.util.UUID;
 
 public class ReplayCollection extends MongoCollection {
     private final PracticeEngine practiceEngine;
@@ -50,8 +48,8 @@ public class ReplayCollection extends MongoCollection {
                 .create();
     }
 
-    public Mono<Replay> loadReplay(UUID id) {
-        return Mono.from(collection.find(Filters.eq("_id", id.toString())).first())
+    public Mono<Replay> loadReplay(String id) {
+        return Mono.from(collection.find(Filters.eq("_id", id)).first())
                 .flatMap(document -> {
                     if (document == null) {
                         return Mono.error(new NoSuchElementException("No replay found for id: " + id));
@@ -65,7 +63,7 @@ public class ReplayCollection extends MongoCollection {
     public Mono<UpdateResult> saveReplay(Replay replay) {
         replay.setActions(Collections.unmodifiableMap(replay.getActions()));
         return Mono.from(collection.replaceOne(
-                Filters.eq("_id", replay.getUniqueId().toString()),
+                Filters.eq("_id", replay.getId()),
                 Document.parse(gson.toJson(replay)),
                 new ReplaceOptions().upsert(true)));
     }
@@ -75,7 +73,7 @@ public class ReplayCollection extends MongoCollection {
         return Flux.from(collection.find(query)).map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), clazz));
     }
 
-    public Mono<Boolean> exists(UUID id) {
-        return Mono.from(collection.countDocuments(Filters.eq("_id", id.toString()))).map(count -> count > 0);
+    public Mono<Boolean> exists(String id) {
+        return Mono.from(collection.countDocuments(Filters.eq("_id", id))).map(count -> count > 0);
     }
 }

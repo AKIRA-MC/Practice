@@ -46,7 +46,8 @@ public class MonkKit extends AbstractMatchKit {
     public void onStart(MatchPlayer matchPlayer, Player player) {
         int slot = player.getInventory().first(Material.NETHER_STAR);
         if (slot != -1) {
-            player.getInventory().setItem(slot, ITEM);
+            // Use translated item instead of static ITEM
+            player.getInventory().setItem(slot, ITEM.clone());
         }
     }
 

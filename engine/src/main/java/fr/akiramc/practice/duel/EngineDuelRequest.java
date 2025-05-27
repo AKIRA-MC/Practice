@@ -52,22 +52,27 @@ public class EngineDuelRequest implements DuelRequest {
         PracticeProfile targetPracticeProfile = practiceEngine.getProfileHandler().getProfile(target);
         targetPracticeProfile.addDuelRequest(this);
 
-        player.sendMessage(CC.prefix("Vous avez un envoyé un duel à " +
-                (targetPracticeProfile.isInParty() ? "la party de " : "") +
-                targetPracticeProfile.getNameColor() + targetProfile.getDisplayName() +
-                " §favec le kit " + "§e" + kit.getName() + " §fet l'arène §e" + arena.getFormattedName() +
-                        (bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."), CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_request_sent", 
+            "Vous avez un envoyé un duel à {0}{1} §favec le kit §e{2} §fet l'arène §e{3}{4}",
+            targetPracticeProfile.isInParty() ? "la party de " : "",
+            targetPracticeProfile.getNameColor() + targetProfile.getDisplayName(),
+            kit.getName(),
+            arena.getFormattedName(),
+            bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."));
         player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
 
-        target.spigot().sendMessage(this.getClickableComponent(player, senderPracticeProfile, targetPracticeProfile, profile));
+        target.spigot().sendMessage(this.getClickableComponent(target, player, senderPracticeProfile, targetPracticeProfile, profile));
     }
 
-    private TextComponent getClickableComponent(Player player, PracticeProfile senderPracticeProfile, PracticeProfile targetPracticeProfile, Profile profile) {
-        TextComponent clickMe = new TextComponent(CC.prefix((targetPracticeProfile.isInParty() ? "La party de " : "") +
-                senderPracticeProfile.getNameColor() + profile.getDisplayName() +
-                (targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "") +
-                " §fvous a envoyé un duel avec le kit §e" + kit.getName() + " §fsur l'arène §e" + arena.getFormattedName() +
-                (bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f.") + " §a[§2§l✔ §aAccepter]", CC.AKIRA_PREFIX));
+    private TextComponent getClickableComponent(Player target, Player player, PracticeProfile senderPracticeProfile, PracticeProfile targetPracticeProfile, Profile profile) {
+        TextComponent clickMe = new TextComponent(CC.translateOrDefault(CC.AKIRA_PREFIX, target, "duel_request_received", 
+            "{0}{1}{2} §fvous a envoyé un duel avec le kit §e{3} §fsur l'arène §e{4}{5} §a[§2§l✔ §aAccepter]",
+            targetPracticeProfile.isInParty() ? "La party de " : "",
+            senderPracticeProfile.getNameColor() + profile.getDisplayName(),
+            targetPracticeProfile.isInParty() ? " §8(§7" + targetPracticeProfile.getParty().getMembers().size() + "§8)" : "",
+            kit.getName(),
+            arena.getFormattedName(),
+            bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."));
         clickMe.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/accept " + player.getName()));
         return clickMe;
     }

@@ -65,11 +65,7 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 String color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? "§a" : "§c";
                 boolean teamMatch = match.getMatchPlayers().size() >= 3 && !match.isFFA();
 
-                if (match.isFFA() && !otherMatchPlayer.equals(matchPlayer)) {
-                    color = "§c";
-                }
-
-                if (teamMatch || !oneSeven) {
+                if (teamMatch) {
                     nametags.put(onlinePlayer.getName(), new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
                             otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
                     continue;
@@ -95,11 +91,14 @@ public class PracticeNametagAdapter implements NametagAdapter {
                 nametags.put(onlinePlayer.getName(), new BufferedNametag("-zz", "§7§o",
                         "", true, true, onlinePlayer.getName()));
             } else {
+                ProfileData otherProfileData = practiceEngine.getProfileHandler().getProfileData(onlinePlayer.getUniqueId());
+                boolean rankDisabled = !otherProfileData.getSettings().isRankPrefix();
+
                 String nameColor = onlinePracticeProfile.getNameColor().toString();
                 String rankColor = rank.getName().substring(0, 2);
                 String nameWithoutColor = rank.getName().substring(2);
-                String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() ?
-                        profile.getDisguise().isDisguised() ? "§7" :  nameColor:
+                String prefixFormatted = oneSeven || profileData.getSettings().isEloTab() || practiceProfile.getMatch() != null || rankDisabled ?
+                        profile.getDisguise().isDisguised() ? "§7" : nameColor :
                         (profile.getDisplayRank().isSpaceAfterPrefix() ? rankColor + "[" + nameWithoutColor + "] " + nameColor : "§7");
 
                 nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + alphabetRank.get(rank) + onlinePlayer.getUniqueId().toString().substring(0, 6), "§" +

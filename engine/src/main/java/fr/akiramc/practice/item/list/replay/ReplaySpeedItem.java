@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.replay;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -45,7 +46,11 @@ public class ReplaySpeedItem implements PracticeItem {
 
         MatchReplay matchReplay = ((EngineMatch) profile.getSpectatingMatch()).getReplayProcess();
         boolean positive = matchReplay.getSpeed() >= 1;
-        return (add ? "§9§l+" : "§6§l-") + " Speed §8(" + (positive ? "§a" : "§c") + matchReplay.getSpeed() + "x§8)";
+        return CC.translateOrDefault(player, add ? "replay_speed_increase_item_name" : "replay_speed_decrease_item_name",
+                "{0} Speed §8({1}{2}x§8)",
+                add ? "§9§l+" : "§6§l-",
+                positive ? "§a" : "§c",
+                String.valueOf(matchReplay.getSpeed()));
     }
 
     @Override

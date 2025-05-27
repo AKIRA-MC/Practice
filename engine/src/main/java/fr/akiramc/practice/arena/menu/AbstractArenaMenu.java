@@ -3,6 +3,7 @@ package fr.akiramc.practice.arena.menu;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
@@ -28,7 +29,7 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Sélection d'arène";
+        return CC.translateOrDefault(player, "arena_selection_title", "Sélection d'arène");
     }
 
     @Override
@@ -49,11 +50,13 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
         return Map.of(4, new Button() {
             @Override
             public ItemStack getItem(Player player) {
-                return new ItemBuilder(Material.COMPASS).setName("§6§LArène Aléatoire").setLore(
-                        "§7Permet de sélectionner une arène",
-                        "§7aléatoire pour le match.",
+                return new ItemBuilder(Material.COMPASS).setName(
+                        CC.translateOrDefault(player, "arena_random_title", "§6§LArène Aléatoire")
+                    ).setLore(
+                        CC.translateOrDefault(player, "arena_random_lore_1", "§7Permet de sélectionner une arène"),
+                        CC.translateOrDefault(player, "arena_random_lore_2", "§7aléatoire pour le match."),
                         " ",
-                        "§6§l»§r §eConfirmer la séléction"
+                        CC.translateOrDefault(player, "arena_confirm_selection", "§6§l»§r §eConfirmer la séléction")
                 ).toItemStack();
             }
 
@@ -85,11 +88,13 @@ public abstract class AbstractArenaMenu extends PaginatedMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(arena.getIconStack()).setName("§6§l" + arena.getFormattedName()).setLore(
-                    "§7Permet de sélectionner cette",
-                    "§7arène pour le match.",
+            return new ItemBuilder(arena.getIconStack()).setName(
+                    CC.translateOrDefault(player, "arena_name_formatted", "§6§l{0}", arena.getFormattedName())
+                ).setLore(
+                    CC.translateOrDefault(player, "arena_select_lore_1", "§7Permet de sélectionner cette"),
+                    CC.translateOrDefault(player, "arena_select_lore_2", "§7arène pour le match."),
                     " ",
-                    "§6§l»§r §eConfirmer la séléction"
+                    CC.translateOrDefault(player, "arena_confirm_selection", "§6§l»§r §eConfirmer la séléction")
             ).toItemStack();
         }
 

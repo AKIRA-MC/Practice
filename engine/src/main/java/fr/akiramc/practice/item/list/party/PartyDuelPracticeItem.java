@@ -1,6 +1,7 @@
 package fr.akiramc.practice.item.list.party;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
@@ -24,7 +25,7 @@ public class PartyDuelPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§c§lParty Duel";
+        return CC.translateOrDefault(player, "party_duel_item_name", "§c§lParty Duel");
     }
 
     @Override

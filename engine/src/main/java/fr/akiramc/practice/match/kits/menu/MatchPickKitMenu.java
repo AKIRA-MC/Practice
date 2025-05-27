@@ -30,7 +30,7 @@ public class MatchPickKitMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Sélection de kit";
+        return CC.translateOrDefault(player, "match_pick_kit_menu_title", "Sélection de kit");
     }
 
     @Override
@@ -53,9 +53,10 @@ public class MatchPickKitMenu extends SmallPaginatedMenu {
         }
 
         buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setLore(
-                "§7Choisissez un kit pour",
-                "§7le match."
-        ).setName("§a§lSélection de kit").setAmount(engineMatch.getStartTimer() + 1).toItemStack()));
+                CC.translateOrDefault(player, "match_pick_kit_menu_desc_line1", "§7Choisissez un kit pour"),
+                CC.translateOrDefault(player, "match_pick_kit_menu_desc_line2", "§7le match.")
+        ).setName(CC.translateOrDefault(player, "match_pick_kit_menu_phase_title", "§a§lSélection de kit"))
+         .setAmount(engineMatch.getStartTimer() + 1).toItemStack()));
 
         return buttons;
     }
@@ -91,11 +92,17 @@ public class MatchPickKitMenu extends SmallPaginatedMenu {
             }
             lore.addAll(List.of(
                     " ",
-                    banned ? "§c§l» §cKit banni" : (selected ? "§2§l» §aKit sélectionné" : "§e§l» §aCliquez pour sélectionner")
+                    banned ? 
+                        CC.translateOrDefault(player, "match_pick_kit_menu_banned", "§c§l» §cKit banni") : 
+                        (selected ? 
+                            CC.translateOrDefault(player, "match_pick_kit_menu_selected", "§2§l» §aKit sélectionné") : 
+                            CC.translateOrDefault(player, "match_pick_kit_menu_click", "§e§l» §aCliquez pour sélectionner"))
             ));
 
             ItemBuilder itemBuilder = new ItemBuilder(!banned ? value.getItemStack().clone() : new ItemStack(Material.INK_SACK, 1, (byte) 1))
-                    .setLore(lore).setName(value.getColor() + "§l" + value.getName() + (selected ? " §8(§aSélectionné§8)" : ""));
+                    .setLore(lore)
+                    .setName(value.getColor() + "§l" + value.getName() + 
+                        (selected ? CC.translateOrDefault(player, "match_pick_kit_menu_selected_suffix", " §8(§aSélectionné§8)") : ""));
 
             if (selected) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);

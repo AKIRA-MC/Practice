@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.party;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.item.ItemState;
@@ -28,7 +29,7 @@ public class PartyLeavePracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§c§lQuitter la Party";
+        return CC.translateOrDefault(player, "party_leave_item_name", "§c§lQuitter la Party");
     }
 
     @Override

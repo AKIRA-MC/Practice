@@ -25,7 +25,7 @@ public interface AbstractKitMenu {
 
     boolean isQueueMenu();
 
-    default List<String> getCustomStartLore() {
+    default List<String> getCustomStartLore(Player player) {
         return new ArrayList<>();
     }
 
@@ -43,7 +43,7 @@ public interface AbstractKitMenu {
             boolean isInQueue = practiceProfile.getQueue(kit) != null;
 
             List<String> lore = new ArrayList<>();
-            List<String> customStartLore = abstractKitMenu.getCustomStartLore();
+            List<String> customStartLore = abstractKitMenu.getCustomStartLore(player);
             if (!customStartLore.isEmpty()) {
                 lore.addAll(customStartLore);
                 lore.add(" ");
@@ -56,15 +56,21 @@ public interface AbstractKitMenu {
                     lore.add("§7" + s);
                 }
                 lore.add(" ");
-                lore.add(" §6▪ §fEn fight: §6" + playingSize);
-                lore.add(" §6▪ §fEn queue: §6" + queueingSize);
+                lore.add(CC.translateOrDefault(player, "kit_button_playing", " §6▪ §fFighting: §6{0}", String.valueOf(playingSize)));
+                lore.add(CC.translateOrDefault(player, "kit_button_queuing", " §6▪ §fIn queue: §6{0}", String.valueOf(queueingSize)));
                 lore.add(" ");
             }
-            lore.add(isInQueue && abstractKitMenu.isQueueMenu() ? "§4§l» §cDéjà en queue" : abstractKitMenu.isQueueMenu() ? "§6§l»§r §eRejoindre la queue" : "§6§l»§r §eSélectionner ce kit");
+            if (isInQueue && abstractKitMenu.isQueueMenu()) {
+                lore.add(CC.translateOrDefault(player, "kit_button_already_in_queue", "§4§l» §cAlready in queue"));
+            } else if (abstractKitMenu.isQueueMenu()) {
+                lore.add(CC.translateOrDefault(player, "kit_button_join_queue", "§6§l»§r §eJoin queue"));
+            } else {
+                lore.add(CC.translateOrDefault(player, "kit_button_select", "§6§l»§r §eSelect this kit"));
+            }
 
             ItemStack iconStack = kit.getIconStack(player);
             ItemBuilder itemBuilder = new ItemBuilder(iconStack).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
-                    .setName("§6§l" + kit.getName()).setLore(lore);
+                    .setName(CC.translateOrDefault(player, "kit_button_name", "§6§l{0}", kit.getName())).setLore(lore);
 
             if (isInQueue && abstractKitMenu.isQueueMenu()) {
                 if (iconStack.getType() != Material.SKULL_ITEM) {

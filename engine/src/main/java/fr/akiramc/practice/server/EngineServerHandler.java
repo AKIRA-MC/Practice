@@ -140,12 +140,14 @@ public class EngineServerHandler implements ServerHandler {
                 return new Button() {
                     @Override
                     public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Heads.HOUSE_TOY.createItemStack(player)).setName("§3§lRetour au Centre").setLore(
-                                "§7Permet de retourner au",
-                                "§7centre de la §acarte§f.",
-                                " ",
-                                CC.CLICK_ME
-                        ).toItemStack();
+                        return new ItemBuilder(Heads.HOUSE_TOY.createItemStack(player))
+                                .setName(CC.translateOrDefault(player, "teleport_to_spawn_title", "§3§lRetour au Centre"))
+                                .setLore(
+                                        CC.translateOrDefault(player, "teleport_to_spawn_lore_1", "§7Permet de retourner au"),
+                                        CC.translateOrDefault(player, "teleport_to_spawn_lore_2", "§7centre de la §acarte§f."),
+                                        " ",
+                                        CC.translate(player, "click_me")
+                                ).toItemStack();
                     }
 
                     @Override
@@ -160,18 +162,20 @@ public class EngineServerHandler implements ServerHandler {
                 return new Button() {
                     @Override
                     public ItemStack getItem(Player player) {
-                        return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lQuitter le Practice").setLore(
-                                "§7Permet de quitter le serveur",
-                                "§7et de retourner au §alobby§7.",
-                                " ",
-                                "§6§l»§r §eCliquez-ici pour y accéder"
-                        ).toItemStack();
+                        return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                                .setName(CC.translateOrDefault(player, "quit_practice_title", "§c§lQuitter le Practice"))
+                                .setLore(
+                                        CC.translateOrDefault(player, "quit_practice_lore_1", "§7Permet de quitter le serveur"),
+                                        CC.translateOrDefault(player, "quit_practice_lore_2", "§7et de retourner au §alobby§7."),
+                                        " ",
+                                        CC.translate(player, "click_me")
+                                ).toItemStack();
                     }
 
                     @Override
                     public void clicked(Player player, ClickType clickType) {
                         player.closeInventory();
-                        player.kickPlayer("§cVous avez quitté le Practice avec succès.");
+                        player.kickPlayer(CC.translateOrDefault(player, "quit_practice_success", "§cVous avez quitté le Practice avec succès."));
                     }
                 };
             }

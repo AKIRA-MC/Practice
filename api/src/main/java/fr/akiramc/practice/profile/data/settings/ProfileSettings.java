@@ -16,4 +16,32 @@ public interface ProfileSettings {
     boolean isEloTab();
 
     void setEloTab(boolean eloTab);
+
+    boolean isLobbyVisibility();
+
+    void setLobbyVisibility(boolean visible);
+
+    boolean isDisabledPartyInvites();
+
+    void setDisabledPartyInvites(boolean disabledPartyInvites);
+
+    boolean isDisabledPeakEloInTabElo();
+
+    void setDisabledPeakEloInTabElo(boolean disabledPeakEloInTabElo);
+
+    boolean isDisabledTitles();
+
+    void setDisabledTitles(boolean disabledTitles);
+
+    boolean isBlockHitSounds();
+
+    void setBlockHitSounds(boolean blockHitSound);
+
+    boolean isRankPrefix();
+
+    void setRankPrefix(boolean rankPrefix);
+
+    boolean isFlying();
+
+    void setFlying(boolean flying);
 }

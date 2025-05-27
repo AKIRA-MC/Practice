@@ -9,9 +9,10 @@ import org.bukkit.entity.Player;
 
 import java.util.Collection;
 import java.util.UUID;
+import java.util.function.Function;
 
 public interface Match {
-    UUID getUniqueId();
+    String getId();
 
     Kit getKit();
 
@@ -57,17 +58,15 @@ public interface Match {
 
     void endMatch();
 
-    void broadcast(String prefix);
+    void broadcast(Function<Player, String> consumer);
 
-    void broadcast(TextComponent text);
+    void broadcastComponent(Function<Player, TextComponent> consumer);
 
     MatchTeam getWinningTeam();
 
     MatchTeam getLosingTeam();
 
     void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer);
-
-    String getId();
 
     int getEloChanges();
 

@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.AnvilButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
@@ -76,7 +77,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Match History";
+        return CC.translateOrDefault(player, "match_history_menu_title", "Match History");
     }
 
     @Override
@@ -165,16 +166,18 @@ public class MatchHistoryMenu extends PaginatedMenu {
         buttons.put(4, new OnlyCompetitiveButton());
         buttons.put(5, new OnlyKitButton());
 
-        buttons.put(8, new SearchPlayerButton());
+        buttons.put(8, new SearchPlayerButton(player));
 
         if (pages == 0) {
             buttons.put(22, new Button() {
                 @Override
                 public ItemStack getItem(Player player) {
-                    return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lAucun Match").setLore(
-                            "§7Il n'y a aucun match",
-                            "§7à afficher"
-                    ).toItemStack();
+                    return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                            .setName(CC.translateOrDefault(player, "match_history_menu_no_matches_title", "§c§lAucun Match"))
+                            .setLore(
+                                    CC.translateOrDefault(player, "match_history_menu_no_matches_line1", "§7Il n'y a aucun match"),
+                                    CC.translateOrDefault(player, "match_history_menu_no_matches_line2", "§7à afficher")
+                            ).toItemStack();
                 }
             });
         }
@@ -206,10 +209,10 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public ItemStack getItem(Player player) {
             ItemBuilder itemBuilder = new ItemBuilder(practiceEngine.getMatchHandler().getMatchOverviewItem(player, match));
-            itemBuilder.addLoreLine("§6§l»§r §eCliquez-ici pour voir les détails");
+            itemBuilder.addLoreLine(CC.translateOrDefault(player, "match_history_menu_click_details", "§6§l»§r §eCliquez-ici pour voir les détails"));
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (profile.getRanks().hasPermission(RankWeight.RESP)) {
-                itemBuilder.addLoreLine("§6§l»§r §eTouche-drop: §cGérer le match");
+                itemBuilder.addLoreLine(CC.translateOrDefault(player, "match_history_menu_drop_manage", "§6§l»§r §eTouche-drop: §cGérer le match"));
             }
             return itemBuilder.toItemStack();
         }
@@ -229,15 +232,17 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private class ReverseOrderButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.WATCH).setName("§6§lOrdre des matchs").setLore(
-                    "§7Permet de changer l'§aordre§7",
-                    "§7d'affichage des matchs",
-                    " ",
-                    " §8» " + (reversed ? "§a" : "§7") + "Ordre croissant",
-                    " §8» " + (!reversed ? "§a" : "§7") + "Ordre décroissant",
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour changer l'ordre"
-            ).toItemStack();
+            return new ItemBuilder(Material.WATCH)
+                    .setName(CC.translateOrDefault(player, "match_history_menu_order_title", "§6§lOrdre des matchs"))
+                    .setLore(
+                            CC.translateOrDefault(player, "match_history_menu_order_line1", "§7Permet de changer l'§aordre§7"),
+                            CC.translateOrDefault(player, "match_history_menu_order_line2", "§7d'affichage des matchs"),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_order_ascending", " §8» {0}Ordre croissant", (reversed ? "§a" : "§7")),
+                            CC.translateOrDefault(player, "match_history_menu_order_descending", " §8» {0}Ordre décroissant", (!reversed ? "§a" : "§7")),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_order_click", "§6§l»§r §eCliquez-ici pour changer l'ordre")
+                    ).toItemStack();
         }
 
         @Override
@@ -250,16 +255,18 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private class OnlyCompetitiveButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.GOLD_AXE).setName("§6§lMatchs compétitifs").setLore(
-                    "§7Permet de §afiltrer§7 les matchs",
-                    "§7pour n'afficher que les matchs",
-                    "§7compétitifs",
-                    " ",
-                    " §8» " + (onlyCompetition ? "§a" : "§7") + "Afficher les matchs compétitifs",
-                    " §8» " + (!onlyCompetition ? "§a" : "§7") + "Afficher tous les matchs",
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour changer le filtre"
-            ).hideItemFlags().toItemStack();
+            return new ItemBuilder(Material.GOLD_AXE)
+                    .setName(CC.translateOrDefault(player, "match_history_menu_competitive_title", "§6§lMatchs compétitifs"))
+                    .setLore(
+                            CC.translateOrDefault(player, "match_history_menu_competitive_line1", "§7Permet de §afiltrer§7 les matchs"),
+                            CC.translateOrDefault(player, "match_history_menu_competitive_line2", "§7pour n'afficher que les matchs"),
+                            CC.translateOrDefault(player, "match_history_menu_competitive_line3", "§7compétitifs"),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_competitive_show", " §8» {0}Afficher les matchs compétitifs", (onlyCompetition ? "§a" : "§7")),
+                            CC.translateOrDefault(player, "match_history_menu_competitive_show_all", " §8» {0}Afficher tous les matchs", (!onlyCompetition ? "§a" : "§7")),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_competitive_click", "§6§l»§r §eCliquez-ici pour changer le filtre")
+                    ).hideItemFlags().toItemStack();
         }
 
         @Override
@@ -272,15 +279,18 @@ public class MatchHistoryMenu extends PaginatedMenu {
     private class OnlyKitButton extends Button {
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.HOPPER).setName("§6§lFiltrer par kit").setLore(
-                    "§7Permet de §afiltrer§7 les matchs",
-                    "§7pour n'afficher que les matchs",
-                    "§7avec un kit spécifique",
-                    " ",
-                    " §8» " + (onlyKit != null ? "§a" + onlyKit.getName() : "§cAucun kit filtré"),
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour changer le filtre"
-            ).toItemStack();
+            return new ItemBuilder(Material.HOPPER)
+                    .setName(CC.translateOrDefault(player, "match_history_menu_filter_kit_title", "§6§lFiltrer par kit"))
+                    .setLore(
+                            CC.translateOrDefault(player, "match_history_menu_filter_kit_line1", "§7Permet de §afiltrer§7 les matchs"),
+                            CC.translateOrDefault(player, "match_history_menu_filter_kit_line2", "§7pour n'afficher que les matchs"),
+                            CC.translateOrDefault(player, "match_history_menu_filter_kit_line3", "§7avec un kit spécifique"),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_filter_kit_current", " §8» {0}",
+                                    (onlyKit != null ? "§a" + onlyKit.getName() : CC.translateOrDefault(player, "match_history_menu_filter_kit_none", "§cAucun kit filtré"))),
+                            " ",
+                            CC.translateOrDefault(player, "match_history_menu_filter_kit_click", "§6§l»§r §eCliquez-ici pour changer le filtre")
+                    ).toItemStack();
         }
 
         @Override
@@ -292,16 +302,16 @@ public class MatchHistoryMenu extends PaginatedMenu {
                 }
 
                 @Override
-                public List<String> getCustomStartLore() {
+                public List<String> getCustomStartLore(Player player) {
                     return List.of(
-                            "§7Permet de n'afficher que",
-                            "§7ce kit dans l'historique."
+                            CC.translateOrDefault(player, "match_history_menu_kit_select_line1", "§7Permet de n'afficher que"),
+                            CC.translateOrDefault(player, "match_history_menu_kit_select_line2", "§7ce kit dans l'historique.")
                     );
                 }
 
                 @Override
                 public String getPrePaginatedTitle(Player player) {
-                    return "Filtrer par kit";
+                    return CC.translateOrDefault(player, "match_history_menu_filter_kit_menu_title", "Filtrer par kit");
                 }
 
                 @Override
@@ -314,20 +324,24 @@ public class MatchHistoryMenu extends PaginatedMenu {
     }
 
     private class SearchPlayerButton extends AnvilButton {
-        public SearchPlayerButton() {
-            super(new ItemBuilder(Material.NAME_TAG).setName("§6§lRechercher un joueur").setLore(
-                            "§7Permet de §afiltrer§7 les matchs",
-                            "§7pour n'afficher que les matchs",
-                            "§7avec un joueur spécifique",
-                            " ",
-                            " §8» " + (targetSearch != null ? "§a" + targetSearch : "§cAucun joueur recherché"),
-                            " ",
-                            "§6§l»§r §eCliquez-ici pour rechercher un joueur").toItemStack(),
-                    "Rechercher un joueur",
+        public SearchPlayerButton(Player player) {
+            super(new ItemBuilder(Material.NAME_TAG)
+                            .setName(CC.translateOrDefault(player, "match_history_menu_search_player_title", "§6§lRechercher un joueur"))
+                            .setLore(
+                                    CC.translateOrDefault(player, "match_history_menu_search_player_line1", "§7Permet de §afiltrer§7 les matchs"),
+                                    CC.translateOrDefault(player, "match_history_menu_search_player_line2", "§7pour n'afficher que les matchs"),
+                                    CC.translateOrDefault(player, "match_history_menu_search_player_line3", "§7avec un joueur spécifique"),
+                                    " ",
+                                    CC.translateOrDefault(player, "match_history_menu_search_player_current", " §8» {0}",
+                                            (targetSearch != null ? "§a" + targetSearch : CC.translateOrDefault(player, "match_history_menu_search_player_none", "§cAucun joueur recherché"))),
+                                    " ",
+                                    CC.translateOrDefault(player, "match_history_menu_search_player_click", "§6§l»§r §eCliquez-ici pour rechercher un joueur")
+                            ).toItemStack(),
+                    CC.translateOrDefault(player, "match_history_menu_search_player_anvil_title", "Rechercher un joueur"),
                     "",
-                    (player, s) -> {
+                    (otherPlayer, s) -> {
                         loadedMatches.clear();
-                        BukkitAPI.getMenuHandler().openMenu(player, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s, season));
+                        BukkitAPI.getMenuHandler().openMenu(otherPlayer, new MatchHistoryMenu(oldMenu, profile, onlyKit, reversed, onlyCompetition, s, season));
                     }
             );
         }

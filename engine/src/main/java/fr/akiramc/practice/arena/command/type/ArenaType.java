@@ -21,7 +21,7 @@ public class ArenaType implements PType<Arena> {
 
         if (arena == null) {
             if (sender instanceof Player player) {
-                player.sendMessage(CC.prefix("§cCette arène n'existe pas.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_not_found", "§cCette arène n'existe pas."));
             }
             return null;
         }

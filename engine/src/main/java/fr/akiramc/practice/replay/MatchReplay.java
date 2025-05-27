@@ -4,6 +4,7 @@ import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.practice.PracticeEngine;
@@ -136,8 +137,18 @@ public class MatchReplay {
         if (player != null) {
             String duration = "§b§l" + TimeUtil.niceTime(ticks * 50) + "§b/" + TimeUtil.niceTime(replay.getMatch().getDuration() + 5);
             ChatColor positive = speed >= 1 ? ChatColor.GREEN : ChatColor.RED;
-            String speed = "§8(" + positive + this.speed + "x§8)";
-            String actionBar = "§e§l» §6§lReplay §fen " + (paused ? "§cpause" : "§acours") + "§f: " + duration + " " + speed + " §e§l«";
+            String speedText = "§8(" + positive + this.speed + "x§8)";
+            
+            String pausedStateText = CC.translateOrDefault(player, 
+                paused ? "replay_state_paused" : "replay_state_playing", 
+                paused ? "§cpause" : "§acours");
+                
+            String actionBar = CC.translateOrDefault(player, "replay_action_bar", 
+                "§e§l» §6§lReplay §fen {0}§f: {1} {2} §e§l«", 
+                pausedStateText, 
+                duration, 
+                speedText);
+                
             Title.sendActionBar(player, actionBar);
         }
     }

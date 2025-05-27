@@ -17,6 +17,13 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
     private boolean onlyRanked = true;
     private int pingRange = -1;
     private boolean eloTab = true;
+    private boolean lobbyVisibility = true;
+    private boolean disabledPartyInvites = true;
+    private boolean disabledPeakEloInTabElo = true;
+    private boolean disabledTitles = true;
+    private boolean blockHitSounds = false;
+    private boolean rankPrefix = true;
+    private boolean flying = false;
 
     @Override
     public void writeData(ObjectDataOutput output) throws IOException {
@@ -24,6 +31,13 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
         output.writeBoolean(onlyRanked);
         output.writeInt(pingRange);
         output.writeBoolean(eloTab);
+        output.writeBoolean(lobbyVisibility);
+        output.writeBoolean(disabledPartyInvites);
+        output.writeBoolean(disabledPeakEloInTabElo);
+        output.writeBoolean(disabledTitles);
+        output.writeBoolean(blockHitSounds);
+        output.writeBoolean(rankPrefix);
+        output.writeBoolean(flying);
     }
 
     @Override
@@ -32,5 +46,12 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
         onlyRanked = input.readBoolean();
         pingRange = input.readInt();
         eloTab = input.readBoolean();
+        lobbyVisibility = input.readBoolean();
+        disabledPartyInvites = input.readBoolean();
+        disabledPeakEloInTabElo = input.readBoolean();
+        disabledTitles = input.readBoolean();
+        blockHitSounds = input.readBoolean();
+        rankPrefix = input.readBoolean();
+        flying = input.readBoolean();
     }
 }

@@ -3,7 +3,6 @@ package fr.akiramc.practice.replay;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.replay.collection.ReplayCollection;
 
-import java.util.UUID;
 import java.util.function.Consumer;
 
 public class ReplayHandler {
@@ -16,11 +15,11 @@ public class ReplayHandler {
         this.replayCollection = new ReplayCollection(practiceEngine);
     }
 
-    public void loadReplay(UUID id, Consumer<Replay> consumer) {
+    public void loadReplay(String id, Consumer<Replay> consumer) {
         replayCollection.loadReplay(id).subscribe(consumer);
     }
 
-    public void exists(UUID id, Consumer<Boolean> consumer) {
+    public void exists(String id, Consumer<Boolean> consumer) {
         replayCollection.exists(id).subscribe(consumer);
     }
 

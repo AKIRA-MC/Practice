@@ -75,7 +75,22 @@ public class MatchListener implements PacketListener, Listener {
         }
     }
 
-    /*@EventHandler
+    @EventHandler
+    public void onPotionConsume(PlayerItemConsumeEvent event) {
+        Player player = event.getPlayer();
+
+        if (event.getItem().getType() == Material.POTION) {
+            int slot = player.getInventory().getHeldItemSlot();
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                ItemStack slotItem = player.getInventory().getItem(slot);
+                if (slotItem.getType() == Material.GLASS_BOTTLE) {
+                    player.getInventory().setItem(slot, null);
+                }
+            }, 1);
+        }
+    }
+
+        /*@EventHandler
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player damager) {
             PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(damager.getUniqueId());
@@ -615,7 +630,7 @@ public class MatchListener implements PacketListener, Listener {
                     location.getBlockZ()));
             if (location.getY() > highestY + match.getArena().getMaxHeight()) {
                 event.setCancelled(true);
-                player.sendMessage(CC.prefix("§cVous avez atteint la hauteur maximale de la map.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_max_height_reached", "§cVous avez atteint la hauteur maximale de la map."));
             }
         }
     }

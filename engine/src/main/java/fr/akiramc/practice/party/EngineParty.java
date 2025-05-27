@@ -75,9 +75,9 @@ public class EngineParty implements Party {
         this.partyHandler.removeParty(this);
 
         this.playSound(Sound.ANVIL_LAND, 1f, 2f);
-        this.sendMessage(CC.prefix("§cLa partie a été supprimée.", CC.AKIRA_PREFIX));
+        this.sendTranslatedMessage(CC.AKIRA_PREFIX, "party_disbanded", "§cLa partie a été supprimée.");
 
-        this.members.forEach((uuid, partyMember) -> {
+        this.members.forEach((_, partyMember) -> {
             Player player = partyMember.getPlayer();
             PracticeProfile practiceProfile = player == null ? null : partyHandler.getPracticeEngine().getProfileHandler().getProfile(player);
             if (practiceProfile != null) {
@@ -96,6 +96,23 @@ public class EngineParty implements Party {
             Player player = partyMember.getPlayer();
             if (player != null) {
                 player.sendMessage(message);
+            }
+        });
+    }
+    
+    /**
+     * Sends a translated message to all party members
+     * 
+     * @param prefix The message prefix
+     * @param translationKey The translation key
+     * @param defaultMessage The default message
+     * @param args Arguments to format into the message
+     */
+    public void sendTranslatedMessage(String prefix, String translationKey, String defaultMessage, String... args) {
+        this.members.values().forEach(partyMember -> {
+            Player player = partyMember.getPlayer();
+            if (player != null) {
+                player.sendMessage(CC.translateOrDefault(prefix, player, translationKey, defaultMessage, args));
             }
         });
     }

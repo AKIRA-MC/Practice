@@ -3,6 +3,7 @@ package fr.akiramc.practice.match.menu;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.pagination.small.SmallPaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -26,7 +27,7 @@ public class MatchOverviewPlayerDamageMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Match Damage Overview";
+        return CC.translateOrDefault(player, "match_overview_player_damage_menu_title", "Match Damage Overview");
     }
 
     @Override

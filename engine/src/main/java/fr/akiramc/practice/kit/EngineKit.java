@@ -48,6 +48,10 @@ public class EngineKit implements Kit {
 
     private List<PotionEffect> potionEffects = new ArrayList<>();
 
+    private int maxMatchMinutes = 5 * 60;
+
+    private String knockbackProfile = "vanilla";
+
     public EngineKit() {
         this.practiceEngine = PracticeEngine.getInstance();
     }

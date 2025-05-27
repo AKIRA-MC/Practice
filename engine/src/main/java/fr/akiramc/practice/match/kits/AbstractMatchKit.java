@@ -96,7 +96,7 @@ public class AbstractMatchKit implements Listener {
         MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
         if (matchPlayer != null) {
             long timeLeft = (latestActivation.get(matchPlayer) + (getCooldownAmount() * 1000L)) - System.currentTimeMillis();
-            player.sendMessage(CC.prefix("§cVous êtes encore en cooldown: §4" + formatTime(timeLeft) + "s§c.", PREFIX));
+            player.sendMessage(CC.translateOrDefault(PREFIX, player, "match_kit_cooldown", "§cVous êtes encore en cooldown: §4{0}s§c.", formatTime(timeLeft)));
         }
     }
 
@@ -108,7 +108,7 @@ public class AbstractMatchKit implements Listener {
 
         MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
         if (matchPlayer != null) {
-            player.sendMessage(CC.prefix("§cVous êtes encore en cooldown: §4" + formatTime(timeLeft) + "s§c.", PREFIX));
+            player.sendMessage(CC.translateOrDefault(PREFIX, player, "match_kit_cooldown", "§cVous êtes encore en cooldown: §4{0}s§c.", formatTime(timeLeft)));
         }
     }
 

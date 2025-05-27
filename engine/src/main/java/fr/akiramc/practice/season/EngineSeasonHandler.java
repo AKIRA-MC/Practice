@@ -13,6 +13,8 @@ public class EngineSeasonHandler implements SeasonHandler {
 
     private final Map<PracticeSeason, List<Kit>> cacheKits = new HashMap<>();
 
+    private final List<Kit> randomKits = new ArrayList<>();
+
     public EngineSeasonHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -48,5 +50,14 @@ public class EngineSeasonHandler implements SeasonHandler {
         }
 
         return cacheKits.get(season);
+    }
+
+    @Override
+    public Collection<Kit> getRandomKits() {
+        if (randomKits.isEmpty()) {
+            List<String> randomKitsNames = List.of("Soup", "EHG", "Archer", "Diamond", "Classic", "SG", "Debuff", "Gapple", "Sumo", "Timolia", "BuildUHC", "BorderUHC");
+
+        }
+        return new ArrayList<>();
     }
 }

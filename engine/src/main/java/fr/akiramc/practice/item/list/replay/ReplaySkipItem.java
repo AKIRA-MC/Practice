@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.replay;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -43,7 +44,9 @@ public class ReplaySkipItem implements PracticeItem {
             return null;
         }
 
-        return (add ? "§a§l+" : "§c§l-") + "5 secondes";
+        return CC.translateOrDefault(player, add ? "replay_skip_forward_item_name" : "replay_skip_backward_item_name",
+            "{0}5 secondes", 
+            add ? "§a§l+" : "§c§l-");
     }
 
     @Override

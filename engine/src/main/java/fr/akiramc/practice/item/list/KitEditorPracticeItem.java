@@ -1,6 +1,7 @@
 package fr.akiramc.practice.item.list;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
@@ -28,7 +29,7 @@ public class KitEditorPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§c§lÉditeur de Kits";
+        return CC.translateOrDefault(player, "item_kit_editor_title", "§c§lÉditeur de Kits");
     }
 
     @Override
@@ -36,14 +37,14 @@ public class KitEditorPracticeItem implements PracticeItem {
         BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
             public String getPrePaginatedTitle(Player player) {
-                return "Éditeur de Kits";
+                return CC.translateOrDefault(player, "item_kit_editor_menu_title", "Éditeur de Kits");
             }
 
             @Override
-            public List<String> getCustomStartLore() {
+            public List<String> getCustomStartLore(Player player) {
                 return List.of(
-                        "§7Permet de modifier ton",
-                        "§7inventaire pour ce kit"
+                        CC.translateOrDefault(player, "item_kit_editor_desc_line1", "§7Permet de modifier ton"),
+                        CC.translateOrDefault(player, "item_kit_editor_desc_line2", "§7inventaire pour ce kit")
                 );
             }
 

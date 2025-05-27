@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.server.ServerHandler;
 import fr.akiramc.bukkit.server.menu.ServerSelectorMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
@@ -26,7 +27,7 @@ public class NavigationPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§6§lNavigation";
+        return CC.translateOrDefault(player, "navigation_item_name", "§6§lNavigation");
     }
 
     @Override

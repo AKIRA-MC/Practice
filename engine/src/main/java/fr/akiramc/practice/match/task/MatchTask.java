@@ -14,9 +14,12 @@ import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
 import fr.akiramc.practice.match.kits.menu.MatchBanKitMenu;
 import fr.akiramc.practice.match.kits.menu.MatchPickKitMenu;
+import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.spigot.AkiraSpigot;
+import fr.akiramc.spigot.knockback.Knockback;
 import lombok.Setter;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
@@ -25,6 +28,7 @@ import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.craftbukkit.v1_8_R3.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Zombie;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.scheduler.BukkitRunnable;
@@ -71,6 +75,18 @@ public class MatchTask extends BukkitRunnable {
             this.initPlayer(matchPlayer, match.getPosition().getSpawn2(), enchantedItems);
         }
 
+        for (PracticeProfile onlineProfile : practiceEngine.getProfileHandler().getOnlineProfiles()) {
+            if (onlineProfile.getFollowingPlayer() == null) {
+                continue;
+            }
+
+            if (match.getMatchPlayers().stream().anyMatch(matchPlayer -> matchPlayer.getUniqueId().equals(onlineProfile.getFollowingPlayer().getUniqueId()))) {
+                if (onlineProfile.isInLobby()) {
+                    match.addSpectator(onlineProfile);
+                }
+            }
+        }
+
         hasEnderPearl = Arrays.stream(match.getKit().getItems())
                 .anyMatch(itemStack -> itemStack != null && itemStack.getType().name().contains("ENDER_PEARL"));
 
@@ -90,6 +106,15 @@ public class MatchTask extends BukkitRunnable {
         profile.setLastDuelUniqueId(null);
         profile.setLastDuelKit(null);
         profile.getLastQueueKits().clear();
+
+        Knockback<?, ?, ?, ?> knockback;
+        if (match.getKit().getKnockbackProfile() == null) {
+            knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile("vanilla");
+        } else {
+            knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile(match.getKit().getKnockbackProfile());
+        }
+
+        player.setKnockback(knockback);
 
         if (match.isRanked()) {
             profile.getLastQueueKits().addAll(profile.getQueues().stream().map(ProfileQueue::getKit).toList());
@@ -129,6 +154,7 @@ public class MatchTask extends BukkitRunnable {
         }
         player.teleport(toTeleport.clone().add(0, 0.5, 0));
         player.setGameMode(GameMode.SURVIVAL);
+        player.setAllowFlight(false);
 
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             if (!match.isFFA()) {
@@ -179,29 +205,36 @@ public class MatchTask extends BukkitRunnable {
     @Override
     public void run() {
         if (ticksLeft-- > 0) {
+            updateEnderPearlCooldown();
             return;
         }
 
         ticksLeft = 20;
         if (!match.isStarted()) {
+            match.setStartDuration(match.getStartDuration() + 1);
+
             boolean specialKits = match.isSpecialKits() && (!match.isSelectedBans() || !match.isSelectedPicks());
 
             for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
                 Player player = matchPlayer.getPlayer();
 
                 if (player != null) {
+                    ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+
                     if (!specialKits) {
                         if (match.getStartTimer() != 0) {
-                            player.sendMessage(CC.prefix("Début du match dans §e" + match.getStartTimer() + "§f secondes", CC.AKIRA_PREFIX));
+                            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_task_start_countdown", "Début du match dans §e{0}§f secondes", String.valueOf(match.getStartTimer())));
                         } else {
                             Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
                                 Title.clearTitle(player);
                             }, 30);
                         }
-                        Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
+                        if (profileData.getSettings().isDisabledTitles()) {
+                            Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
+                        }
                     } else if (match.getStartTimer() == 5) {
                         if (match.isSelectedBans()) {
-                            player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §6pick§f.", CC.AKIRA_PREFIX));
+                            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_task_pick_kit_time", "Vous avez un total de §b5 secondes§f pour choisir un §6pick§f."));
                         }
 
                         if (!match.isSelectedBans()) {
@@ -212,7 +245,7 @@ public class MatchTask extends BukkitRunnable {
                             } else {
                                 MatchTeam team = match.getTeam(player.getUniqueId());
                                 if (team.getLeader() != null && team.getLeader().equals(matchPlayer)) {
-                                    player.sendMessage(CC.prefix("Vous avez un total de §b5 secondes§f pour choisir un §cban§f.", CC.AKIRA_PREFIX));
+                                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_task_ban_kit_time", "Vous avez un total de §b5 secondes§f pour choisir un §cban§f."));
                                     BukkitAPI.getMenuHandler().openMenu(player, new MatchBanKitMenu(match, (EngineMatchPlayer) matchPlayer));
                                 }
                             }
@@ -266,17 +299,6 @@ public class MatchTask extends BukkitRunnable {
             return;
         }
 
-        if (hasEnderPearl) {
-            for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
-                EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
-                Player player = matchPlayer.getPlayer();
-                long lastPearl = engineMatchPlayer.getLastPearl();
-                if (player != null && lastPearl != 0 && System.currentTimeMillis() - lastPearl < 15000) {
-                    player.setLevel((int) ((15000 - (System.currentTimeMillis() - lastPearl)) / 1000));
-                }
-            }
-        }
-
         for (PracticeProfile spectator : match.getSpectators()) {
             Player player = spectator.getPlayer();
             if (player == null) {
@@ -286,11 +308,83 @@ public class MatchTask extends BukkitRunnable {
 
             ArenaPosition arena = match.getPosition();
             if (!player.getWorld().equals(arena.getCenter().getWorld()) || player.getLocation().distance(arena.getCenter()) > 333) {
-                player.sendMessage(CC.prefix("§cVous avez été téléporté au centre de l'arène car vous étiez trop loin", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_task_teleported_center", "§cVous avez été téléporté au centre de l'arène car vous étiez trop loin"));
                 player.teleport(arena.getCenter());
             }
         }
 
         match.setDuration(match.getDuration() + 1);
+
+        int maxMatchDuration = match.getKit().getMaxMatchMinutes() * 60;
+
+        if (maxMatchDuration > 5 * 60 && maxMatchDuration - match.getDuration() == 5 * 60) {
+            broadcastTimeRemaining(5 * 60);
+        } else if (maxMatchDuration - match.getDuration() == 2 * 60) {
+            broadcastTimeRemaining(2 * 60);
+        } else if (maxMatchDuration - match.getDuration() == 60) {
+            broadcastTimeRemaining(60);
+        } else if (maxMatchDuration - match.getDuration() == 30) {
+            broadcastTimeRemaining(30);
+        } else if (maxMatchDuration - match.getDuration() == 10) {
+            broadcastTimeRemaining(10);
+        } else if (maxMatchDuration - match.getDuration() >= 1 && maxMatchDuration - match.getDuration() <= 5) {
+            broadcastTimeRemaining(maxMatchDuration - match.getDuration());
+        }
+
+        if (match.getDuration() >= maxMatchDuration) {
+            List<MatchPlayer> playersOrderedByDamageTaken = match.getMatchPlayers().stream()
+                    .filter(matchPlayer -> !matchPlayer.isDead())
+                    .sorted((mp1, mp2) -> {
+                        double damageTaken1 = mp1.getDamageTaken();
+                        double damageTaken2 = mp2.getDamageTaken();
+                        return Double.compare(damageTaken2, damageTaken1);
+                    }).toList();
+
+            for (int i = 0; i < playersOrderedByDamageTaken.size() - 1; i++) {
+                MatchPlayer matchPlayer = playersOrderedByDamageTaken.get(i);
+                Player player = matchPlayer.getPlayer();
+
+                if (player != null) {
+                    player.damage(0.1);
+                    player.setHealth(0);
+                } else {
+                    Zombie zombie = matchPlayer.getOfflinePlayerData().getZombie();
+                    if (zombie != null) {
+                        zombie.damage(999L);
+                    }
+                }
+            }
+        }
+    }
+
+    private void updateEnderPearlCooldown() {
+        if (hasEnderPearl) {
+            for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                Player player = matchPlayer.getPlayer();
+                long lastPearl = engineMatchPlayer.getLastPearl();
+                if (player != null && lastPearl != 0 && System.currentTimeMillis() - lastPearl < MatchDataListener.ENDER_PEARL_COOLDOWN) {
+                    long timeLeft = MatchDataListener.ENDER_PEARL_COOLDOWN - (System.currentTimeMillis() - lastPearl);
+                    float total = (float) timeLeft / MatchDataListener.ENDER_PEARL_COOLDOWN;
+                    int secondsLeft = (int) (timeLeft / 1000);
+                    player.setLevel(secondsLeft);
+                    player.setExp(total);
+                }
+            }
+        }
+    }
+
+    private void broadcastTimeRemaining(int time) {
+        for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+            Player player = matchPlayer.getPlayer();
+            String plural = time > 1 ? "s" : "";
+            if (player != null) {
+                if (time > 60) {
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "match_task_time_remaining_minutes", String.valueOf(time / 60), plural));
+                } else {
+                    player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "match_task_time_remaining_seconds", String.valueOf(time), plural));
+                }
+            }
+        }
     }
 }

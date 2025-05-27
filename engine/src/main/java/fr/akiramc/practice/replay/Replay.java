@@ -7,7 +7,6 @@ import fr.akiramc.practice.replay.action.ReplayAction;
 import fr.akiramc.practice.replay.action.ReplayActions;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import java.lang.reflect.Field;
@@ -17,17 +16,21 @@ import java.util.UUID;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
 @AllArgsConstructor
 public class Replay {
     @SerializedName("_id")
-    private final UUID uniqueId;
+    private String id;
     private final EngineMatch match;
 
     private long ticks = 0;
 
     private final Map<UUID, Skin> skins = new HashMap<>();
     private Map<Long, ReplayActions> actions = new HashMap<>();
+
+    public Replay(String id, EngineMatch match) {
+        this.id = id;
+        this.match = match;
+    }
 
     public <T> T getAction(ReplayAction action) {
         ReplayActions actions = this.actions.get(ticks);

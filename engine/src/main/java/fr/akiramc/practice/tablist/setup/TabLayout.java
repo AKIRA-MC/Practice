@@ -14,6 +14,8 @@ import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.tablist.TabEntry;
 import fr.akiramc.practice.tablist.TablistHandler;
 import fr.akiramc.practice.tablist.utils.StringUtils;
+import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import lombok.Getter;
 import lombok.extern.log4j.Log4j2;
@@ -102,7 +104,22 @@ public class TabLayout {
         }
 
         if (!rendered) {
+            List<WrapperPlayServerPlayerInfo.PlayerData> playerData = new ArrayList<>();
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                Profile profile = API.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+                UserProfile userProfile = new UserProfile(onlinePlayer.getUniqueId(), onlinePlayer.getName(), List.of(
+                        new TextureProperty("textures", profile.getDisplayTextureValue(), profile.getDisplayTextureSignature())
+                ));
+                playerData.add(new WrapperPlayServerPlayerInfo.PlayerData(null, userProfile, GameMode.SURVIVAL, -1));
+            }
+
+            WrapperPlayServerPlayerInfo removePlayerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER, playerData);
+            sendPacket(removePlayerInfo);
+
             create();
+
+            WrapperPlayServerPlayerInfo addPlayerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.ADD_PLAYER, playerData);
+            sendPacket(addPlayerInfo);
             return;
         }
 
@@ -202,16 +219,22 @@ public class TabLayout {
     }
 
     public void removeAll() {
+        List<WrapperPlayServerPlayerInfo.PlayerData> playerData = new ArrayList<>();
         for (int i = 0; i < maxEntries; i++) {
             TabEntryInfo entryInfo = entryMapping.get(i);
-            if (entryInfo == null || entryInfo.getPlayerData() == null) {
+            if (entryInfo == null) {
                 continue;
             }
 
-            WrapperPlayServerPlayerInfo playerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER,
-                    List.of(entryInfo.getPlayerData()));
-            sendPacket(playerInfo);
+            if (entryInfo.getPlayerData() != null) {
+                playerData.add(entryInfo.getPlayerData());
+            } else {
+                playerData.add(new WrapperPlayServerPlayerInfo.PlayerData(null, entryInfo.getProfile(), GameMode.SURVIVAL, -1));
+            }
         }
+
+        WrapperPlayServerPlayerInfo playerInfo = new WrapperPlayServerPlayerInfo(WrapperPlayServerPlayerInfo.Action.REMOVE_PLAYER, playerData);
+        sendPacket(playerInfo);
     }
 
     private void sendPacket(PacketWrapper<?> packetWrapper) {

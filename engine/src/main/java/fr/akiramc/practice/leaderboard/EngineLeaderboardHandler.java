@@ -181,6 +181,9 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
 
     public void showLeaderboard(EnginePracticeProfile profile, Player player) {
         Kit kit = profile.getLeaderboardKit();
+        
+        // Note: We're keeping the hologram structure as is since it's a critical display element
+        // The hologram itself isn't player-specific in the way it's constructed
         HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
                 .line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"))
                 .line(new TextLine("§e§l» §fLeaderboard §6§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))

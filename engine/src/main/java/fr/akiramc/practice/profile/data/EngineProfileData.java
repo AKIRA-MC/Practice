@@ -238,7 +238,7 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
             Player player = Bukkit.getPlayer(this.uniqueId);
             if (player != null) {
                 EloRank eloRank = EloRank.getRank(stats.getElo());
-                player.sendMessage(CC.prefix("§fVous avez downrank en §6" + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "profile_data_downrank", "§fVous avez downrank en §6{0} §favec le kit §6{1}§f.", eloRank.getFullName(), kit.getName()));
             }
         } else {
             int newElo = stats.getElo() - eloChanges;
@@ -271,8 +271,9 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
                 PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
 
                 EloRank eloRank = EloRank.getRank(elo + 100);
-                Bukkit.broadcastMessage(CC.prefix(practiceProfile.getNameColor() + this.getDisplayName() + " §fa atteint le rang " +
-                        eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
+                for (Player otherPlayer : Bukkit.getOnlinePlayers()) {
+                    otherPlayer.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, otherPlayer, "profile_data_uprank_broadcast", "{0} §fa atteint le rang {1} §favec le kit §6{2}§f.", practiceProfile.getNameColor() + this.getDisplayName(), eloRank.getFullName(), kit.getName()));
+                }
             });
         }
 
@@ -282,7 +283,7 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         }
 
         EloRank eloRank = EloRank.getRank(elo + 100);
-        player.sendMessage(CC.prefix("§fVous avez atteint le rang " + eloRank.getFullName() + " §favec le kit §6" + kit.getName() + "§f.", CC.AKIRA_PREFIX));
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "profile_data_uprank", "§fVous avez atteint le rang {0} §favec le kit §6{1}§f.", eloRank.getFullName(), kit.getName()));
     }
 
     @Override

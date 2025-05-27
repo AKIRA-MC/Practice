@@ -30,7 +30,7 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Banissements de kits";
+        return CC.translateOrDefault(player, "match_ban_kit_menu_title", "Banissements de kits");
     }
 
     @Override
@@ -58,9 +58,10 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
         }
 
         buttons.put(4, new DisplayButton(new ItemBuilder(Material.INK_SACK).setDurability(1).setLore(
-                "§7Choississez un kit à §cbannir§7",
-                "§7pour le match."
-        ).setName("§c§lPhase de ban").setAmount(Math.min(5, engineMatch.getStartTimer() + 1)).toItemStack()));
+                CC.translateOrDefault(player, "match_ban_kit_menu_desc_line1", "§7Choississez un kit à §cbannir§7"),
+                CC.translateOrDefault(player, "match_ban_kit_menu_desc_line2", "§7pour le match.")
+        ).setName(CC.translateOrDefault(player, "match_ban_kit_menu_phase_title", "§c§lPhase de ban"))
+         .setAmount(Math.min(5, engineMatch.getStartTimer() + 1)).toItemStack()));
 
         return buttons;
     }
@@ -95,11 +96,14 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
             }
             lore.addAll(List.of(
                     " ",
-                    selected ? "§4§l» §c§mClique pour bannir" : "§4§l» §cClique pour bannir"
+                    selected ? 
+                        CC.translateOrDefault(player, "match_ban_kit_menu_selected", "§4§l» §c§mClique pour bannir") : 
+                        CC.translateOrDefault(player, "match_ban_kit_menu_click", "§4§l» §cClique pour bannir")
             ));
 
             ItemBuilder itemBuilder = new ItemBuilder(value.getItemStack().clone()).setLore(lore)
-                    .setName(value.getColor() + "§l" + value.getName() + (selected ? " §8(§aSélectionné§8)" : ""));
+                    .setName(value.getColor() + "§l" + value.getName() + 
+                        (selected ? CC.translateOrDefault(player, "match_ban_kit_menu_selected_suffix", " §8(§aSélectionné§8)") : ""));
             if (selected) {
                 itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
             }

@@ -5,12 +5,14 @@ import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.hazelcast.map.IMap;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.EngineArena;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.match.collection.CounterCollection;
 import fr.akiramc.practice.match.collection.MatchCollection;
 import fr.akiramc.practice.match.command.MatchesCommands;
 import fr.akiramc.practice.match.command.SpectatorCommand;
@@ -46,8 +48,9 @@ import java.util.function.Consumer;
 public class EngineMatchHandler implements MatchHandler {
     private final PracticeEngine practiceEngine;
 
-    private final IMap<UUID, EngineMatch> matchesMap;
+    private final IMap<String, EngineMatch> matchesMap;
     private final MatchCollection matchCollection;
+    private final CounterCollection counterCollection;
 
     private final List<EngineMatch> matches = new ArrayList<>();
 
@@ -68,6 +71,7 @@ public class EngineMatchHandler implements MatchHandler {
         this.practiceEngine = practiceEngine;
 
         this.matchCollection = new MatchCollection(practiceEngine);
+        this.counterCollection = new CounterCollection(practiceEngine);
         this.matchesMap = ClientAPI.getInstance().getHazelcastHandler().getMap("practice_matches");
         this.matchesMap.clear();
 
@@ -132,31 +136,52 @@ public class EngineMatchHandler implements MatchHandler {
                 .findFirst().orElse(PracticeSeason.ONE);
         List<String> lore = new ArrayList<>(Arrays.asList(
                 " ",
-                "§6┃ §f§lInformations",
-                " §6▪ §fDate: §e" + TimeUtil.formatDate(match.getStartTime()),
-                " §6▪ §fKit: §e" + match.getKit().getName(),
-                " §6▪ §fArène: §e" + (match.getArena() == null ? "§cUnknown" : match.getArena().getFormattedName()),
-                " §6▪ §fDurée: §e" + TimeUtil.niceTimeOM(match.getDuration()),
-                " §e▪ §fSaison: §e" + season.getName(),
+                CC.translateOrDefault(player, "match_overview_info_header", "§6┃ §f§lInformations"),
+                CC.translateOrDefault(player, "match_overview_info_date", " §6▪ §fDate: §e{0}", TimeUtil.formatDate(match.getStartTime())),
+                CC.translateOrDefault(player, "match_overview_info_kit", " §6▪ §fKit: §e{0}", match.getKit().getName()),
+                CC.translateOrDefault(player, "match_overview_info_arena", " §6▪ §fArène: §e{0}", 
+                    (match.getArena() == null ? CC.translateOrDefault(player, "match_overview_unknown_arena", "§cUnknown") : match.getArena().getFormattedName())),
+                CC.translateOrDefault(player, "match_overview_info_duration", " §6▪ §fDurée: §e{0}", TimeUtil.niceTimeOM(match.getDuration())),
+                CC.translateOrDefault(player, "match_overview_info_season", " §e▪ §fSaison: §e{0}", season.getName()),
                 " ",
-                "§2┃ §a§lGagnant"
+                CC.translateOrDefault(player, "match_overview_winner_header", "§2┃ §a§lGagnant")
         ));
-        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §a▪ §f" + matchPlayer.getName() +
-                (match.isRanked() ? " §a(+" + match.getEloChanges() + ")" : "")));
+        // Winners display with Elo changes if ranked
+        match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> {
+            if (match.isRanked()) {
+                lore.add(CC.translateOrDefault(player, "match_overview_winner_player_ranked", 
+                        " §a▪ §f{0} §a(+{1})", matchPlayer.getName() == null ? "null" : matchPlayer.getName(), String.valueOf(match.getEloChanges())));
+            } else {
+                lore.add(CC.translateOrDefault(player, "match_overview_winner_player", 
+                        " §a▪ §f{0}", matchPlayer.getName() == null ? "null" : matchPlayer.getName()));
+            }
+        });
 
         lore.add(" ");
-        lore.add("§4┃ §c§lPerdant:");
-        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> lore.add(" §c▪ §f" + matchPlayer.getName() +
-                (match.isRanked() ? " §c(-" + match.getEloChanges() + ")" : "")));
+        lore.add(CC.translateOrDefault(player, "match_overview_loser_header", "§4┃ §c§lPerdant:"));
+        
+        // Losers display with Elo changes if ranked
+        match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> {
+            if (match.isRanked()) {
+                lore.add(CC.translateOrDefault(player, "match_overview_loser_player_ranked", 
+                        " §c▪ §f{0} §c(-{1})", matchPlayer.getName() == null ? "null" : matchPlayer.getName(), String.valueOf(match.getEloChanges())));
+            } else {
+                lore.add(CC.translateOrDefault(player, "match_overview_loser_player", 
+                        " §c▪ §f{0}", matchPlayer.getName() == null ? "null" : matchPlayer.getName()));
+            }
+        });
         lore.add(" ");
 
         EngineMatch engineMatch = (EngineMatch) match;
         if (engineMatch.getManualNullified() != null) {
-            lore.add("§4▪ §cMatch nullifié manuellement");
+            lore.add(CC.translateOrDefault(player, "match_overview_nullified", "§4▪ §cMatch nullifié manuellement"));
             lore.add(" ");
         }
 
-        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack(player)).hideItemFlags().setName("§6§lMatch " + match.getId()).setLore(lore);
+        ItemBuilder builder = new ItemBuilder(match.getKit().getIconStack(player))
+                .hideItemFlags()
+                .setName(CC.translateOrDefault(player, "match_overview_title", "§6§lMatch {0}", match.getId()))
+                .setLore(lore);
         if (match.isRanked()) {
             builder.addEnchant(Enchantment.DURABILITY, 1);
         }
@@ -180,54 +205,39 @@ public class EngineMatchHandler implements MatchHandler {
     }
 
     @Override
-    public void loadMatch(UUID uuid, Consumer<Match> callback) {
-        if (matchesMap.containsKey(uuid)) {
-            matchesMap.getAsync(uuid).thenAccept(callback);
+    public void loadMatch(String id, Consumer<Match> callback) {
+        if (matchesMap.containsKey(id)) {
+            matchesMap.getAsync(id).thenAccept(callback);
         } else {
-            matchCollection.loadMatch(uuid).subscribe(engineMatch -> {
+            matchCollection.loadMatch(id).subscribe(engineMatch -> {
                 if (engineMatch == null) {
                     callback.accept(null);
                     return;
                 }
 
-                matchesMap.putAsync(uuid, engineMatch);
+                matchesMap.putAsync(id, engineMatch);
                 callback.accept(engineMatch);
             });
         }
     }
 
     @Override
-    public Match getMatch(UUID uuid) {
-        if (matchesMap.containsKey(uuid)) {
-            return matchesMap.get(uuid);
+    public Match getMatch(String id) {
+        if (matchesMap.containsKey(id)) {
+            return matchesMap.get(id);
         } else {
-            EngineMatch match = matchCollection.loadMatch(uuid).block();
+            EngineMatch match = matchCollection.loadMatch(id).block();
             if (match != null) {
-                matchesMap.putAsync(uuid, match);
+                matchesMap.putAsync(id, match);
             }
             return match;
         }
     }
 
     @Override
-    public Collection<Match> loadMatches(Collection<UUID> uuids) {
-        List<Match> matches = new ArrayList<>();
-
-        for (UUID uuid : uuids) {
-            this.loadMatch(uuid, match -> {
-                if (match != null) {
-                    matches.add(match);
-                }
-            });
-        }
-
-        return matches;
-    }
-
-    @Override
     public void saveMatch(Match match) {
         EngineMatch engineMatch = (EngineMatch) match;
-        this.matchesMap.putAsync(match.getUniqueId(), engineMatch);
+        this.matchesMap.putAsync(match.getId(), engineMatch);
         this.matchCollection.saveMatch(engineMatch).doOnError(Throwable::printStackTrace).subscribe();
     }
 

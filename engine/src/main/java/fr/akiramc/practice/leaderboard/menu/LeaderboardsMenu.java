@@ -34,7 +34,7 @@ public class LeaderboardsMenu extends Menu {
 
     @Override
     public String getTitle(Player player) {
-        return "Leaderboards";
+        return CC.translateOrDefault(player, "leaderboard_menu_title", "Leaderboards");
     }
 
     @Override
@@ -83,8 +83,8 @@ public class LeaderboardsMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
-            lore.add("§7Permet de voir le classement");
-            lore.add("§6Global§7 de tous les joueurs.");
+            lore.add(CC.translateOrDefault(player, "leaderboard_menu_global_description_1", "§7Permet de voir le classement"));
+            lore.add(CC.translateOrDefault(player, "leaderboard_menu_global_description_2", "§6Global§7 de tous les joueurs."));
             lore.add(" ");
             for (int i = 0; i < 3; i++) {
                 if (leaderboardHandler.getGlobalLeaderboard().size() <= i) {
@@ -107,9 +107,11 @@ public class LeaderboardsMenu extends Menu {
             if (!leaderboardHandler.getGlobalLeaderboard().isEmpty()) {
                 lore.add(" ");
             }
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BOOK_AND_QUILL)
+                   .setName(CC.translateOrDefault(player, "leaderboard_menu_global_title", "§6§lGlobal"))
+                   .setLore(lore).toItemStack();
         }
 
         @Override
@@ -134,9 +136,9 @@ public class LeaderboardsMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>();
-            lore.add("§7Permet de voir le classement");
-            lore.add("§7de tous les joueurs pour le");
-            lore.add("§7kit §6" + kit.getName() + "§7.");
+            lore.add(CC.translateOrDefault(player, "leaderboard_menu_kit_description_1", "§7Permet de voir le classement"));
+            lore.add(CC.translateOrDefault(player, "leaderboard_menu_kit_description_2", "§7de tous les joueurs pour le"));
+            lore.add(CC.translateOrDefault(player, "leaderboard_menu_kit_description_3", "§7kit §6{0}§7.", kit.getName()));
             lore.add(" ");
 
             for (int i = 0; i < 3; i++) {
@@ -160,9 +162,11 @@ public class LeaderboardsMenu extends Menu {
             if (!leaderboardHandler.getKitLeaderboard(kit).isEmpty()) {
                 lore.add(" ");
             }
-            lore.add(CC.CLICK_ME);
+            lore.add(CC.translate(player, "click_me"));
 
-            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(lore).toItemStack();
+            return new ItemBuilder(kit.getIconStack(player))
+                   .setName(CC.translateOrDefault(player, "leaderboard_menu_kit_title", "§6§l{0}", kit.getName()))
+                   .setLore(lore).toItemStack();
         }
 
         @Override

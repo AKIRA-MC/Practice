@@ -23,14 +23,14 @@ public class CreatePartyPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§a§lCréer une Party";
+        return CC.translateOrDefault(player, "create_party_item_name", "§a§lCréer une Party");
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
         if (practiceProfile.getParty() != null) {
-            player.sendMessage(CC.prefix("§cVous êtes déjà dans une party.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_already_in_party", "§cVous êtes déjà dans une party."));
             return;
         }
 

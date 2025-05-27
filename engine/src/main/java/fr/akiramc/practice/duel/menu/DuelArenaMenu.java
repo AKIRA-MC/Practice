@@ -44,7 +44,7 @@ public class DuelArenaMenu extends AbstractArenaMenu {
         }
 
         if (target == null) {
-            player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_player_offline", "§cCe joueur n'est plus en ligne."));
             return;
         }
 

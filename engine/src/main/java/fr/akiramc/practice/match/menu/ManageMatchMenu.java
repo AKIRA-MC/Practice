@@ -26,7 +26,7 @@ public class ManageMatchMenu extends SmallPaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Manage " + match.getId();
+        return CC.translateOrDefault(player, "match_manage_menu_title", "Manage {0}", match.getId());
     }
 
     @Override
@@ -43,26 +43,30 @@ public class ManageMatchMenu extends SmallPaginatedMenu {
         public ItemStack getItem(Player player) {
             String manualNullified = match.getManualNullified() == null ? null : API.getProfileHandler().getUsername(match.getManualNullified());
 
-            return new ItemBuilder(Material.INK_SACK).setDurability(1).setName("§c§lNullify Match").setLore(
-                    "§7Permet de nullifier le match",
-                    "§7et de ne pas comptabiliser",
-                    "§7les statistiques des joueurs.",
-                    " ",
-                    " §8» §7Nullifié: " + (match.isNullified() ? "§aOui" : "§cNon"),
-                    " §8» §7Nullifié Manuel: " + (manualNullified == null ? "§cNon" : "§a" + manualNullified),
-                    " ",
-                    "§6§l»§r §eCliquez-ici pour nullifier le match."
-            ).toItemStack();
+            return new ItemBuilder(Material.INK_SACK).setDurability(1)
+                    .setName(CC.translateOrDefault(player, "match_manage_menu_nullify_title", "§c§lNullify Match"))
+                    .setLore(
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_line1", "§7Permet de nullifier le match"),
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_line2", "§7et de ne pas comptabiliser"),
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_line3", "§7les statistiques des joueurs."),
+                        " ",
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_status", " §8» §7Nullifié: {0}", 
+                                           (match.isNullified() ? CC.translateOrDefault(player, "match_manage_menu_yes", "§aOui") : CC.translateOrDefault(player, "match_manage_menu_no", "§cNon"))),
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_manual", " §8» §7Nullifié Manuel: {0}", 
+                                           (manualNullified == null ? CC.translateOrDefault(player, "match_manage_menu_no", "§cNon") : "§a" + manualNullified)),
+                        " ",
+                        CC.translateOrDefault(player, "match_manage_menu_nullify_click", "§6§l»§r §eCliquez-ici pour nullifier le match.")
+                    ).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
             if (match.isNullified()) {
                 match.setManualNullified(null);
-                player.sendMessage(CC.prefix("Le match a été §cdé-nullifié§f.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_manage_menu_unnullified", "Le match a été §cdé-nullifié§f."));
             } else {
                 match.setManualNullified(player.getUniqueId());
-                player.sendMessage(CC.prefix("Le match a été §anullifié§f.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_manage_menu_nullified", "Le match a été §anullifié§f."));
             }
             match.setNullified(!match.isNullified());
             practiceEngine.getMatchHandler().saveMatch(match);

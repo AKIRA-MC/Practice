@@ -5,6 +5,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
@@ -72,7 +73,7 @@ public class PracticeStatsMenu extends Menu {
 
     @Override
     public String getTitle(Player player) {
-        return "Stats " + playerName;
+        return CC.translateOrDefault(player, "stats_menu_title", "Stats {0}", playerName);
     }
 
     @Override
@@ -141,20 +142,25 @@ public class PracticeStatsMenu extends Menu {
             SharedColor rankColor = globalRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : globalRank.getColor();
             SharedColor highestRankColor = highestRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : highestRank.getColor();
 
-            return new ItemBuilder(Material.BOOK_AND_QUILL).setName("§6§lGlobal").setLore(
-                    "§8▪ §7Ranking: §f" + profileData.getGlobalRanking(),
-                    rankColor + "▪ §7ELO: " + globalRank.getColor() + globalElo,
-                    highestRankColor + "§8▪ §7Highest: " + highestRank.getColor() + highestElo,
-                    " ",
-                    "§e▪ §7Matches: §e" + profileData.getGlobalMatches(),
-                    "§e▪ §7Victoires: §e" + profileData.getGlobalWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
-                    " ",
-                    "§b▪ §7Winstreak: §b" + profileData.getGlobalWinStreak(),
-                    "§b▪ §7Highest: §b" + profileData.getGlobalHighestWinStreak(),
-                    "§a▪ §7Playtime: §a" + profileData.getPlayTimeFormatted(),
-                    " ",
-                    "§6§l»§r §eHistorique de parties"
-            ).toItemStack();
+            return new ItemBuilder(Material.BOOK_AND_QUILL)
+                    .setName(CC.translateOrDefault(player, "stats_global_title", "§6§lGlobal"))
+                    .setLore(
+                        CC.translateOrDefault(player, "stats_ranking", "§8▪ §7Ranking: §f{0}", String.valueOf(profileData.getGlobalRanking())),
+                        CC.translateOrDefault(player, "stats_elo", "{0}▪ §7ELO: {1}{2}", 
+                            rankColor.toString(), globalRank.getColor().toString(), String.valueOf(globalElo)),
+                        CC.translateOrDefault(player, "stats_highest_elo", "{0}§8▪ §7Highest: {1}{2}",
+                            highestRankColor.toString(), highestRank.getColor().toString(), String.valueOf(highestElo)),
+                        " ",
+                        CC.translateOrDefault(player, "stats_matches", "§e▪ §7Matches: §e{0}", String.valueOf(profileData.getGlobalMatches())),
+                        CC.translateOrDefault(player, "stats_wins", "§e▪ §7Victoires: §e{0} §8({1}x{2}§8)", 
+                            String.valueOf(profileData.getGlobalWins()), winColor.toString(), DECIMAL_FORMAT.format(winRate)),
+                        " ",
+                        CC.translateOrDefault(player, "stats_winstreak", "§b▪ §7Winstreak: §b{0}", String.valueOf(profileData.getGlobalWinStreak())),
+                        CC.translateOrDefault(player, "stats_highest_winstreak", "§b▪ §7Highest: §b{0}", String.valueOf(profileData.getGlobalHighestWinStreak())),
+                        CC.translateOrDefault(player, "stats_playtime", "§a▪ §7Playtime: §a{0}", profileData.getPlayTimeFormatted()),
+                        " ",
+                        CC.translateOrDefault(player, "stats_match_history", "§6§l»§r §eHistorique de parties")
+                    ).toItemStack();
         }
 
         @Override
@@ -188,19 +194,24 @@ public class PracticeStatsMenu extends Menu {
             SharedColor rankColor = rank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : rank.getColor();
             SharedColor highestRankColor = highestRank.getColor() == SharedColor.GRAY ? SharedColor.DARK_GRAY : highestRank.getColor();
 
-            return new ItemBuilder(kit.getIconStack(player)).setName("§6§l" + kit.getName()).setLore(
-                    "§8▪ §7Ranking: §f" + profileData.getRanking(kit),
-                    rankColor + "▪ §7ELO: " + rank.getColor() + elo,
-                    highestRankColor + "▪ §7Highest: " + highestRank.getColor() + highestElo,
-                    " ",
-                    "§e▪ §7Matches: §e" + stats.getMatches(),
-                    "§e▪ §7Victoires: §e" + stats.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
-                    " ",
-                    "§b▪ §7Winstreak: §b" + stats.getWinStreak(),
-                    "§b▪ §7Highest: §b" + stats.getHighestWinStreak(),
-                    " ",
-                    "§6§l»§r §eHistorique de parties"
-            ).hideItemFlags().toItemStack();
+            return new ItemBuilder(kit.getIconStack(player))
+                    .setName(CC.translateOrDefault(player, "stats_kit_title", "§6§l{0}", kit.getName()))
+                    .setLore(
+                        CC.translateOrDefault(player, "stats_ranking", "§8▪ §7Ranking: §f{0}", String.valueOf(profileData.getRanking(kit))),
+                        CC.translateOrDefault(player, "stats_elo", "{0}▪ §7ELO: {1}{2}", 
+                            rankColor.toString(), rank.getColor().toString(), String.valueOf(elo)),
+                        CC.translateOrDefault(player, "stats_highest_elo", "{0}§8▪ §7Highest: {1}{2}",
+                            highestRankColor.toString(), highestRank.getColor().toString(), String.valueOf(highestElo)),
+                        " ",
+                        CC.translateOrDefault(player, "stats_matches", "§e▪ §7Matches: §e{0}", String.valueOf(stats.getMatches())),
+                        CC.translateOrDefault(player, "stats_wins", "§e▪ §7Victoires: §e{0} §8({1}x{2}§8)", 
+                            String.valueOf(stats.getWins()), winColor.toString(), DECIMAL_FORMAT.format(winRate)),
+                        " ",
+                        CC.translateOrDefault(player, "stats_winstreak", "§b▪ §7Winstreak: §b{0}", String.valueOf(stats.getWinStreak())),
+                        CC.translateOrDefault(player, "stats_highest_winstreak", "§b▪ §7Highest: §b{0}", String.valueOf(stats.getHighestWinStreak())),
+                        " ",
+                        CC.translateOrDefault(player, "stats_match_history", "§6§l»§r §eHistorique de parties")
+                    ).hideItemFlags().toItemStack();
         }
 
         @Override

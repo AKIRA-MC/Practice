@@ -15,6 +15,7 @@ import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
@@ -74,6 +75,8 @@ public class EnginePracticeProfile implements PracticeProfile {
     private SharedColor nameColor = SharedColor.GRAY;
     private long suffocatingTicks = 0;
     private long lastSuffocatingTime = 0;
+    private long lastFlightEnabled = 0L;
+    private EnginePracticeProfile followingPlayer = null;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
@@ -225,6 +228,10 @@ public class EnginePracticeProfile implements PracticeProfile {
         showLeaderboard();
         player.teleport(practiceEngine.getServerHandler().getSpawnLocation());
         ((CraftPlayer) player).getHandle().getDataWatcher().watch(9, (byte) 0);
+
+        if (hasLite(player)) {
+            player.setAllowFlight(true);
+        }
     }
 
     @Override
@@ -292,6 +299,25 @@ public class EnginePracticeProfile implements PracticeProfile {
         }
 
         return bukkitPlayer.getClientSideBlocks();
+    }
+
+    @Override
+    public void refreshLobbyVisibility() {
+        Player player = this.getPlayer();
+        if (player == null) {
+            return;
+        }
+
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+        if (profileData == null) {
+            return;
+        }
+
+        if (!profileData.getSettings().isLobbyVisibility()) {
+            for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                player.hidePlayer(onlinePlayer);
+            }
+        }
     }
 
     @Override

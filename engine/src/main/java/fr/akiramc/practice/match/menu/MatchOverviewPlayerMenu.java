@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.menu.button.BackButton;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.EffectUtils;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
@@ -64,7 +65,7 @@ public class MatchOverviewPlayerMenu extends Menu {
 
     @Override
     public String getTitle(Player player) {
-        return "Inventaire de " + matchPlayer.getName();
+        return CC.translateOrDefault(player, "match_overview_player_menu_title", "Inventaire de {0}", matchPlayer.getName());
     }
 
     @Override
@@ -85,7 +86,7 @@ public class MatchOverviewPlayerMenu extends Menu {
                 MatchPlayer nextInventory = match.getNextMatchPlayer(matchPlayer);
 
                 return new ItemBuilder(Material.ARROW).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags()
-                        .setName("§6§l»§r §eInventory of " + nextInventory.getName()).toItemStack();
+                        .setName(CC.translateOrDefault(player, "match_overview_player_menu_next_inventory", "§6§l»§r §eInventaire de {0}", nextInventory.getName())).toItemStack();
             }
 
             @Override
@@ -128,20 +129,22 @@ public class MatchOverviewPlayerMenu extends Menu {
                     MatchKit kit = engineMatchPlayer.getSelectedKit();
                     MatchKit bannedKit = engineMatchPlayer.getBannedKit();
 
-                    lore.add(" " + (kit == null ? "§c" : kit.getColor()) + "▪ §fKit sélectionné: " +
-                            (kit == null ? "§cAucun" : kit.getColor() + kit.getName()));
+                    lore.add(" " + (kit == null ? "§c" : kit.getColor()) + "▪ §f" + 
+                           CC.translateOrDefault(player, "match_overview_player_menu_selected_kit", "Kit sélectionné: {0}", 
+                           (kit == null ? "§cAucun" : kit.getColor() + kit.getName())));
                     if (bannedKit != null) {
-                        lore.add("   §7(§cA banni: " + bannedKit.getName() + "§7)");
+                        lore.add("   §7(" + CC.translateOrDefault(player, "match_overview_player_menu_banned_kit", "§cA banni: {0}", bannedKit.getName()) + "§7)");
                     }
                     lore.add(" ");
                 }
 
                 lore.addAll(List.of(
-                        " §c▪ §fHealth: §c" + matchPlayer.getDeathHealth() + "§4❤",
-                        " §a▪ §fFood: §a" + (matchPlayer.getFoodLevel() / 2) + "§7/§a10"
+                        " §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_health", "Health: §c{0}§4❤", String.valueOf(matchPlayer.getDeathHealth())),
+                        " §a▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_food", "Food: §a{0}§7/§a10", String.valueOf((matchPlayer.getFoodLevel() / 2)))
                 ));
                 return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(lore)
-                        .setSkullOwner(matchPlayer.getName()).setName("§6§l" + matchPlayer.getName())
+                        .setSkullOwner(matchPlayer.getName())
+                        .setName(CC.translateOrDefault(player, "match_overview_player_menu_player_name", "§6§l{0}", matchPlayer.getName()))
                         .setAmount(matchPlayer.getDeathHealth()).toItemStack();
             }
         });
@@ -156,18 +159,20 @@ public class MatchOverviewPlayerMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    " §e▪ §fCoups: §e" + matchPlayer.getHits(),
-                    " §e▪ §fCritical Hits: §e" + matchPlayer.getCriticalHits(),
-                    " §e▪ §fBlocked Hits: §e" + matchPlayer.getBlockedHits(),
-                    " §e▪ §fCombo: §e" + matchPlayer.getLongestCombo()
+                    " §e▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_hits", "Coups: §e{0}", String.valueOf(matchPlayer.getHits())),
+                    " §e▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_critical_hits", "Critical Hits: §e{0}", String.valueOf(matchPlayer.getCriticalHits())),
+                    " §e▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_blocked_hits", "Blocked Hits: §e{0}", String.valueOf(matchPlayer.getBlockedHits())),
+                    " §e▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_combo", "Combo: §e{0}", String.valueOf(matchPlayer.getLongestCombo()))
             ));
             if (matchPlayer.getShotArrows() > 0 || matchPlayer.getTakenArrows() > 0) {
                 lore.add(" ");
-                lore.add(" §b▪ §fFlèches tirées: §b" + matchPlayer.getShotArrows());
-                lore.add(" §b▪ §fFlèches reçues: §b" + matchPlayer.getTakenArrows());
+                lore.add(" §b▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_shot_arrows", "Flèches tirées: §b{0}", String.valueOf(matchPlayer.getShotArrows())));
+                lore.add(" §b▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_taken_arrows", "Flèches reçues: §b{0}", String.valueOf(matchPlayer.getTakenArrows())));
             }
 
-            return new ItemBuilder(Material.DIAMOND_SWORD).hideItemFlags().setName("§6§lStatistiques").setLore(lore).toItemStack();
+            return new ItemBuilder(Material.DIAMOND_SWORD).hideItemFlags()
+                   .setName(CC.translateOrDefault(player, "match_overview_player_menu_stats_title", "§6§lStatistiques"))
+                   .setLore(lore).toItemStack();
         }
     }
 
@@ -178,23 +183,23 @@ public class MatchOverviewPlayerMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             List<String> lore = new ArrayList<>(Arrays.asList(
-                    " §c▪ §fDégâts infligés: §c" + (int) matchPlayer.getDamageDealt() + "§4❤",
-                    " §c▪ §fDégâts reçus: §c" + (int) matchPlayer.getDamageTaken() + "§4❤"
+                    " §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_damage_dealt", "Dégâts infligés: §c{0}§4❤", String.valueOf((int) matchPlayer.getDamageDealt())),
+                    " §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_damage_taken", "Dégâts reçus: §c{0}§4❤", String.valueOf((int) matchPlayer.getDamageTaken()))
             ));
             if (matchPlayer.getRegeneratedHealth() > 0 || matchPlayer.getOverHeal() > 0) {
                 lore.add(" ");
             }
             if (matchPlayer.getRegeneratedHealth() > 0) {
-                lore.add(" §c▪ §fRégénération: §c" + (matchPlayer.getRegeneratedHealth() / 2) + "§4❤");
+                lore.add(" §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_regeneration", "Régénération: §c{0}§4❤", String.valueOf((matchPlayer.getRegeneratedHealth() / 2))));
             }
             if (matchPlayer.getOverHeal() > 0) {
-                lore.add(" §c▪ §fOverheal: §c" + DECIMAL_FORMAT.format(matchPlayer.getOverHeal()) + "§4❤");
+                lore.add(" §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_overheal", "Overheal: §c{0}§4❤", DECIMAL_FORMAT.format(matchPlayer.getOverHeal())));
             }
 
             if (matchPlayer.getPotionAccuracy() != -1) {
                 lore.add(" ");
-                lore.add(" §c▪ §fAccuracy: §c" + (int) (matchPlayer.getPotionAccuracy() * 100) + "§4%");
-                lore.add(" §c▪ §fPotions: §c" + matchPlayer.getLeftPotions());
+                lore.add(" §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_accuracy", "Accuracy: §c{0}§4%", String.valueOf((int) (matchPlayer.getPotionAccuracy() * 100))));
+                lore.add(" §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_potions", "Potions: §c{0}", String.valueOf(matchPlayer.getLeftPotions())));
             }
 
             if (details) {
@@ -207,7 +212,7 @@ public class MatchOverviewPlayerMenu extends Menu {
                         }).toList();
 
                 lore.add(" ");
-                lore.add("§4▎ §f§lDégâts reçus par type");
+                lore.add("§4▎ §f§l" + CC.translateOrDefault(player, "match_overview_player_menu_damage_by_type", "Dégâts reçus par type"));
                 for (EntityDamageEvent.DamageCause sortedDamageCause : sortedDamageCauses) {
                     double damage = engineMatchPlayer.getDamageCauses().get(sortedDamageCause);
                     Pair<String, ChatColor> itemStackPair = DAMAGE_CAUSE_MAP.get(sortedDamageCause);
@@ -216,21 +221,28 @@ public class MatchOverviewPlayerMenu extends Menu {
                     ChatColor color = itemStackPair.getRight();
                     String damageString = DECIMAL_FORMAT.format(damage);
 
-                    lore.add(" " + color + "▪ §f" + name + ": §c" + damageString + "§4❤");
+                    lore.add(" " + color + "▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_damage_type_entry", "{0}: §c{1}§4❤", name, damageString));
                 }
             }
 
             lore.add(" ");
-            lore.add("§6§l» §eClique pour " + (details ? "désactiver" : "activer") + " les dégâts");
+            lore.add("§6§l» §e" + CC.translateOrDefault(player, details ? "match_overview_player_menu_disable_damage" : "match_overview_player_menu_enable_damage", details ? "Clique pour désactiver les dégâts" : "Clique pour activer les dégâts"));
 
             Material material = matchPlayer.getPotionAccuracy() == -1 ? Material.MUSHROOM_SOUP : Material.POTION;
             byte data = matchPlayer.getPotionAccuracy() == -1 ? (byte) 0 : (byte) 16389;
-            return new ItemBuilder(material).setDurability(data).setName("§c§lInformations").hideItemFlags()
-                    .setAmount(matchPlayer.getLeftPotions() > 0 ? matchPlayer.getLeftPotions() : 1).setLore(lore).toItemStack();
+            return new ItemBuilder(material).setDurability(data)
+                   .setName(CC.translateOrDefault(player, "match_overview_player_menu_info_title", "§c§lInformations"))
+                   .hideItemFlags()
+                   .setAmount(matchPlayer.getLeftPotions() > 0 ? matchPlayer.getLeftPotions() : 1).setLore(lore).toItemStack();
         }
 
         @Override
         public void clicked(Player player, ClickType clickType) {
+            EngineMatchPlayer engineMatch = (EngineMatchPlayer) matchPlayer;
+            if (engineMatch.getDamageCauses() == null) {
+                return;
+            }
+
             details = !details;
         }
 
@@ -246,14 +258,19 @@ public class MatchOverviewPlayerMenu extends Menu {
             List<String> lore = new ArrayList<>();
             for (PotionEffect potionEffect : matchPlayer.getPotionEffects()) {
                 String duration = potionEffect.getDuration() > 9999  * 20L ? "§a∞" : TimeUtil.niceTimeOM(potionEffect.getDuration() / 20);
-                lore.add(" §6▪ §f" + EffectUtils.TYPE_TO_NAME.get(potionEffect.getType()) + " " + (potionEffect.getAmplifier() + 1) +
-                        ": §6" + duration);
+                lore.add(" §6▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_potion_effect", "{0} {1}: §6{2}", 
+                        EffectUtils.TYPE_TO_NAME.get(potionEffect.getType()),
+                        String.valueOf((potionEffect.getAmplifier() + 1)),
+                        duration));
             }
             if (matchPlayer.getPotionEffects().isEmpty()) {
-                lore.add(" §4▪ §cAucun effet");
+                lore.add(" §4▪ §c" + CC.translateOrDefault(player, "match_overview_player_menu_no_effects", "Aucun effet"));
             }
 
-            return new ItemBuilder(Material.BREWING_STAND_ITEM).setName("§6§lEffets de potions").hideItemFlags().setLore(lore).toItemStack();
+            return new ItemBuilder(Material.BREWING_STAND_ITEM)
+                   .setName(CC.translateOrDefault(player, "match_overview_player_menu_potion_effects_title", "§6§lEffets de potions"))
+                   .hideItemFlags()
+                   .setLore(lore).toItemStack();
         }
     }
 }

@@ -93,4 +93,8 @@ public interface PracticeProfile {
     boolean hasLite(Player player);
 
     SharedColor getNameColor();
+
+    void refreshLobbyVisibility();
+
+    PracticeProfile getFollowingPlayer();
 }

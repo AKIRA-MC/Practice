@@ -9,28 +9,132 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
+import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.menu.NameColorMenu;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.tuple.Pair;
+import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @RequiredArgsConstructor
 public class ProfileCommand {
     private final PracticeEngine practiceEngine;
 
+    @Command(names = "fly")
+    public void flyCommand(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (!profile.hasPrime(player)) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "buy_prime"));
+            return;
+        }
+
+        if (!profile.isInLobby()) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "unavailable_command_in_match"));
+            return;
+        }
+
+        ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+        profileData.getSettings().setFlying(!profileData.getSettings().isFlying());
+        practiceEngine.getProfileHandler().saveProfileData(profileData);
+
+        if (profileData.getSettings().isFlying()) {
+            player.setAllowFlight(true);
+            player.setFlying(true);
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "fly_enabled"));
+        } else {
+            player.setAllowFlight(false);
+            player.setFlying(false);
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "fly_disabled"));
+        }
+    }
+
+    @Command(names = "list")
+    public void listCommand(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (!profile.isInLobby()) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "list_command_not_available"));
+            return;
+        }
+
+        List<Pair<Player, Profile>> playerToProfile = new ArrayList<>();
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            Profile onlineProfile = API.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+            playerToProfile.add(Pair.of(onlinePlayer, onlineProfile));
+        }
+
+        player.sendMessage("§8§m--------------------------------------§1§2§3");
+        player.sendMessage(" §6" + CC.translate(player, "online_count") + "§8: §f" + Bukkit.getOnlinePlayers().size() + " " + CC.translate(player, "player") + "s");
+        player.sendMessage("§1§2");
+
+        player.sendMessage(" §6Staff§8: §f" + formatPlayers(player, playerToProfile.stream()
+                .filter(pair -> pair.getRight().getDisplayRank().getWeight() >= RankWeight.STAFF)
+                .toList()));
+        playerToProfile.removeIf(playerProfilePair -> playerProfilePair.getRight().getDisplayRank().getWeight() >= RankWeight.STAFF);
+
+        player.sendMessage(" §dMedia§8: " + formatPlayers(player, playerToProfile.stream()
+                .filter(pair -> pair.getRight().getDisplayRank().getWeight() == 17 || pair.getRight().getDisplayRank().getWeight() == 16)
+                .toList()));
+        playerToProfile.removeIf(playerProfilePair -> playerProfilePair.getRight().getDisplayRank().getWeight() == 17 || playerProfilePair.getRight().getDisplayRank().getWeight() == 16);
+
+        player.sendMessage(" §7Players§8: " + formatPlayers(player, playerToProfile.stream().toList()));
+
+        player.sendMessage("§8§m--------------------------------------§1§2§4");
+
+    }
+
+    private String formatPlayers(Player player, List<Pair<Player, Profile>> players) {
+        StringBuilder sb = new StringBuilder();
+
+        List<Pair<Player, Profile>> orderedPlayers = players.stream()
+                .sorted((pair1, pair2) -> {
+                    int rankWeight1 = pair1.getRight().getDisplayRank().getWeight();
+                    int rankWeight2 = pair2.getRight().getDisplayRank().getWeight();
+                    return Integer.compare(rankWeight2, rankWeight1);
+                })
+                .toList();
+        if (orderedPlayers.isEmpty()) {
+            return "§c" + CC.translate(player, "none");
+        }
+
+        for (Pair<Player, Profile> pair : orderedPlayers) {
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(pair.getKey());
+            Profile profile = pair.getValue();
+            String format = (profile.getDisguise().isDisguised() ? "§7" : practiceProfile.getNameColor().toString()) + profile.getDisplayName();
+
+            sb.append(sb.isEmpty() ? "" : "§7, ").append(format);
+        }
+        return sb.toString();
+    }
+
+    @Command(names = "spawn")
+    public void spawnCommand(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (!profile.isInLobby()) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "spawn_command_not_available"));
+            return;
+        }
+
+        profile.teleportToSpawn();
+        player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+    }
+
     @Command(names = "statsreset")
     public void resetStats(Player sender) {
         EngineProfileData profileData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(sender.getUniqueId());
         if (profileData.getStatsResetTokens() <= 0) {
-            sender.sendMessage(CC.prefix("§cVous n'avez aucun token de réinitialisation de statistiques.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_no_stats_reset_tokens", "§cVous n'avez aucun token de réinitialisation de statistiques."));
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu("Réinitialisation de statistiques", null, null, player -> {
+        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu(CC.translateOrDefault(sender, "profile_stats_reset_title", "Réinitialisation de statistiques"), null, null, player -> {
             profileData.setStatsResetTokens(profileData.getStatsResetTokens() - 1);
             profileData.getStatsResets().add(System.currentTimeMillis());
             profileData.resetStats();
@@ -41,7 +145,7 @@ public class ProfileCommand {
             practiceEngine.getProfileHandler().saveProfileData(profileData);
 
             player.closeInventory();
-            player.sendMessage(CC.prefix("Vos statistiques ont été réinitialisées avec succès.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "profile_stats_reset_success", "Vos statistiques ont été réinitialisées avec succès."));
             player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 2f);
         }));
     }
@@ -51,7 +155,7 @@ public class ProfileCommand {
                               @Param(name = "number") int number) {
         UUID targetUUID = API.getProfileHandler().getUniqueId(target);
         if (targetUUID == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + target + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_player_not_found", "§cLe joueur §4{0}§c n'existe pas.", target));
             return;
         }
 
@@ -59,13 +163,12 @@ public class ProfileCommand {
         profileData.setStatsResetTokens(number);
         practiceEngine.getProfileHandler().saveProfileData(profileData);
 
-        sender.sendMessage(CC.prefix("Le joueur §a" + profileData.getName() + "§f a désormais §a" + number + "§f token(s) de réinitialisation de statistiques.",
-                CC.AKIRA_PREFIX));
+        sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_set_stats_reset_tokens", "Le joueur §a{0}§f a désormais §a{1}§f token(s) de réinitialisation de statistiques.", profileData.getName(), String.valueOf(number)));
     }
 
     @Command(names = "elorecalculation", weight = RankWeight.ADMIN)
     public void startEloRecalculation(Player sender) {
-        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu("Elo Recalculation", null, null,
+        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu(CC.translateOrDefault(sender, "profile_elo_recalculation_title", "Elo Recalculation"), null, null,
                 player -> practiceEngine.getMatchHandler().getEloRecalculationProcess().start()));
     }
 
@@ -74,13 +177,13 @@ public class ProfileCommand {
                                        @Param(name = "reset") boolean reset) {
         UUID targetUUID = API.getProfileHandler().getUniqueId(target);
         if (targetUUID == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + target + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_player_not_found", "§cLe joueur §4{0}§c n'existe pas.", target));
             return;
         }
 
         EngineProfileData profileData = (EngineProfileData) practiceEngine.getProfileHandler().loadProfileData(targetUUID);
         if (profileData.isStatsReset() == reset) {
-            sender.sendMessage(CC.prefix("§cCette option a déjà été définie pour le joueur §4" + profileData.getName() + "§c.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_admin_stats_reset_already_set", "§cCette option a déjà été définie pour le joueur §4{0}§c.", profileData.getName()));
             return;
         }
 
@@ -88,11 +191,9 @@ public class ProfileCommand {
         practiceEngine.getProfileHandler().saveProfileData(profileData);
 
         if (reset) {
-            sender.sendMessage(CC.prefix("Les statistiques de §a" + profileData.getName() + "§f seront réinitialisées lors " +
-                    "de l'elo recalculation.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_admin_stats_reset_enabled", "Les statistiques de §a{0}§f seront réinitialisées lors de l'elo recalculation.", profileData.getName()));
         } else {
-            sender.sendMessage(CC.prefix("Les statistiques de §a" + profileData.getName() + "§f ne seront pas réinitialisées lors " +
-                    "de l'elo recalculation.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_admin_stats_reset_disabled", "Les statistiques de §a{0}§f ne seront pas réinitialisées lors de l'elo recalculation.", profileData.getName()));
         }
     }
 
@@ -101,18 +202,18 @@ public class ProfileCommand {
                                         @Param(name = "cancel") boolean cancel) {
         UUID targetUUID = API.getProfileHandler().getUniqueId(target);
         if (targetUUID == null) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + target + "§c n'existe pas.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_player_not_found", "§cLe joueur §4{0}§c n'existe pas.", target));
             return;
         }
 
         EngineProfileData profileData = (EngineProfileData) practiceEngine.getProfileHandler().loadProfileData(targetUUID);
         if (profileData.getStatsResets().isEmpty() && cancel) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + profileData.getName() + "§c n'a eu aucune réinitialisation de statistiques.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_cancel_stats_reset_none", "§cLe joueur §4{0}§c n'a eu aucune réinitialisation de statistiques.", profileData.getName()));
             return;
         }
 
         if (!cancel && !profileData.isCancelStatsReset()) {
-            sender.sendMessage(CC.prefix("§cLe joueur §4" + profileData.getName() + "§c n'a pas de réinitialisation de statistiques à annuler.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_cancel_stats_reset_not_needed", "§cLe joueur §4{0}§c n'a pas de réinitialisation de statistiques à annuler.", profileData.getName()));
             return;
         }
 
@@ -120,11 +221,9 @@ public class ProfileCommand {
         practiceEngine.getProfileHandler().saveProfileData(profileData);
 
         if (cancel) {
-            sender.sendMessage(CC.prefix("Le dernier reset de statistiques de §a" + profileData.getName() + "§f sera annulé lors " +
-                    "de l'elo recalculation.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_cancel_stats_reset_enabled", "Le dernier reset de statistiques de §a{0}§f sera annulé lors de l'elo recalculation.", profileData.getName()));
         } else {
-            sender.sendMessage(CC.prefix("Le dernier reset de statistiques de §a" + profileData.getName() + "§f ne sera pas annulé lors " +
-                    "de l'elo recalculation.", CC.AKIRA_PREFIX));
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_cancel_stats_reset_disabled", "Le dernier reset de statistiques de §a{0}§f ne sera pas annulé lors de l'elo recalculation.", profileData.getName()));
         }
     }
 
@@ -132,7 +231,7 @@ public class ProfileCommand {
     public void setNameColor(Player player) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         if (!profile.hasLite(player)) {
-            player.sendMessage(CC.prefix("§cVous devez au moins posséder le Lite.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "profile_name_color_require_lite", "§cVous devez au moins posséder le Lite."));
             return;
         }
 

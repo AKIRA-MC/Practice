@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.party;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
@@ -29,7 +30,7 @@ public class PartyInfoPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§f§lInformations";
+        return CC.translateOrDefault(player, "party_info_item_name", "§f§lInformations");
     }
 
     @Override
@@ -39,10 +40,10 @@ public class PartyInfoPracticeItem implements PracticeItem {
             return;
         }
 
-        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
-        player.sendMessage();
-        player.sendMessage(" §8» §6§lInformations sur la Party");
-        player.sendMessage();
+        player.sendMessage(CC.translateOrDefault(player, "party_info_header", "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"));
+        player.sendMessage("");
+        player.sendMessage(CC.translateOrDefault(player, "party_info_title", " §8» §6§lInformations sur la Party"));
+        player.sendMessage("");
 
         StringBuilder members = new StringBuilder();
         for (PartyMember member : party.getMembers()) {
@@ -59,9 +60,11 @@ public class PartyInfoPracticeItem implements PracticeItem {
             members.append("§7, ").append(member.getName());
         }
 
-        player.sendMessage("  §7■ §eMembres §7(§e" + party.getMembers().size() + "§7): §f" + members);
-        player.sendMessage();
-        player.sendMessage("§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+");
+        player.sendMessage(CC.translateOrDefault(player, "party_info_members", "  §7■ §eMembres §7(§e{0}§7): §f{1}", 
+            String.valueOf(party.getMembers().size()), 
+            members.toString()));
+        player.sendMessage("");
+        player.sendMessage(CC.translateOrDefault(player, "party_info_footer", "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"));
     }
 
     @Override

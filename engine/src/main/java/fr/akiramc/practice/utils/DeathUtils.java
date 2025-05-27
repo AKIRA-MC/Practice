@@ -6,54 +6,54 @@ import org.bukkit.event.entity.EntityDamageEvent;
 public class DeathUtils {
 
     public static String getDeathMessage(Player player) {
-        if (player == null) {
-            return "a été tué";
+        if (player == null || player.getLastDamageCause() == null) {
+            return "was killed";
         }
 
         EntityDamageEvent.DamageCause lastDamageCause = player.getLastDamageCause().getCause();
 
         if (lastDamageCause == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
-            return "a été tué";
+            return "was killed";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.PROJECTILE) {
-            return "s'est fait tirer dessus";
+            return "was shot";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.FALL) {
-            return "a fait une chute mortelle";
+            return "fell to their death";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.FIRE) {
-            return "a brûlé";
+            return "burned to death";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.FIRE_TICK) {
-            return "a brûlé";
+            return "burned to death";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.LAVA) {
-            return "a brûlé dans la lave";
+            return "burned in lava";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.DROWNING) {
-            return "a noyé";
+            return "drowned";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.SUFFOCATION) {
-            return "a été étouffé";
+            return "suffocated";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.VOID) {
-            return "a fait une chute mortelle";
+            return "fell to their death";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.CONTACT) {
-            return "a été tué";
+            return "was killed";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.BLOCK_EXPLOSION) {
-            return "a été tué par une explosion";
+            return "was killed by an explosion";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.ENTITY_EXPLOSION) {
-            return "a été tué par une explosion";
+            return "was killed by an explosion";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.MAGIC) {
-            return "a été tué par un sort";
+            return "was killed by magic";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.CUSTOM) {
-            return "a été tué";
+            return "was killed";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.LIGHTNING) {
-            return "a été tué par la foudre";
+            return "was struck by lightning";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.MELTING) {
-            return "a fondu";
+            return "melted";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.POISON) {
-            return "a été empoisonné";
+            return "was poisoned";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.STARVATION) {
-            return "est mort de faim";
+            return "starved to death";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.THORNS) {
-            return "a été tué";
+            return "was killed";
         } else if (lastDamageCause == EntityDamageEvent.DamageCause.WITHER) {
-            return "a été tué par le wither";
+            return "was killed by the wither";
         } else {
-            return "a été tué";
+            return "was killed";
         }
     }
 }

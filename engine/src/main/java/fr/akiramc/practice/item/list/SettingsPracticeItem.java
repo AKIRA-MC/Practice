@@ -5,7 +5,7 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.profile.PracticeProfile;
-import fr.akiramc.practice.profile.menu.GlobalSettingsMenu;
+import fr.akiramc.practice.profile.menu.settings.GlobalSettingsMenu;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;

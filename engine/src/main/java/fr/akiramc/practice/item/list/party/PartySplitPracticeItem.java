@@ -28,27 +28,27 @@ public class PartySplitPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§6§lParty Split";
+        return CC.translateOrDefault(player, "party_split_item_name", "§6§lParty Split");
     }
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
         if (profile.getParty().getValidPlayers().size() < 2) {
-            player.sendMessage(CC.prefix("§cIl faut au moins 2 joueurs dans votre groupe.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_event_not_enough_players", "§cIl faut au moins 2 joueurs dans votre groupe."));
             return;
         }
 
         BukkitAPI.getMenuHandler().openMenu(player, new SimpleKitMenu(practiceEngine, null) {
             @Override
             public String getPrePaginatedTitle(Player player) {
-                return "Party Split";
+                return CC.translateOrDefault(player, "party_split_kit_menu_title", "Party Split");
             }
 
             @Override
-            public List<String> getCustomStartLore() {
+            public List<String> getCustomStartLore(Player player) {
                 return List.of(
-                        "§7Permet de choisir ce kit",
-                        "§7pour le fight."
+                        CC.translateOrDefault(player, "party_kit_selection_lore_1", "§7Permet de choisir ce kit"),
+                        CC.translateOrDefault(player, "party_kit_selection_lore_2", "§7pour le fight.")
                 );
             }
 

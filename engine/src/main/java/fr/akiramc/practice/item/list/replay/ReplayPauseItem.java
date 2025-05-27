@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.replay;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
@@ -49,7 +50,9 @@ public class ReplayPauseItem implements PracticeItem {
         }
 
         MatchReplay matchReplay = ((EngineMatch) profile.getSpectatingMatch()).getReplayProcess();
-        return "§b§LReplay §8(" + (matchReplay.isPaused() ? "§c§l❙❙" : "§a§l➤") + "§8)";
+        return CC.translateOrDefault(player, "replay_pause_item_name", 
+            "§b§LReplay §8({0}§8)", 
+            (matchReplay.isPaused() ? "§c§l❙❙" : "§a§l➤"));
     }
 
     @Override

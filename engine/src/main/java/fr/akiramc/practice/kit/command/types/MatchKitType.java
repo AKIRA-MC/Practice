@@ -21,7 +21,9 @@ public class MatchKitType implements PType<MatchKit> {
         MatchKit kit = Arrays.stream(MatchKit.values()).filter(matchKit -> matchKit.name().equalsIgnoreCase(string)).findFirst().orElse(null);
 
         if (kit == null) {
-            sender.sendMessage(CC.prefix("§cCe match kit n'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_kit_not_exist", "§cCe match kit n'existe pas."));
+            }
             return null;
         }
 

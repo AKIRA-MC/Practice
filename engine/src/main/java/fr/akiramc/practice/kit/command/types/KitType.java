@@ -20,7 +20,9 @@ public class KitType implements PType<Kit> {
         Kit kit = kitHandler.getKit(string);
 
         if (kit == null) {
-            sender.sendMessage(CC.prefix("§cCe kit n'existe pas.", CC.AKIRA_PREFIX));
+            if (sender instanceof Player player) {
+                sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "kit_not_exist", "§cCe kit n'existe pas."));
+            }
             return null;
         }
 

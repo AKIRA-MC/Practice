@@ -20,7 +20,7 @@ import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.mongo.MongoCollection;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
-import kotlin.Pair;
+import it.unimi.dsi.fastutil.Pair;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 import org.bukkit.Location;
@@ -52,8 +52,8 @@ public class MatchCollection extends MongoCollection {
                 .create();
     }
 
-    public Mono<EngineMatch> loadMatch(UUID id) {
-        return Mono.from(collection.find(Filters.eq("_id", id.toString())).first())
+    public Mono<EngineMatch> loadMatch(String id) {
+        return Mono.from(collection.find(Filters.eq("_id", id)).first())
                 .map(document -> gson.fromJson(document.toJson(JSON_WRITER_SETTINGS), EngineMatch.class));
     }
 
@@ -103,75 +103,148 @@ public class MatchCollection extends MongoCollection {
     }
 
     public Mono<Pair<Integer, Integer>> comparePlayers(UUID playerA, UUID playerB, @Nullable Kit kit, PracticeSeason season) {
-        Bson query = Filters.and(
-                (season != null ? Filters.and(
-                        Filters.gte("startTime", season.getStartDate()),
-                        Filters.lte("startTime", season.getEndDate())
-                ) : Filters.empty()),
-                Filters.or(
-                        Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerA.toString())),
-                        Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerA.toString()))
-                ),
-                Filters.or(
-                        Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerB.toString())),
-                        Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerB.toString()))
-                ),
-                kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
-                Filters.eq("ranked", true)
-        );
+        // If same player, return their overall win-loss record
+        if (playerA.equals(playerB)) {
+            Bson query = Filters.and(
+                    (season != null ? Filters.and(
+                            Filters.gte("startTime", season.getStartDate()),
+                            Filters.lte("startTime", season.getEndDate())
+                    ) : Filters.empty()),
+                    Filters.or(
+                            Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerA.toString())),
+                            Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerA.toString()))
+                    ),
+                    kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
+                    Filters.eq("ranked", true)
+            );
 
-        return Flux.from(collection.find(query)).collectList().map(documents -> {
-            int playerAWins = 0;
-            int playerBWins = 0;
+            return Flux.from(collection.find(query)).collectList().map(documents -> {
+                int wins = 0;
+                int losses = 0;
 
-            for (Document doc : documents) {
-                Document teamADoc = doc.get("teamA", Document.class);
-                Document teamBDoc = doc.get("teamB", Document.class);
+                for (Document doc : documents) {
+                    Document teamADoc = doc.get("teamA", Document.class);
+                    Document teamBDoc = doc.get("teamB", Document.class);
 
-                List<Document> teamAPlayers = teamADoc.getList("matchPlayers", Document.class);
-                List<Document> teamBPlayers = teamBDoc.getList("matchPlayers", Document.class);
+                    List<Document> teamAPlayers = teamADoc.getList("matchPlayers", Document.class);
+                    List<Document> teamBPlayers = teamBDoc.getList("matchPlayers", Document.class);
 
-                // Identify which team Player A is on
-                boolean playerAInTeamA = teamAPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerA.toString()));
-                boolean playerAInTeamB = !playerAInTeamA && teamBPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerA.toString()));
+                    // Determine which team the player is on
+                    boolean playerInTeamA = teamAPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerA.toString()));
 
-                // Identify which team Player B is on
-                boolean playerBInTeamA = teamAPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerB.toString()));
-                boolean playerBInTeamB = !playerBInTeamA && teamBPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerB.toString()));
+                    if (playerInTeamA) {
+                        // Check if any player in player's team is dead
+                        boolean anyTeamAPlayerDead = teamAPlayers.stream().anyMatch(p -> p.getBoolean("isDead"));
+                        boolean anyTeamBPlayerDead = teamBPlayers.stream().anyMatch(p -> p.getBoolean("isDead"));
 
-                boolean playerADead = false;
-                boolean playerBDead = false;
+                        if (!anyTeamAPlayerDead && anyTeamBPlayerDead) {
+                            wins++;
+                        } else if (anyTeamAPlayerDead && !anyTeamBPlayerDead) {
+                            losses++;
+                        }
+                    } else {
+                        // Player is in team B
+                        boolean anyTeamAPlayerDead = teamAPlayers.stream().anyMatch(p -> p.getBoolean("isDead"));
+                        boolean anyTeamBPlayerDead = teamBPlayers.stream().anyMatch(p -> p.getBoolean("isDead"));
 
-                // Determine playerA's isDead status
-                if (playerAInTeamA) {
-                    playerADead = teamAPlayers.getFirst().getBoolean("isDead");
-                } else if (playerAInTeamB) {
-                    playerADead = teamBPlayers.getFirst().getBoolean("isDead");
+                        if (!anyTeamBPlayerDead && anyTeamAPlayerDead) {
+                            wins++;
+                        } else if (anyTeamBPlayerDead && !anyTeamAPlayerDead) {
+                            losses++;
+                        }
+                    }
                 }
 
-                // Determine playerB's isDead status
-                if (playerBInTeamA) {
-                    playerBDead = teamAPlayers.getFirst().getBoolean("isDead");
-                } else if (playerBInTeamB) {
-                    playerBDead = teamBPlayers.getFirst().getBoolean("isDead");
+                return Pair.of(wins, losses);
+            });
+        } else {
+            // Original code for comparing two different players
+            Bson query = Filters.and(
+                    (season != null ? Filters.and(
+                            Filters.gte("startTime", season.getStartDate()),
+                            Filters.lte("startTime", season.getEndDate())
+                    ) : Filters.empty()),
+                    Filters.or(
+                            Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerA.toString())),
+                            Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerA.toString()))
+                    ),
+                    Filters.or(
+                            Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerB.toString())),
+                            Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerB.toString()))
+                    ),
+                    kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
+                    Filters.eq("ranked", true)
+            );
+
+            return Flux.from(collection.find(query)).collectList().map(documents -> {
+                int playerAWins = 0;
+                int playerBWins = 0;
+
+                for (Document doc : documents) {
+                    Document teamADoc = doc.get("teamA", Document.class);
+                    Document teamBDoc = doc.get("teamB", Document.class);
+
+                    List<Document> teamAPlayers = teamADoc.getList("matchPlayers", Document.class);
+                    List<Document> teamBPlayers = teamBDoc.getList("matchPlayers", Document.class);
+
+                    // Identify which team Player A is on
+                    boolean playerAInTeamA = teamAPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerA.toString()));
+                    boolean playerAInTeamB = !playerAInTeamA && teamBPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerA.toString()));
+
+                    // Identify which team Player B is on
+                    boolean playerBInTeamA = teamAPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerB.toString()));
+                    boolean playerBInTeamB = !playerBInTeamA && teamBPlayers.stream().anyMatch(p -> p.getString("uniqueId").equals(playerB.toString()));
+
+                    boolean playerADead = false;
+                    boolean playerBDead = false;
+
+                    // Determine playerA's isDead status
+                    if (playerAInTeamA) {
+                        playerADead = teamAPlayers.stream()
+                                .filter(p -> p.getString("uniqueId").equals(playerA.toString()))
+                                .findFirst()
+                                .map(p -> p.getBoolean("isDead"))
+                                .orElse(false);
+                    } else if (playerAInTeamB) {
+                        playerADead = teamBPlayers.stream()
+                                .filter(p -> p.getString("uniqueId").equals(playerA.toString()))
+                                .findFirst()
+                                .map(p -> p.getBoolean("isDead"))
+                                .orElse(false);
+                    }
+
+                    // Determine playerB's isDead status
+                    if (playerBInTeamA) {
+                        playerBDead = teamAPlayers.stream()
+                                .filter(p -> p.getString("uniqueId").equals(playerB.toString()))
+                                .findFirst()
+                                .map(p -> p.getBoolean("isDead"))
+                                .orElse(false);
+                    } else if (playerBInTeamB) {
+                        playerBDead = teamBPlayers.stream()
+                                .filter(p -> p.getString("uniqueId").equals(playerB.toString()))
+                                .findFirst()
+                                .map(p -> p.getBoolean("isDead"))
+                                .orElse(false);
+                    }
+
+                    // Determine who won
+                    if (playerADead && !playerBDead) {
+                        playerBWins++;
+                    } else if (playerBDead && !playerADead) {
+                        playerAWins++;
+                    }
+                    // If both are dead or both alive, no one gets a win increment for this match
                 }
 
-                // Determine who won
-                if (playerADead && !playerBDead) {
-                    playerBWins++;
-                } else if (playerBDead && !playerADead) {
-                    playerAWins++;
-                }
-                // If both are dead or both alive, no one gets a win increment for this match
-            }
-
-            return new Pair<>(playerAWins, playerBWins);
-        });
+                return Pair.of(playerAWins, playerBWins);
+            });
+        }
     }
 
     public Mono<UpdateResult> saveMatch(EngineMatch match) {
         return Mono.from(collection.replaceOne(
-                Filters.eq("_id", match.getUniqueId().toString()),
+                Filters.eq("_id", match.getId().toString()),
                 Document.parse(gson.toJson(match)),
                 new ReplaceOptions().upsert(true)));
     }

@@ -27,28 +27,28 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class NameColorMenu extends GlassMenu {
     public static final List<Triple<SharedColor, DyeColor, Boolean>> COLORS = List.of(
-            Triple.of(SharedColor.GRAY, DyeColor.SILVER, true),
-            Triple.of(SharedColor.WHITE, DyeColor.WHITE, true),
-            Triple.of(SharedColor.AQUA, DyeColor.LIGHT_BLUE, true),
-            Triple.of(SharedColor.GREEN, DyeColor.LIME, true),
-            Triple.of(SharedColor.RED, DyeColor.RED, true),
-            Triple.of(SharedColor.YELLOW, DyeColor.YELLOW, true),
-            Triple.of(SharedColor.LIGHT_PURPLE, DyeColor.MAGENTA, true),
+            Triple.of(SharedColor.GRAY, DyeColor.SILVER, false),
+            Triple.of(SharedColor.WHITE, DyeColor.WHITE, false),
+            Triple.of(SharedColor.AQUA, DyeColor.LIGHT_BLUE, false),
+            Triple.of(SharedColor.GREEN, DyeColor.LIME, false),
+            Triple.of(SharedColor.RED, DyeColor.RED, false),
+            Triple.of(SharedColor.YELLOW, DyeColor.YELLOW, false),
+            Triple.of(SharedColor.LIGHT_PURPLE, DyeColor.MAGENTA, false),
 
-            Triple.of(SharedColor.DARK_GRAY, DyeColor.GRAY, false),
-            Triple.of(SharedColor.BLUE, DyeColor.BLUE, false),
-            Triple.of(SharedColor.DARK_AQUA, DyeColor.CYAN, false),
-            Triple.of(SharedColor.DARK_GREEN, DyeColor.GREEN, false),
-            Triple.of(SharedColor.DARK_RED, null, false),
-            Triple.of(SharedColor.GOLD, DyeColor.ORANGE, false),
-            Triple.of(SharedColor.DARK_PURPLE, DyeColor.PURPLE, false)
+            Triple.of(SharedColor.DARK_GRAY, DyeColor.GRAY, true),
+            Triple.of(SharedColor.BLUE, DyeColor.BLUE, true),
+            Triple.of(SharedColor.DARK_AQUA, DyeColor.CYAN, true),
+            Triple.of(SharedColor.DARK_GREEN, DyeColor.GREEN, true),
+            Triple.of(SharedColor.DARK_RED, null, true),
+            Triple.of(SharedColor.GOLD, DyeColor.ORANGE, true),
+            Triple.of(SharedColor.DARK_PURPLE, DyeColor.PURPLE, true)
     );
 
     private final PracticeEngine practiceEngine;
 
     @Override
     public String getTitle(Player player) {
-        return "Couleur du pseudo";
+        return CC.translateOrDefault(player, "name_color_menu_title", "Couleur du pseudo");
     }
 
     @Override
@@ -94,22 +94,22 @@ public class NameColorMenu extends GlassMenu {
 
             String name = color.toString() + "§l" + CC.translate(player, "color_" + color.getName());
             ItemBuilder itemBuilder = new ItemBuilder(middle == null ? Material.REDSTONE : Material.INK_SACK).setLore(
-                    "§7Change la couleur de ton",
-                    "§7pseudo.",
+                    CC.translateOrDefault(player, "name_color_lore_1", "§7Change la couleur de ton"),
+                    CC.translateOrDefault(player, "name_color_lore_2", "§7pseudo."),
                     " "
             ).setDurability(middle == null ? 0 : middle.getDyeData());
             if (!prime && liteOnly) {
-                name += " §c§oNon débloqué";
-                itemBuilder.addLoreLine(" §f[§e⭐§f] §eAchète le §6§LPrime§e pour");
-                itemBuilder.addLoreLine("     §edébloquer cette couleur.");
+                name += " " + CC.translateOrDefault(player, "name_color_locked", "§c§oNon débloqué");
+                itemBuilder.addLoreLine(CC.translateOrDefault(player, "name_color_prime_1", " §f[§e⭐§f] §eAchète le §6§LPrime§e pour"));
+                itemBuilder.addLoreLine(CC.translateOrDefault(player, "name_color_prime_2", "     §edébloquer cette couleur."));
                 itemBuilder.addLoreLine(" ");
-                itemBuilder.addLoreLine("§4§l» §c§mNon débloqué");
+                itemBuilder.addLoreLine(CC.translateOrDefault(player, "name_color_not_unlocked", "§4§l» §c§mNon débloqué"));
             } else {
                 if (selected) {
-                    itemBuilder.addLoreLine("§4§l» §c§mDéjà sélectionnée");
+                    itemBuilder.addLoreLine(CC.translateOrDefault(player, "name_color_already_selected", "§4§l» §c§mDéjà sélectionnée"));
                     itemBuilder.addEnchant(Enchantment.DURABILITY, 1).hideItemFlags();
                 } else {
-                    itemBuilder.addLoreLine("§6§l» §eClique pour sélectionner");
+                    itemBuilder.addLoreLine(CC.translateOrDefault(player, "name_color_click_to_select", "§6§l» §eClique pour sélectionner"));
                 }
             }
 
@@ -132,7 +132,7 @@ public class NameColorMenu extends GlassMenu {
             API.getProfileHandler().setColor(player.getUniqueId(), color);
             String colorName = CC.translate(player, "color_" + color.getName());
 
-            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "name_color_changed", color + colorName));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "name_color_changed", "Vous avez changé la couleur de votre pseudo en {0}", color + colorName));
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
 

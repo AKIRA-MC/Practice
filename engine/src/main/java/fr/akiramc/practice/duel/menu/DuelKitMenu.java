@@ -25,22 +25,22 @@ public class DuelKitMenu extends SimpleKitMenu {
     }
 
     @Override
-    public List<String> getCustomStartLore() {
+    public List<String> getCustomStartLore(Player player) {
         return List.of(
-                "§7Permet de choisir ce kit",
-                "§7pour le duel."
+                CC.translateOrDefault(player, "duel_kit_lore_1", "§7Permet de choisir ce kit"),
+                CC.translateOrDefault(player, "duel_kit_lore_2", "§7pour le duel.")
         );
     }
 
     @Override
     public void onClick(Player player, Kit kit) {
         if (targetProfile.getPlayer() == null) {
-            player.sendMessage(CC.prefix("§cCe joueur n'est plus en ligne.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_player_offline", "§cCe joueur n'est plus en ligne."));
             return;
         }
 
         if (targetProfile.getMatch() != null || targetProfile.getSpectatingMatch() != null) {
-            player.sendMessage(CC.prefix("§cCe joueur est déjà en match.", CC.AKIRA_PREFIX));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_target_in_match", "§cCe joueur est déjà en match."));
             return;
         }
 
@@ -49,6 +49,6 @@ public class DuelKitMenu extends SimpleKitMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Duel " + targetProfile.getDisplayName();
+        return CC.translateOrDefault(player, "duel_menu_title", "Duel {0}", targetProfile.getDisplayName());
     }
 }

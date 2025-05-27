@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.DisplayButton;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.leaderboard.LeaderboardData;
@@ -39,7 +40,7 @@ public class ListLeaderboardMenu extends PaginatedMenu {
 
     @Override
     public String getPrePaginatedTitle(Player player) {
-        return "Classement " + title;
+        return CC.translateOrDefault(player, "leaderboard_list_title", "Classement {0}", title);
     }
 
     @Override
@@ -50,7 +51,9 @@ public class ListLeaderboardMenu extends PaginatedMenu {
             buttons.put(i, new GlassButton(0));
         }
 
-        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS).setName("§8» §7Saison: §e" + season.getName()).toItemStack()));
+        buttons.put(4, new DisplayButton(new ItemBuilder(Material.COMPASS)
+                .setName(CC.translateOrDefault(player, "leaderboard_list_season", "§8» §7Saison: §e{0}", season.getName()))
+                .toItemStack()));
 
         return buttons;
     }
@@ -94,17 +97,18 @@ public class ListLeaderboardMenu extends PaginatedMenu {
 
             return new ItemBuilder(Material.SKULL_ITEM).setSkullOwner(leaderboardData.getUsername()).setDurability(SkullType.PLAYER.ordinal())
                     .setName(leaderboardData.getPrefix() + leaderboardData.getUsername()).setLore(
-                            "§8▪ §7Ranking: §f" + i,
-                            rankColor + "▪ §7ELO: " + eloRank.getColor() + leaderboardData.getElo(),
-                            highestRankColor + "▪ §7Highest: " + highestRank.getColor() + leaderboardData.getHighestElo(),
+                            CC.translateOrDefault(player, "leaderboard_list_ranking", "§8▪ §7Ranking: §f{0}", String.valueOf(i)),
+                            CC.translateOrDefault(player, "leaderboard_list_elo", rankColor + "▪ §7ELO: {0}{1}", eloRank.getColor().toString(), String.valueOf(leaderboardData.getElo())),
+                            CC.translateOrDefault(player, "leaderboard_list_highest_elo", highestRankColor + "▪ §7Highest: {0}{1}", highestRank.getColor().toString(), String.valueOf(leaderboardData.getHighestElo())),
                             " ",
-                            "§e▪ §7Matches: §e" + leaderboardData.getMatches(),
-                            "§e▪ §7Victoires: §e" + leaderboardData.getWins() + " §8(" + winColor + "x" + DECIMAL_FORMAT.format(winRate) + "§8)",
+                            CC.translateOrDefault(player, "leaderboard_list_matches", "§e▪ §7Matches: §e{0}", String.valueOf(leaderboardData.getMatches())),
+                            CC.translateOrDefault(player, "leaderboard_list_victories", "§e▪ §7Victoires: §e{0} §8({1}x{2}§8)",
+                                    String.valueOf(leaderboardData.getWins()), winColor.toString(), DECIMAL_FORMAT.format(winRate)),
                             " ",
-                            "§b▪ §7Winstreak: §b" + leaderboardData.getWinStreak(),
-                            "§b▪ §7Highest: §b" + leaderboardData.getHighestWinStreak(),
+                            CC.translateOrDefault(player, "leaderboard_list_winstreak", "§b▪ §7Winstreak: §b{0}", String.valueOf(leaderboardData.getWinStreak())),
+                            CC.translateOrDefault(player, "leaderboard_list_highest_winstreak", "§b▪ §7Highest: §b{0}", String.valueOf(leaderboardData.getHighestWinStreak())),
                             " ",
-                            "§6§l»§r §eOuvrir les stats"
+                            CC.translateOrDefault(player, "leaderboard_list_open_stats", "§6§l»§r §eOuvrir les stats")
                     ).toItemStack();
         }
 

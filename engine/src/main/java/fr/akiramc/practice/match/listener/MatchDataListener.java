@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match.listener;
 
+import com.github.retrooper.packetevents.util.Vector3i;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatch;
@@ -7,13 +8,17 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.replay.action.ReplayAction;
+import fr.akiramc.practice.replay.action.list.BlockUpdateAction;
 import fr.akiramc.practice.replay.action.list.PlayerDamageAction;
+import fr.akiramc.practice.replay.action.list.block.BlockAction;
 import lombok.RequiredArgsConstructor;
 import lombok.SneakyThrows;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.*;
@@ -39,7 +44,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 public class MatchDataListener implements Listener {
-    public static final int ENDER_PEARL_COOLDOWN = 15_000;
+    public static final int ENDER_PEARL_COOLDOWN = 16_000;
 
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
@@ -124,18 +129,26 @@ public class MatchDataListener implements Listener {
         }
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
-        if (itemStack.getType() == Material.ENDER_PEARL) {
+        if (itemStack.getType() == Material.ENDER_PEARL && event.getAction().name().contains("RIGHT")) {
             if (matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN > System.currentTimeMillis()) {
-                int remainingSeconds = (int) ((matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN - System.currentTimeMillis()) / 1000);
+                long timeLeft = matchPlayer.getLastPearl() + ENDER_PEARL_COOLDOWN - System.currentTimeMillis();
 
+                String format = formatTime(timeLeft);
                 event.setCancelled(true);
-                player.sendMessage(CC.prefix("§cVous êtes en cooldown de " + (remainingSeconds + 1) + " secondes.", CC.AKIRA_PREFIX));
+                player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_data_enderpearl_cooldown", "§cVous êtes en cooldown de {0} secondes.", format));
                 player.setItemInHand(player.getItemInHand());
                 return;
             }
 
-            //matchPlayer.setLastPearl(System.currentTimeMillis());
+            matchPlayer.setLastPearl(System.currentTimeMillis());
         }
+    }
+
+    protected String formatTime(long timeLeft) {
+        long seconds = timeLeft / 1000;
+        long tenthsOfSecond = (timeLeft % 1000) / 100; // Just get the first digit of milliseconds
+
+        return String.format("%d.%d", seconds, tenthsOfSecond);
     }
 
     @EventHandler
@@ -230,6 +243,11 @@ public class MatchDataListener implements Listener {
             }
 
             matchPlayer.setBlockedHits(matchPlayer.getBlockedHits() + 1);
+
+            ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
+            if (profileData.getSettings().isBlockHitSounds()) {
+                player.playSound(player.getLocation(), Sound.ZOMBIE_METAL, 0.5f, 1f);
+            }
         }
     }
 
@@ -434,18 +452,38 @@ public class MatchDataListener implements Listener {
                 event.setCancelled(true);
 
                 playBreakSound(player, block.getLocation(), block);
-                block.setType(Material.AIR);
                 block.getWorld().dropItemNaturally(block.getLocation().add(0.5, 0.0, 0.5), new ItemStack(Material.COBBLESTONE));
+                saveBlockBreak(practiceProfile, match, block);
+                block.setType(Material.AIR);
             }
 
             if (blockType == Material.TORCH || blockType.name().contains("RAIL") || blockType == Material.FENCE) {
                 event.setCancelled(true);
 
                 playBreakSound(player, block.getLocation(), block);
+                saveBlockBreak(practiceProfile, match, block);
                 block.setType(Material.AIR);
             }
         } else {
             event.setCancelled(true);
+        }
+    }
+
+    private void saveBlockBreak(PracticeProfile practiceProfile, EngineMatch match, Block block) {
+        if (match != null) {
+            List<BlockUpdateAction> actions = match.getReplay().getAction(ReplayAction.BLOCK_UPDATE);
+            if (actions == null) {
+                actions = new ArrayList<>();
+                match.getReplay().addAction(ReplayAction.BLOCK_UPDATE, actions);
+            }
+
+            Location location = block.getLocation();
+            Location centerPosition = match.getPosition().getCenter();
+            location.setX(location.getX() - centerPosition.getBlockX());
+            location.setY(location.getY() - centerPosition.getBlockY());
+            location.setZ(location.getZ() - centerPosition.getBlockZ());
+            Vector3i position = new Vector3i(location.getBlockX(), location.getBlockY(), location.getBlockZ());
+            actions.add(new BlockUpdateAction(position, block.getTypeId(), block.getData(), BlockAction.BREAK));
         }
     }
 

@@ -37,7 +37,7 @@ public class QueuePracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§6§lQueue";
+        return CC.translateOrDefault(player, "item_queue_title", "§6§lQueue");
     }
 
     @Override
@@ -45,7 +45,7 @@ public class QueuePracticeItem implements PracticeItem {
         BukkitAPI.getMenuHandler().openMenu(player, new RankedKitMenu(practiceEngine) {
             @Override
             public String getTitle(Player player) {
-                return "Queue";
+                return CC.translateOrDefault(player, "item_queue_menu_title", "Queue");
             }
 
             @Override
@@ -71,17 +71,17 @@ public class QueuePracticeItem implements PracticeItem {
                 ProfileSettings profileSettings = profileData.getSettings();
 
                 if (!profile.isInLobby()) {
-                    player.sendMessage(CC.prefix("§cVous devez être dans le lobby pour rejoindre une queue.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "item_queue_must_be_in_lobby", "§cVous devez être dans le lobby pour rejoindre une queue."));
                     return;
                 }
 
                 player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
                 if (queue == null) {
                     profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));
-                    player.sendMessage(CC.prefix("Vous avez §arejoint§f la queue du kit §a" + kit.getName(), CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "item_queue_joined", "Vous avez §arejoint§f la queue du kit §a{0}", kit.getName()));
                 } else {
                     profile.removeQueue(queue);
-                    player.sendMessage(CC.prefix("§cVous avez quitté la queue du kit §4" + kit.getName() + "§c.", CC.AKIRA_PREFIX));
+                    player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "item_queue_left", "§cVous avez quitté la queue du kit §4{0}§c.", kit.getName()));
                 }
             }
         });

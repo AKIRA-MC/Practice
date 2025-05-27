@@ -3,6 +3,7 @@ package fr.akiramc.practice.duel.menu;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.menu.defaults.GlassMenu;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
@@ -27,7 +28,7 @@ public class BestOfMatchMenu extends GlassMenu {
 
     @Override
     public String getTitle(Player player) {
-        return "Choisir le nombre de manches";
+        return CC.translateOrDefault(player, "duel_best_of_title", "Choisir le nombre de manches");
     }
 
     @Override
@@ -60,12 +61,15 @@ public class BestOfMatchMenu extends GlassMenu {
 
         @Override
         public ItemStack getItem(Player player) {
-            return new ItemBuilder(Material.DIAMOND_SWORD).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags().setName("§6§lBest Of " + bestOf).setLore(
-                    "§7Permet de sélectionner le nombre",
-                    "§7de manches pour le duel.",
+            PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+            return new ItemBuilder(Material.DIAMOND_SWORD).addEnchant(Enchantment.DURABILITY, 1).hideItemFlags()
+                .setName(CC.translateOrDefault(player, "duel_best_of_item_title", "§6§lBest Of {0}", String.valueOf(bestOf)))
+                .setLore(
+                    CC.translateOrDefault(player, "duel_best_of_lore_1", "§7Permet de sélectionner le nombre"),
+                    CC.translateOrDefault(player, "duel_best_of_lore_2", "§7de manches pour le duel."),
                     " ",
-                    "§6§l»§r §eConfirmer la séléction"
-            ).setAmount(bestOf).toItemStack();
+                    CC.translateOrDefault(player, "duel_confirm_selection", "§6§l»§r §eConfirmer la séléction")
+                ).setAmount(bestOf).toItemStack();
         }
 
         @Override

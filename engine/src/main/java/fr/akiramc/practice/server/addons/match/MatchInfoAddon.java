@@ -34,8 +34,13 @@ public class MatchInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        int more = match.getReplayProcess() != null ? 5 : 0;
-                        return " §f" + CC.translate(player, "scoreboard_duration") + ": §6" + TimeUtil.niceTime(match.getDuration() + more);
+                        int duration = match.getDuration();
+                        if (match.getReplayProcess() != null) {
+                            duration = Math.toIntExact(match.getReplayProcess().getTicks() / 20) - match.getStartDuration();
+                        }
+
+
+                        return " §f" + CC.translate(player, "scoreboard_duration") + ": §6" + TimeUtil.niceTime(Math.max(0, duration));
                     }
                 }
         );

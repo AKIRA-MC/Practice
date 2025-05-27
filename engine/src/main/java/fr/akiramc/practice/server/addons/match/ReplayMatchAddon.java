@@ -46,8 +46,9 @@ public class ReplayMatchAddon extends SidebarAddon {
                             return null;
                         }
 
-                        long time = match.getDuration() - match.getReplayProcess().getTicks() / 20 + 5;
-                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime(time * 1000L);
+                        long time = match.getDuration() - match.getReplayProcess().getTicks() / 20;
+                        int toAdd = match.getStartDuration() + 1;
+                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime((time + toAdd) * 1000L);
                     }
                 }
         );

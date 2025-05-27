@@ -9,7 +9,6 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 public interface MatchHandler {
@@ -25,11 +24,9 @@ public interface MatchHandler {
 
     void removeMatch(Match match);
 
-    void loadMatch(UUID uuid, Consumer<Match> callback);
+    void loadMatch(String id, Consumer<Match> callback);
 
-    Match getMatch(UUID uuid);
-
-    Collection<Match> loadMatches(Collection<UUID> uuids);
+    Match getMatch(String id);
 
     void saveMatch(Match match);
 
