@@ -91,7 +91,7 @@ public class QueueGlobalTask extends BukkitRunnable {
         int pingRangeA = dataA.getSettings().getPingRange();
         int pingRangeB = dataB.getSettings().getPingRange();
 
-        if ((pingRangeA == -1 |- pingRangeA > 100) && (pingRangeB == -1 || pingRangeB > 100)) {
+        if ((pingRangeA == -1 || pingRangeA > 100) && (pingRangeB == -1 || pingRangeB > 100)) {
             return -1;
         }
 
