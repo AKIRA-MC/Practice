@@ -31,6 +31,7 @@ import lombok.Setter;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -266,28 +267,28 @@ public class EngineMatch implements Match, DataSerializable {
                     MatchTeam opposingTeam = team.equals(teamA) ? teamB : teamA;
                     MatchPlayer opposingLeader = opposingTeam.getLeader();
                     Profile opposingProfile = API.getProfileHandler().getProfile(opposingLeader.getUniqueId());
-                    ProfileData opposingData = practiceEngine.getProfileHandler().loadProfileData(opposingLeader.getUniqueId());
-                    
-                    // Get the formatted name of the opposing team leader
-                    String color = opposingProfile == null ? null : practiceEngine.getProfileHandler().getProfile(opposingProfile.getUniqueId()).getNameColor().toString();
-                    String leaderFormat = opposingProfile == null ? "§7" + opposingLeader.getName() : color + opposingProfile.getDisplayName();
-                    
-                    if (opposingTeam.getMatchPlayers().size() > 1) {
-                        // Team message
-                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_team_duel_started",
-                                "Le match contre l'équipe de {0}§f sur l'arène §e{1}§f a débuté.", 
-                                leaderFormat, arena.getFormattedName()));
-                    } else if (ranked) {
-                        // Ranked solo duel
-                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_duel_started",
-                                "Le match contre {0}§f avec un ranking de {1} sur l'arène §e{2}§f a débuté.", 
-                                leaderFormat, opposingData.getEloFormat(kit), arena.getFormattedName()));
-                    } else {
-                        // Normal solo duel
-                        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_duel_started",
-                                "Le match contre {0}§f sur l'arène §e{1}§f a débuté.", 
-                                leaderFormat, arena.getFormattedName()));
-                    }
+                    practiceEngine.getProfileHandler().loadProfileData(opposingLeader.getUniqueId(), opposingData -> {
+                        String color = opposingProfile == null ? null : practiceEngine.getProfileHandler().getProfile(opposingProfile.getUniqueId()).getNameColor().toString();
+                        String leaderFormat = opposingProfile == null ? "§7" + opposingLeader.getName() : color + opposingProfile.getDisplayName();
+
+                        if (opposingTeam.getMatchPlayers().size() > 1) {
+                            // Team message
+                            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_team_duel_started",
+                                    "Le match contre l'équipe de {0}§f sur l'arène §e{1}§f a débuté.",
+                                    leaderFormat, arena.getFormattedName()));
+                        } else if (ranked) {
+                            // Ranked solo duel
+                            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_duel_started",
+                                    "Le match contre {0}§f avec un ranking de {1} sur l'arène §e{2}§f a débuté.",
+                                    leaderFormat, opposingData.getEloFormat(kit), arena.getFormattedName()));
+                        } else {
+                            // Normal solo duel
+                            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_duel_started",
+                                    "Le match contre {0}§f sur l'arène §e{1}§f a débuté.",
+                                    leaderFormat, arena.getFormattedName()));
+                        }
+
+                    });
                 }
 
                 player.playSound(player.getLocation(), Sound.LEVEL_UP, 1.0F, 1.0F);
@@ -448,14 +449,15 @@ public class EngineMatch implements Match, DataSerializable {
 
             if (isFFA) {
                 MatchPlayer winner = winningTeam.getAlivePlayers().getFirst();
-                // Using broadcast which will send to all players
-                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ffa_winner", "§a{0} §fa gagné le match.", winner.getName()));
+                this.broadcast(player -> CC.translate(CC.AKIRA_PREFIX, player, "match_engine_match_ffa_winner", winner.getName()));
 
                 this.getTeamA().removeMatchPlayer(winner);
                 this.getTeamB().addMatchPlayer(winner);
             } else if (party) {
-                String losingTeamName = winningTeam.equals(this.teamA) ? this.teamB.getName() : this.teamA.getName();
-                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_team_winner", "L'équipe de §a{0} §fa gagné le match contre l'équipe de §c{1}§f.", winningTeam.getName(), losingTeamName));
+                MatchTeam losingTeam = winningTeam.equals(this.teamA) ? this.teamB : this.teamA;
+                String losingTeamName = losingTeam.getName();
+                this.broadcast(player -> CC.translate(CC.AKIRA_PREFIX, player, "match_engine_match_team_winner", winningTeam.getName(),
+                        losingTeamName));
             } else {
                 PracticeStatisticData winnerStats = this.ranked ? winnerData.getStatistics(kit) : null;
                 PracticeStatisticData loserStats = this.ranked ? loserData.getStatistics(kit) : null;
@@ -463,8 +465,9 @@ public class EngineMatch implements Match, DataSerializable {
                         "(+" + eloChanges + ")" : "";
                 String loserEloString = this.ranked ? " (" + loserStats.getElo() + (loserStats.isDownRankMatch() ? "*" : "") + ") " +
                         "(-" + eloChanges + ")" : "";
-                String losingTeamLeader = winningTeam.equals(this.teamA) ? this.teamB.getLeader().getName() : this.teamA.getLeader().getName();
-                this.broadcast(player -> CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_winner", "§a{0}{1} §fa gagné le match contre §c{2}{3}§f.",
+                MatchTeam losingTeam = winningTeam.equals(this.teamA) ? this.teamB : this.teamA;
+                String losingTeamLeader = losingTeam.getLeader().getName();
+                this.broadcast(player -> CC.translate(CC.AKIRA_PREFIX, player, "match_engine_match_ranked_winner",
                         winningTeam.getLeader().getName(), winnerEloString, losingTeamLeader, loserEloString));
             }
 
@@ -651,6 +654,7 @@ public class EngineMatch implements Match, DataSerializable {
     @Override
     public void sendDeathMessage(MatchPlayer matchPlayer, Player player, Player killer) {
         List<UUID> alreadySent = new ArrayList<>();
+        MatchTeam matchTeam = matchPlayer.getTeam();
         for (MatchPlayer otherMatchPlayer : this.matchPlayers) {
             MatchTeam team = otherMatchPlayer.getTeam();
 
@@ -659,7 +663,11 @@ public class EngineMatch implements Match, DataSerializable {
                 continue;
             }
 
-            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, matchPlayer.getTeam().equals(team) ? "§c" : "§a", otherPlayer));
+            ChatColor color = isFFA ? player.equals(otherPlayer) ? ChatColor.GREEN : ChatColor.RED : team.equals(matchTeam) ? ChatColor.GREEN : ChatColor.RED;
+            MatchPlayer killerMatchPlayer = killer == null ? null : getMatchPlayer(killer.getUniqueId());
+            ChatColor killerColor = killer == null ? ChatColor.GRAY : isFFA ? player.equals(killer) ? ChatColor.GREEN : ChatColor.RED :
+                    killerMatchPlayer.getTeam().equals(team) ? ChatColor.GREEN : ChatColor.RED;
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color, killerColor, otherPlayer));
             alreadySent.add(otherMatchPlayer.getUniqueId());
         }
 
@@ -669,18 +677,22 @@ public class EngineMatch implements Match, DataSerializable {
                 continue;
             }
 
-            String color = matchPlayer.getTeam().equals(teamA) ? "§c" : "§a";
-            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color, otherPlayer));
+            ChatColor color = matchTeam.equals(teamA) ? ChatColor.GREEN : ChatColor.RED;
+            MatchPlayer killerMatchPlayer = killer == null ? null : getMatchPlayer(killer.getUniqueId());
+            ChatColor killerColor = killer == null ? ChatColor.GRAY : killerMatchPlayer.getTeam().equals(teamA) ? ChatColor.GREEN : ChatColor.RED;
+            otherPlayer.sendMessage(getDeathMessage(matchPlayer, player, killer, color, killerColor, otherPlayer));
         }
     }
 
-    private String getDeathMessage(MatchPlayer matchPlayer, Player player, Player killer, String teamColor, Player toSend) {
+    private String getDeathMessage(MatchPlayer matchPlayer, Player player, Player killer, ChatColor color, ChatColor killerColor, Player toSend) {
         String deathReason = DeathUtils.getDeathMessage(player);
 
-        StringBuilder message = new StringBuilder(CC.translateOrDefault(CC.AKIRA_PREFIX, toSend, "match_engine_match_death_message", "{0}{1} §f{2}", teamColor, matchPlayer.getName(), deathReason));
+        StringBuilder message = new StringBuilder(CC.translate(CC.AKIRA_PREFIX, toSend, "match_engine_match_death_message",
+                color.toString(), matchPlayer.getName(), deathReason));
         if (killer != null) {
-            String killerColor = teamColor.equals("§c") ? "§a" : "§c";
-            message.append(" by").append(CC.translateOrDefault(toSend, "match_engine_match_killer_info", " {0}{1} §8(§c{2}§c❤§8)", killerColor, killer.getName(), HEALTH_FORMAT.format(killer.getHealth() / 2D)));
+            message.append(" by").append(CC.translate(toSend, "match_engine_match_killer_info",
+                    killerColor.toString(), killer.getName(),
+                    HEALTH_FORMAT.format(killer.getHealth() / 2D)));
         }
 
         return message.toString();
