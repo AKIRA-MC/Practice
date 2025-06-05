@@ -45,10 +45,12 @@ public class EnginePartyHandler implements PartyHandler {
 
     @Override
     public Party createParty(Player player) {
-        EngineParty party = new EngineParty(this);
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        int maxSize = practiceProfile.hasPrime(player) ? Integer.MAX_VALUE : practiceProfile.hasLite(player) ? 12 : 6;
+        EngineParty party = new EngineParty(this, maxSize);
         party.addPlayer(new EnginePartyMember(player, party, true));
 
-        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
         practiceProfile.setParty(party);
         practiceProfile.refreshInventory();
 

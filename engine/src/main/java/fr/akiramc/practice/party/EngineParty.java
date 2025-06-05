@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.Setter;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -11,12 +12,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Getter
+@Setter
 @RequiredArgsConstructor
 public class EngineParty implements Party {
     private final EnginePartyHandler partyHandler;
 
     private final Map<UUID, PartyMember> members = new HashMap<>();
     private final Map<UUID, Long> invites = new HashMap<>();
+
+    private final int maxSize;
 
     @Override
     public Collection<PartyMember> getMembers() {

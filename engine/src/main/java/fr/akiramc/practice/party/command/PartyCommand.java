@@ -67,8 +67,15 @@ public class PartyCommand {
             return;
         }
 
-        if (!practiceProfile.getParty().getLeader().getUniqueId().equals(sender.getUniqueId())) {
+        Party party = practiceProfile.getParty();
+        if (!party.getLeader().getUniqueId().equals(sender.getUniqueId())) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_leader", "§cVous n'êtes pas le leader de la party."));
+            return;
+        }
+
+        if (party.getMembers().size() >= party.getMaxSize()) {
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_full", "§cLa party est pleine."));
+            sender.sendMessage(CC.translate(CC.AKIRA_PREFIX, sender, "buy_prime"));
             return;
         }
 
@@ -121,6 +128,11 @@ public class PartyCommand {
         party.refreshInvites();
         if (!party.getInvites().containsKey(sender.getUniqueId())) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_invited", "§cVous n'avez pas été invité dans cette party."));
+            return;
+        }
+
+        if (party.getMembers().size() >= party.getMaxSize()) {
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_full", "§cLa party est pleine."));
             return;
         }
 

@@ -46,4 +46,6 @@ public interface Party {
     List<PracticeProfile> getValidPlayers();
 
     void playSound(Sound sound, float volume, float pitch);
+
+    int getMaxSize();
 }
