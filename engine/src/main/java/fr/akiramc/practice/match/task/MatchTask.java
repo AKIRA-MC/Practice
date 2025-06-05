@@ -291,7 +291,7 @@ public class MatchTask extends BukkitRunnable {
                     return;
                 }
 
-                practiceEngine.getExecutorService().execute(match::start);
+                match.start();
                 return;
             }
 

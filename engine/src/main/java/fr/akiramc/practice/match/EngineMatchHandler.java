@@ -280,6 +280,10 @@ public class EngineMatchHandler implements MatchHandler {
             return false;
         }
 
+        if (!profileA.isInLobby() || !profileB.isInLobby()) {
+            return false;
+        }
+
         profileA.removeQueue(queueA);
         profileB.removeQueue(queueB);
 
