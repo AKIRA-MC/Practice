@@ -13,6 +13,7 @@ import fr.akiramc.shared.profile.Profile;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.List;
@@ -85,7 +86,7 @@ public class PartyCommand {
             return;
         }
 
-        if (practiceProfile.getParty().getInvites().containsKey(target.getUniqueId())) {
+        if (party.getInvites().containsKey(target.getUniqueId())) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_already_invited", "§cCe joueur a déjà été invité."));
             return;
         }
@@ -101,7 +102,7 @@ public class PartyCommand {
             return;
         }
 
-        practiceProfile.getParty().addInvite(target.getUniqueId());
+        party.addInvite(target.getUniqueId());
 
         Profile leaderProfile = API.getProfileHandler().getProfile(sender.getUniqueId());
         TextComponent textComponent = new TextComponent(CC.translateOrDefault(CC.AKIRA_PREFIX, target, "party_invite_message", "{0} §fvous a invité dans sa §dparty§f. §a[§2§l✔ §aAccepter]", practiceProfile.getNameColor().toString() + leaderProfile.getDisplayName()));
@@ -126,7 +127,7 @@ public class PartyCommand {
 
         Party party = targetPracticeProfile.getParty();
         party.refreshInvites();
-        if (!party.getInvites().containsKey(sender.getUniqueId())) {
+        if (!party.getInvites().containsKey(sender.getUniqueId()) && !party.isOpened()) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_invited", "§cVous n'avez pas été invité dans cette party."));
             return;
         }
@@ -140,7 +141,7 @@ public class PartyCommand {
         party.addPlayer(new EnginePartyMember(sender, (EngineParty) party, false));
 
         sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_join_success", "Vous venez de rejoindre la party de §e{0}§f.", target.getName()));
-        party.sendTranslatedMessage(CC.AKIRA_PREFIX, "party_player_joined", "§a{0} §fa rejoint la party.", sender.getName());
+            party.sendTranslatedMessage(CC.AKIRA_PREFIX, "party_player_joined", "§a{0} §fa rejoint la party.", practiceProfile.getNameColor() + sender.getName());
 
         practiceProfile.setParty(party);
         if (practiceProfile.isInLobby()) {
@@ -223,5 +224,61 @@ public class PartyCommand {
         }
 
         practiceProfile.getParty().disband();
+    }
+
+    @SubCommand(names = {"open", "close"}, description = "party_cmd_toggle_open_desc", priority = 8)
+    public void toggleOpen(Player sender) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
+        if (!practiceProfile.isInParty()) {
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_in_party", "§cVous n'êtes pas dans une party."));
+            return;
+        }
+
+        Party party = practiceProfile.getParty();
+        if (!party.getLeader().getUniqueId().equals(sender.getUniqueId())) {
+            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_leader", "§cVous n'êtes pas le leader de la party."));
+            return;
+        }
+
+        party.setOpened(!party.isOpened());
+        sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_open_status", "La party est maintenant §e{0}§f.", party.isOpened() ? "§aouverte" : "§cfermée"));
+    }
+
+    @SubCommand(names = "broadcast", description = "party_cmd_broadcast_desc", priority = 9)
+    public void broadcastMessage(Player player) {
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+        if (!practiceProfile.isInParty()) {
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_not_in_party", "§cVous n'êtes pas dans une party."));
+            return;
+        }
+
+        EngineParty party = (EngineParty) practiceProfile.getParty();
+        if (!party.getLeader().getUniqueId().equals(player.getUniqueId())) {
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_not_leader", "§cVous n'êtes pas le leader de la party."));
+            return;
+        }
+
+        if (!practiceProfile.hasPrime(player)) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "buy_prime"));
+            return;
+        }
+
+        if (System.currentTimeMillis() - party.getLastBroadcast() <= 60_000) {
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_broadcast_cooldown", "§cVous devez attendre 60 secondes entre chaque broadcast."));
+            return;
+        }
+
+        party.setLastBroadcast(System.currentTimeMillis());
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            PracticeProfile onlinePracticeProfile = practiceEngine.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
+            if (onlinePracticeProfile != null && onlinePracticeProfile.isInParty() && onlinePracticeProfile.getParty().equals(party)) {
+                String message = CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "party_broadcast_message",
+                    practiceProfile.getNameColor() + party.getLeader().getName(),
+                    String.valueOf(party.getMembers().size()));
+                TextComponent textComponent = new TextComponent(message);
+                textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/party join " + party.getLeader().getName()));
+                onlinePlayer.spigot().sendMessage(textComponent);
+            }
+        }
     }
 }

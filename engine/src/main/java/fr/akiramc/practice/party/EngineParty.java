@@ -22,6 +22,10 @@ public class EngineParty implements Party {
 
     private final int maxSize;
 
+    private boolean opened = false;
+
+    private long lastBroadcast = 0;
+
     @Override
     public Collection<PartyMember> getMembers() {
         return this.members.values();
@@ -103,7 +107,7 @@ public class EngineParty implements Party {
             }
         });
     }
-    
+
     /**
      * Sends a translated message to all party members
      * 

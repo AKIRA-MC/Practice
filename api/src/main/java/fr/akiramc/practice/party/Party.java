@@ -25,21 +25,15 @@ public interface Party {
 
     void removeInvite(UUID uuid);
 
+    void setOpened(boolean opened);
+
+    boolean isOpened();
+
     void disband();
 
     void sendMessage(String message);
-    
-    /**
-     * Sends a translated message to all party members
-     * 
-     * @param prefix The message prefix
-     * @param translationKey The translation key
-     * @param defaultMessage The default message
-     * @param args Arguments to format into the message
-     */
-    default void sendTranslatedMessage(String prefix, String translationKey, String defaultMessage, Object... args) {
-        // Implemented in EngineParty
-    }
+
+    void sendTranslatedMessage(String prefix, String translationKey, String defaultMessage, String... args);
 
     void refreshInvites();
 
