@@ -192,6 +192,10 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public EngineDuelRequest getDuelRequest(UUID uuid) {
+        if (!hasDuelRequest(uuid)) {
+            return null;
+        }
+
         return duelRequests.get(uuid);
     }
 
