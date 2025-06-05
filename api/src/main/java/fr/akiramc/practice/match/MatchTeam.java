@@ -1,5 +1,7 @@
 package fr.akiramc.practice.match;
 
+import org.bukkit.ChatColor;
+
 import java.util.List;
 
 public interface MatchTeam {
@@ -16,4 +18,6 @@ public interface MatchTeam {
     List<MatchPlayer> getAlivePlayers();
 
     void removeMatchPlayer(MatchPlayer player);
+
+    ChatColor getColor();
 }

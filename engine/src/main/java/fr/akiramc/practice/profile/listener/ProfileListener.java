@@ -361,6 +361,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                 party.disband();
             } else {
                 party.removePlayer(partyMember);
+                party.sendTranslatedMessage(CC.AKIRA_PREFIX, "party_player_left", "§c{0} §fa quitté la party.", player.getName());
             }
         }
 
