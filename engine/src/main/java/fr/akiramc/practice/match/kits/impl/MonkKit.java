@@ -71,9 +71,14 @@ public class MonkKit extends AbstractMatchKit {
             return;
         }
 
+        MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
+        MatchPlayer targetMatchPlayer = targetProfile.getMatch().getMatchPlayer(targetProfile.getUniqueId());
+        if (matchPlayer.getTeam().equals(targetMatchPlayer.getTeam())) {
+            return;
+        }
+
         ItemStack playerItem = player.getItemInHand();
         if (hasKit(profile) && playerItem != null && ITEM.isSimilar(playerItem)) {
-            MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
             event.setCancelled(true);
             if (isCooldown(player)) {
                 sendCooldownMessage(player);
