@@ -7,6 +7,7 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.shared.util.ObjectDataHelper;
 import lombok.Getter;
 import lombok.Setter;
+import org.bukkit.ChatColor;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -91,5 +92,12 @@ public class EngineMatchTeam implements MatchTeam, DataSerializable {
     @Override
     public void removeMatchPlayer(MatchPlayer player) {
         this.matchPlayers.remove((EngineMatchPlayer) player);
+    }
+
+    @Override
+    public ChatColor getColor() {
+        return match.isFFA() || match.getMatchPlayers().size() <= 2 ? this.matchPlayers.isEmpty() ? ChatColor.GRAY :
+                ChatColor.getByChar(this.matchPlayers.getFirst().getProfile().getNameColor().getCode())
+                : match.getTeamA() == this ? ChatColor.GREEN : ChatColor.RED;
     }
 }
