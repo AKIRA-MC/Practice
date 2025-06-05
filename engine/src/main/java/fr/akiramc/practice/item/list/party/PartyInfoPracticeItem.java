@@ -40,9 +40,9 @@ public class PartyInfoPracticeItem implements PracticeItem {
             return;
         }
 
-        player.sendMessage(CC.translateOrDefault(player, "party_info_header", "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"));
+        player.sendMessage(CC.translate(player, "party_info_header"));
         player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "party_info_title", " §8» §6§lInformations sur la Party"));
+        player.sendMessage(CC.translate(player, "party_info_title"));
         player.sendMessage("");
 
         StringBuilder members = new StringBuilder();
@@ -60,11 +60,10 @@ public class PartyInfoPracticeItem implements PracticeItem {
             members.append("§7, ").append(member.getName());
         }
 
-        player.sendMessage(CC.translateOrDefault(player, "party_info_members", "  §7■ §eMembres §7(§e{0}§7): §f{1}", 
-            String.valueOf(party.getMembers().size()), 
-            members.toString()));
+        String maxMembers = party.getMaxSize() == Integer.MAX_VALUE ? "∞" : String.valueOf(party.getMaxSize());
+        player.sendMessage(CC.translate(player, "party_info_members", String.valueOf(party.getMembers().size()), members.toString(), maxMembers));
         player.sendMessage("");
-        player.sendMessage(CC.translateOrDefault(player, "party_info_footer", "§f§m+-------§e§m-------§6§m--------------§e§m-------§f§m-------+"));
+        player.sendMessage(CC.translate(player, "party_info_footer"));
     }
 
     @Override
