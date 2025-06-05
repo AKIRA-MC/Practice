@@ -26,6 +26,7 @@ import fr.akiramc.practice.replay.action.list.PlayerSwingAction;
 import fr.akiramc.practice.replay.action.list.block.BlockAction;
 import fr.akiramc.practice.replay.action.list.block.GlobalAction;
 import fr.akiramc.practice.utils.Metadata;
+import fr.akiramc.spigot.api.event.player.PlayerPreInteractEvent;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.server.v1_8_R3.EntityPotion;
 import org.bukkit.*;
@@ -218,38 +219,6 @@ public class MatchListener implements PacketListener, Listener {
                 return;
             }
 
-            if (practiceProfile.getMatch() != null) {
-                ItemStack itemStack = player.getItemInHand();
-                int slot = player.getInventory().getHeldItemSlot();
-                if (practiceProfile.isSouping() && System.currentTimeMillis() - practiceProfile.getLastSoupTime() < 50) {
-                    return;
-                }
-
-                practiceProfile.setSouping(true);
-                practiceProfile.setLastSoupTime(System.currentTimeMillis());
-                Bukkit.getScheduler().runTask(practiceEngine, () -> {
-                    practiceProfile.setSouping(false);
-                    if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
-                        return;
-                    }
-
-                    ItemStack currentItem = player.getItemInHand();
-                    if (itemStack.getType() != Material.MUSHROOM_SOUP && currentItem.getType() != Material.MUSHROOM_SOUP) {
-                        return;
-                    }
-
-                    int newSlot = itemStack.getType() == Material.MUSHROOM_SOUP ? slot : player.getInventory().getHeldItemSlot();
-                    player.getInventory().setItem(newSlot, new ItemStack(Material.BOWL));
-
-                    double overHeal = player.getHealth() + 7 - player.getMaxHealth();
-                    if (overHeal > 0) {
-                        MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
-                        matchPlayer.setOverHeal(matchPlayer.getOverHeal() + (overHeal / 2));
-                    }
-                    player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
-                });
-            }
-
             Vector3i blockPosition = wrapper.getBlockPosition();
             if (blockPosition.getY() > 255) {
                 return;
@@ -295,6 +264,34 @@ public class MatchListener implements PacketListener, Listener {
                     player.sendBlockChange(location, Material.STAINED_GLASS, (byte) 3);
                 }
             }
+        }
+    }
+
+    @EventHandler
+    public void onPreInteract(PlayerPreInteractEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        if (practiceProfile.getMatch() != null) {
+            ItemStack itemStack = player.getItemInHand();
+            int slot = player.getInventory().getHeldItemSlot();
+
+            if (player.getHealth() >= player.getMaxHealth() || player.isDead()) {
+                return;
+            }
+
+            if (itemStack.getType() != Material.MUSHROOM_SOUP) {
+                return;
+            }
+
+            player.getInventory().setItem(slot, new ItemStack(Material.BOWL));
+            double overHeal = player.getHealth() + 7 - player.getMaxHealth();
+            if (overHeal > 0) {
+                MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
+                matchPlayer.setOverHeal(matchPlayer.getOverHeal() + (overHeal / 2));
+            }
+            player.setHealth(Math.min(player.getHealth() + 7, player.getMaxHealth()));
+            event.setCancelled(true);
         }
     }
 
