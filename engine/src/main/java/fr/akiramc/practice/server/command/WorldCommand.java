@@ -25,7 +25,7 @@ import org.bukkit.entity.Player;
 import java.util.List;
 
 @RequiredArgsConstructor
-@MainCommand(names = "world", description = "Gestion des mondes", displayName = "Mondes", weight = RankWeight.ADMIN, helpCommand = "help")
+@MainCommand(names = "world", displayName = "Mondes", weight = RankWeight.ADMIN, helpCommand = "help")
 public class WorldCommand {
     private final PracticeEngine practiceEngine;
 
