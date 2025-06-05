@@ -42,6 +42,11 @@ public class PartyEventArenaMenu extends AbstractArenaMenu {
             return;
         }
 
+        boolean randomArena = arena == null;
+        if (randomArena) {
+            arena = practiceEngine.getArenaHandler().getRandomArena(kit);
+        }
+
         ArenaPosition arenaPosition = arena.getFreePosition();
         if (arenaPosition == null) {
             player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_no_positions_available", "§cIl n'y a plus de place dans cette arène."));
