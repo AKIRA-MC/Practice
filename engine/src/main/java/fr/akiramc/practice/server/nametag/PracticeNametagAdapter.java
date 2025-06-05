@@ -16,6 +16,7 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.Rank;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -62,11 +63,12 @@ public class PracticeNametagAdapter implements NametagAdapter {
 
             if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(match)) {
                 MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
-                String color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? "§a" : "§c";
+
                 boolean teamMatch = match.getMatchPlayers().size() >= 3 && !match.isFFA();
 
                 if (teamMatch) {
-                    nametags.put(onlinePlayer.getName(), new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
+                    ChatColor color = otherMatchPlayer.getTeam().equals(matchPlayer.getTeam()) ? ChatColor.GREEN : ChatColor.RED;
+                    nametags.put(onlinePlayer.getName(), new BufferedNametag(onlinePlayer.getUniqueId().toString().substring(0, 6), color.toString(), "",
                             otherMatchPlayer.equals(match), true, onlinePlayer.getName()));
                     continue;
                 }
@@ -75,11 +77,10 @@ public class PracticeNametagAdapter implements NametagAdapter {
             if (practiceProfile.isSpectating()) {
                 if (onlinePracticeProfile.getMatch() != null && onlinePracticeProfile.getMatch().equals(spectatingMatch)) {
                     MatchPlayer otherMatchPlayer = onlinePracticeProfile.getMatch().getMatchPlayer(onlinePlayer.getUniqueId());
-                    String color = otherMatchPlayer.getTeam().equals(spectatingMatch.getTeamA()) ? "§a" : "§c";
-                    if (spectatingMatch.isFFA()) {
-                        color = "§c";
-                    }
-                    nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + onlinePlayer.getUniqueId().toString().substring(0, 6), color, "",
+                    String color = onlinePracticeProfile.getMatch().isFFA() ? onlinePracticeProfile.getNameColor().toString() : otherMatchPlayer.getTeam().getColor().toString();
+
+                    nametags.put(onlinePlayer.getName(), new BufferedNametag("-" + onlinePlayer.getUniqueId().toString().substring(0, 6),
+                            color, "",
                             true, true, onlinePlayer.getName()));
                     continue;
                 }
