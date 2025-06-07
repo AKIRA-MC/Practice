@@ -268,6 +268,7 @@ public class PartyCommand {
             return;
         }
 
+        party.setOpened(true);
         party.setLastBroadcast(System.currentTimeMillis());
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
             PracticeProfile onlinePracticeProfile = practiceEngine.getProfileHandler().getProfile(onlinePlayer.getUniqueId());
