@@ -130,21 +130,21 @@ public class MatchOverviewPlayerMenu extends Menu {
                     MatchKit bannedKit = engineMatchPlayer.getBannedKit();
 
                     lore.add(" " + (kit == null ? "§c" : kit.getColor()) + "▪ §f" + 
-                           CC.translateOrDefault(player, "match_overview_player_menu_selected_kit", "Kit sélectionné: {0}", 
+                           CC.translate(player, "match_overview_player_menu_selected_kit",
                            (kit == null ? "§cAucun" : kit.getColor() + kit.getName())));
                     if (bannedKit != null) {
-                        lore.add("   §7(" + CC.translateOrDefault(player, "match_overview_player_menu_banned_kit", "§cA banni: {0}", bannedKit.getName()) + "§7)");
+                        lore.add("   §7(" + CC.translate(player, "match_overview_player_menu_banned_kit", bannedKit.getName()) + "§7)");
                     }
                     lore.add(" ");
                 }
 
                 lore.addAll(List.of(
-                        " §c▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_health", "Health: §c{0}§4❤", String.valueOf(matchPlayer.getDeathHealth())),
-                        " §a▪ §f" + CC.translateOrDefault(player, "match_overview_player_menu_food", "Food: §a{0}§7/§a10", String.valueOf((matchPlayer.getFoodLevel() / 2)))
+                        " §c▪ §f" + CC.translate(player, "match_overview_player_menu_health", String.valueOf(matchPlayer.getDeathHealth())),
+                        " §a▪ §f" + CC.translate(player, "match_overview_player_menu_food", String.valueOf((matchPlayer.getFoodLevel() / 2)))
                 ));
-                return new ItemBuilder(Material.SKULL_ITEM).setDurability(SkullType.PLAYER.ordinal()).setLore(lore)
+                return new ItemBuilder(Material.SKULL_ITEM).setDurability((matchPlayer.isDead() ? SkullType.SKELETON : SkullType.PLAYER).ordinal()).setLore(lore)
                         .setSkullOwner(matchPlayer.getName())
-                        .setName(CC.translateOrDefault(player, "match_overview_player_menu_player_name", "§6§l{0}", matchPlayer.getName()))
+                        .setName(CC.translate(player, "match_overview_player_menu_player_name", matchPlayer.getName()))
                         .setAmount(matchPlayer.getDeathHealth()).toItemStack();
             }
         });
