@@ -62,9 +62,9 @@ public class MatchDataListener implements Listener {
         }
 
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
-        if (!match.isStarted()) {
+        if (!match.isStarted() && !(projectile instanceof FishHook)) {
             ItemStack itemStack = player.getItemInHand();
-            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> player.setItemInHand(itemStack), 1);
+            player.setItemInHand(itemStack);
             event.setCancelled(true);
             return;
         }
@@ -110,7 +110,7 @@ public class MatchDataListener implements Listener {
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
         if (event.getEntity() instanceof EnderPearl) {
-            //matchPlayer.setLastPearl(System.currentTimeMillis());
+            matchPlayer.setLastPearl(System.currentTimeMillis());
         }
     }
 
@@ -137,10 +137,7 @@ public class MatchDataListener implements Listener {
                 event.setCancelled(true);
                 player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_data_enderpearl_cooldown", "§cVous êtes en cooldown de {0} secondes.", format));
                 player.setItemInHand(player.getItemInHand());
-                return;
             }
-
-            matchPlayer.setLastPearl(System.currentTimeMillis());
         }
     }
 
