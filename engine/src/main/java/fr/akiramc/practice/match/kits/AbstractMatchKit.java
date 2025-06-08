@@ -56,15 +56,16 @@ public class AbstractMatchKit implements Listener {
             }
 
             int secondsLeft = Math.toIntExact(timeLeft / 1000);
-            float millisecondsLeft = timeLeft % 1000;
+            float remainingPercent = timeLeft / (getCooldownAmount() * 1000F);
 
             Player player = matchPlayer.getPlayer();
             if (player != null) {
                 if (secondsLeft >= 0) {
                     player.setLevel(secondsLeft);
-                }
-                if (millisecondsLeft >= 0) {
-                    player.setExp(millisecondsLeft / 1000);
+                    player.setExp(remainingPercent);
+                } else if (player.getExp() > 0 || player.getLevel() > 0) {
+                    player.setExp(0);
+                    player.setLevel(0);
                 }
             }
         }
