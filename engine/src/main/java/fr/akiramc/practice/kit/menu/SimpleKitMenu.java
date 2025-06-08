@@ -36,6 +36,10 @@ public abstract class SimpleKitMenu extends BigPaginatedMenu implements Abstract
         for (Kit kit : practiceEngine.getKitHandler().getKits()) {
             if (isValid(practiceProfile, player, kit)) {
                 int position = kit.getPosition();
+                if (position == -1){
+                    continue;
+                }
+
                 buttons.put(position, new KitButton(practiceEngine, SimpleKitMenu.this, kit));
             }
         }
