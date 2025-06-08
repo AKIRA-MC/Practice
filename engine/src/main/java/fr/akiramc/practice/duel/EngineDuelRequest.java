@@ -54,14 +54,15 @@ public class EngineDuelRequest implements DuelRequest {
 
         if (targetPracticeProfile.isInParty()) {
             player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_request_sent_party",
-                    "Vous avez un envoyé un duel à la party de {0}{1} §favec le kit §e{2} §fet l'arène §e{3}{4}",
+                    "Vous avez un envoyé un duel à la party de {0} §7(§a{1}§7) §favec le kit §e{2} §fet l'arène §e{3}{4}",
                     targetPracticeProfile.getNameColor() + targetProfile.getDisplayName(),
+                    String.valueOf(targetPracticeProfile.getParty().getMembers().size()),
                     kit.getName(),
                     arena.getFormattedName(),
                     bestOf == 1 ? "§f." : " " + CC.translate(player, "best_of") + " " + bestOf + "§f."));
         } else {
             player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "duel_request_sent",
-                    "Vous avez un envoyé un duel à {0}{1} §favec le kit §e{2} §fet l'arène §e{3}{4}",
+                    "Vous avez un envoyé un duel à {0} §favec le kit §e{1} §fet l'arène §e{2}{3}",
                     targetPracticeProfile.getNameColor() + targetProfile.getDisplayName(),
                     kit.getName(),
                     arena.getFormattedName(),
@@ -85,10 +86,8 @@ public class EngineDuelRequest implements DuelRequest {
                     bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."));
         } else {
             clickMe = new TextComponent(CC.translateOrDefault(CC.AKIRA_PREFIX, target, "duel_request_received",
-                    "{0}{1}{2} §fvous a envoyé un duel avec le kit §e{3} §fsur l'arène §e{4}{5} §a[§2§l✔ §aAccepter]",
-                    "",
+                    "{0} §fvous a envoyé un duel avec le kit §e{1} §fsur l'arène §e{2}{3} §a[§2§l✔ §aAccepter]",
                     senderPracticeProfile.getNameColor() + profile.getDisplayName(),
-                    "",
                     kit.getName(),
                     arena.getFormattedName(),
                     bestOf == 1 ? "§f." : " §fen §6Best of " + bestOf + "§f."));
