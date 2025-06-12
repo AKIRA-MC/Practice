@@ -5,18 +5,22 @@ import fr.akiramc.bukkit.command.annotations.Command;
 import fr.akiramc.bukkit.command.annotations.Param;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.menu.NameColorMenu;
+import fr.akiramc.practice.profile.menu.settings.GlobalSettingsMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.SkullType;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
@@ -27,6 +31,11 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ProfileCommand {
     private final PracticeEngine practiceEngine;
+
+    @Command(names = "settings")
+    public void settings(Player player) {
+        BukkitAPI.getMenuHandler().openMenu(player, new GlobalSettingsMenu(practiceEngine));
+    }
 
     @Command(names = "fly")
     public void flyCommand(Player player) {
@@ -126,28 +135,42 @@ public class ProfileCommand {
         player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
     }
 
-    @Command(names = "statsreset")
-    public void resetStats(Player sender) {
-        EngineProfileData profileData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(sender.getUniqueId());
-        if (profileData.getStatsResetTokens() <= 0) {
-            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_no_stats_reset_tokens", "§cVous n'avez aucun token de réinitialisation de statistiques."));
+    @Command(names = "statsreset", async = true)
+    public void resetStats(Player player, @Param(name = "target", completePlayers = true, baseValue = "me") String targetName) {
+        Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+        if (targetName.equals("me") && !profile.getRanks().hasPermission(RankWeight.ADMIN)) {
+            targetName = player.getName();
+        }
+
+        UUID targetUUID = targetName.equals("me") ? player.getUniqueId() : API.getProfileHandler().getUniqueId(targetName);
+        if (targetUUID == null) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "profile_player_not_found", targetName));
             return;
         }
 
-        BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu(CC.translateOrDefault(sender, "profile_stats_reset_title", "Réinitialisation de statistiques"), null, null, player -> {
-            profileData.setStatsResetTokens(profileData.getStatsResetTokens() - 1);
-            profileData.getStatsResets().add(System.currentTimeMillis());
-            profileData.resetStats();
-            profileData.setPlayTime(0L);
-            for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
-                profileData.getStatistics(kit).setHighestElo(1400);
-            }
-            practiceEngine.getProfileHandler().saveProfileData(profileData);
+        EngineProfileData targetData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(targetUUID);
+        if (targetData.getStatsResetTokens() <= 0) {
+            player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "profile_no_stats_reset_tokens"));
+            return;
+        }
 
-            player.closeInventory();
-            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "profile_stats_reset_success", "Vos statistiques ont été réinitialisées avec succès."));
-            player.playSound(player.getLocation(), Sound.LEVEL_UP, 1f, 2f);
-        }));
+        BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "profile_stats_reset_title"),
+                new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + targetData.getName()).setLore(" §8» §7Stats Reset Tokens: §a" + targetData.getStatsResetTokens())
+                        .setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(targetData.getName()).toItemStack(), null,
+                player1 -> {
+                    targetData.setStatsResetTokens(targetData.getStatsResetTokens() - 1);
+                    targetData.getStatsResets().add(System.currentTimeMillis());
+                    targetData.resetStats();
+                    targetData.setPlayTime(0L);
+                    for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
+                        targetData.getStatistics(kit).setHighestElo(1400);
+                    }
+                    practiceEngine.getProfileHandler().saveProfileData(targetData);
+
+                    player1.closeInventory();
+                    player1.sendMessage(CC.translate(CC.AKIRA_PREFIX, player1, "profile_stats_reset_success"));
+                    player1.playSound(player1.getLocation(), Sound.LEVEL_UP, 1f, 2f);
+                }));
     }
 
     @Command(names = "setstatsreset", weight = RankWeight.ADMIN)
