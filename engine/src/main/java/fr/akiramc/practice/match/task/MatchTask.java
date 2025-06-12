@@ -18,9 +18,12 @@ import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.shared.profile.practice.EloRank;
 import fr.akiramc.spigot.AkiraSpigot;
 import fr.akiramc.spigot.knockback.Knockback;
 import lombok.Setter;
+import net.md_5.bungee.api.chat.ClickEvent;
+import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.*;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -36,6 +39,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 @Setter
 public class MatchTask extends BukkitRunnable {
@@ -89,6 +93,28 @@ public class MatchTask extends BukkitRunnable {
 
         hasEnderPearl = Arrays.stream(match.getKit().getItems())
                 .anyMatch(itemStack -> itemStack != null && itemStack.getType().name().contains("ENDER_PEARL"));
+
+        if (match.isProRankedMatch()) {
+            UUID teamAId = match.getTeamA().getLeader().getUniqueId();
+            UUID teamBId = match.getTeamB().getLeader().getUniqueId();
+            ProfileData teamAData = practiceEngine.getProfileHandler().getProfileData(teamAId);
+            ProfileData teamBData = practiceEngine.getProfileHandler().getProfileData(teamBId);
+
+            PracticeProfile teamAProfile = practiceEngine.getProfileHandler().getProfile(teamAId);
+            PracticeProfile teamBProfile = practiceEngine.getProfileHandler().getProfile(teamBId);
+
+            if (teamAProfile != null && teamBProfile != null && teamAData != null && teamBData != null) {
+                int teamAElo = teamAData.getStatistics(match.getKit()).getElo();
+                String firstFormat = teamAProfile.getNameColor() + teamAProfile.getName() + " §8(" + EloRank.getRank(teamAElo).getColor() + teamAElo + "§8)";
+                int teamBElo = teamBData.getStatistics(match.getKit()).getElo();
+                String secondFormat = teamBProfile.getNameColor() + teamBProfile.getName() + " §8(" + EloRank.getRank(teamBElo).getColor() + teamBElo + "§8)";
+                for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+                    TextComponent textComponent = new TextComponent(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "pro_ranked_match", match.getKit().getName(), firstFormat, secondFormat));
+                    textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/spec " + match.getTeamA().getLeader().getName()));
+                    onlinePlayer.spigot().sendMessage(textComponent);
+                }
+            }
+        }
 
         this.runTaskTimer(practiceEngine, 0L, 1L);
     }

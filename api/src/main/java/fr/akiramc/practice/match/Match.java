@@ -73,4 +73,6 @@ public interface Match {
     void addSpectator(PracticeProfile spectator);
 
     void removeSpectator(PracticeProfile spectator, boolean newMatch);
+
+    boolean isProRankedMatch();
 }

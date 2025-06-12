@@ -786,4 +786,22 @@ public class EngineMatch implements Match, DataSerializable {
             replayProcess.cancel(true);
         }
     }
+
+    @Override
+    public boolean isProRankedMatch() {
+        if (!ranked) {
+            return false;
+        }
+
+        ProfileData teamAProfileData = practiceEngine.getProfileHandler().getProfileData(teamA.getLeader().getUniqueId());
+        ProfileData teamBProfileData = practiceEngine.getProfileHandler().getProfileData(teamB.getLeader().getUniqueId());
+        if (teamAProfileData == null || teamBProfileData == null) {
+            return false;
+        }
+
+        PracticeStatisticData teamAStats = teamAProfileData.getStatistics(kit);
+        PracticeStatisticData teamBStats = teamBProfileData.getStatistics(kit);
+
+        return teamAStats.getElo() >= 1700 && teamBStats.getElo() >= 1700 && teamAProfileData.getRanking(kit) <= 25 && teamBProfileData.getRanking(kit) <= 25;
+    }
 }
