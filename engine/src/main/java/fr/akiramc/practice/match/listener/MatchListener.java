@@ -887,9 +887,9 @@ public class MatchListener implements PacketListener, Listener {
         if (match != null && match.equals(shooterProfile.getMatch())) {
             double fullPlayerHealth = player.getHealth() + ((CraftPlayer) player).getHandle().getAbsorptionHearts();
             fullPlayerHealth -= event.getFinalDamage();
-            if (fullPlayerHealth > 0) {
-                //shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
-                //        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
+            if (fullPlayerHealth > 0 && match.getKit().isShowHealth()) {
+                shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
+                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
             }
         }
     }

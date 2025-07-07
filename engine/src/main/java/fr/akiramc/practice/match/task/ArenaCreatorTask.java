@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-public class ArenaCreatorTask implements Runnable{
+public class ArenaCreatorTask implements Runnable {
     private final PracticeEngine practiceEngine;
 
     private final ListenableScheduledFuture<?> task;
