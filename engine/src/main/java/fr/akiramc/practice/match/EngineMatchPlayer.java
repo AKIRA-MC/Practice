@@ -241,6 +241,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             player.setWalkSpeed(0.0F);
             player.setHealth(20);
         }
+        deathLocation.getWorld().strikeLightningEffect(deathLocation);
         deathHealth = 0;
 
         if (!match.isFinished()) {
