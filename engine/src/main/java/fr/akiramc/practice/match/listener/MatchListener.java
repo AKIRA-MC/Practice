@@ -2,14 +2,20 @@ package fr.akiramc.practice.match.listener;
 
 import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketReceiveEvent;
+import com.github.retrooper.packetevents.event.PacketSendEvent;
+import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.arena.ArenaPosition;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchHandler;
@@ -122,7 +128,7 @@ public class MatchListener implements PacketListener, Listener {
                 event.setCancelled(true);
             }
         }
-     }
+    }
 
     @EventHandler
     public void onDamage(EntityDamageEvent event) {
@@ -148,7 +154,8 @@ public class MatchListener implements PacketListener, Listener {
             }
 
             if (practiceProfile.getSuffocatingTicks() >= 20) {
-                player.setHealth(0);
+                MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
+                matchPlayer.handleDeath(player, player.getKiller());
                 event.setCancelled(true);
                 player.getWorld().playSound(player.getLocation(), Sound.ITEM_BREAK, 1f, 1f);
             } else {
@@ -263,6 +270,86 @@ public class MatchListener implements PacketListener, Listener {
                     event.setCancelled(true);
                     player.sendBlockChange(location, Material.STAINED_GLASS, (byte) 3);
                 }
+            }
+        }
+    }
+
+    @Override
+    public void onPacketSend(PacketSendEvent event) {
+        if (event.getPacketType() == PacketType.Play.Server.ENTITY_METADATA) {
+            WrapperPlayServerEntityMetadata wrapper = new WrapperPlayServerEntityMetadata(event);
+            Player player = event.getPlayer();
+            if (wrapper.getEntityId() == player.getEntityId()) {
+                return;
+            }
+
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfilesById().get(wrapper.getEntityId());
+            if (practiceProfile == null) {
+                return;
+            }
+
+            if (practiceProfile.isFakingDeath()) {
+                for (EntityData entityData : wrapper.getEntityMetadata()) {
+                    if (entityData.getIndex() == 6 && entityData.getValue() instanceof Float value) {
+                        if (value > 0) {
+                            entityData.setValue(0f);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (event.getPacketType() == PacketType.Play.Server.ENTITY_RELATIVE_MOVE_AND_ROTATION) {
+            WrapperPlayServerEntityRelativeMoveAndRotation wrapper = new WrapperPlayServerEntityRelativeMoveAndRotation(event);
+            Player player = event.getPlayer();
+
+            if (wrapper.getEntityId() == player.getEntityId()) {
+                return;
+            }
+
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfilesById().get(wrapper.getEntityId());
+            if (practiceProfile == null) {
+                return;
+            }
+
+            if (practiceProfile.isFakingDeath()) {
+                wrapper.setYaw(0);
+                wrapper.setPitch(0);
+            }
+        }
+
+        if (event.getPacketType() == PacketType.Play.Server.ENTITY_ROTATION) {
+            WrapperPlayServerEntityRotation wrapper = new WrapperPlayServerEntityRotation(event);
+            Player player = event.getPlayer();
+
+            if (wrapper.getEntityId() == player.getEntityId()) {
+                return;
+            }
+
+            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfilesById().get(wrapper.getEntityId());
+            if (practiceProfile == null) {
+                return;
+            }
+
+            if (practiceProfile.isFakingDeath()) {
+                wrapper.setYaw(0);
+                wrapper.setPitch(0);
+            }
+        }
+    }
+
+    @EventHandler
+    public void onMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        if (practiceProfile.getMatch() != null && practiceProfile.getMatch().getKit().getName().equals("Sumo")) {
+            Location to = event.getTo();
+            ArenaPosition position = practiceProfile.getMatch().getPosition();
+            MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
+
+            if (to.getBlockY() < position.getCenter().getBlockY()) {
+                matchPlayer.handleDeath(player, player.getKiller());
             }
         }
     }
@@ -769,19 +856,19 @@ public class MatchListener implements PacketListener, Listener {
         }
     }
 
-    @EventHandler
-    public void onDeath(PlayerDeathEvent event) {
-        Player player = event.getEntity();
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onDeath(EntityDamageEvent event) {
+        if (!(event.getEntity() instanceof Player player)) {
+            return;
+        }
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
 
-        if (practiceProfile.getMatch() != null) {
+        if (practiceProfile.getMatch() != null && event.getFinalDamage() >= player.getHealth()) {
             Match match = practiceProfile.getMatch();
             MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
 
-            event.setDroppedExp(0);
-            event.setKeepInventory(true);
-            event.setKeepLevel(true);
-            event.setDeathMessage(null);
+            player.setLastDamageCause(event);
+            event.setDamage(0);
 
             matchPlayer.handleDeath(player, player.getKiller());
         }

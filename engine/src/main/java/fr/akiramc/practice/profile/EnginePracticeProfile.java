@@ -78,6 +78,8 @@ public class EnginePracticeProfile implements PracticeProfile {
     private long lastFlightEnabled = 0L;
     private EnginePracticeProfile followingPlayer = null;
 
+    private boolean fakingDeath = false;
+
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;

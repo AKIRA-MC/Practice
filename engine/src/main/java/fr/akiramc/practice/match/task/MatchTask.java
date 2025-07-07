@@ -141,6 +141,7 @@ public class MatchTask extends BukkitRunnable {
         }
 
         player.setKnockback(knockback);
+        player.setWalkSpeed(0.2F);
 
         if (match.isRanked()) {
             profile.getLastQueueKits().addAll(profile.getQueues().stream().map(ProfileQueue::getKit).toList());
@@ -371,8 +372,7 @@ public class MatchTask extends BukkitRunnable {
                 Player player = matchPlayer.getPlayer();
 
                 if (player != null) {
-                    player.damage(0.1);
-                    player.setHealth(0);
+                    matchPlayer.handleDeath(player, player.getKiller());
                 } else {
                     Zombie zombie = matchPlayer.getOfflinePlayerData().getZombie();
                     if (zombie != null) {
