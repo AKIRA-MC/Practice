@@ -146,6 +146,11 @@ public class MatchListener implements PacketListener, Listener {
         }
 
         EngineKit engineKit = (EngineKit) practiceProfile.getMatch().getKit();
+        if (engineKit.getName().equals("Sumo")) {
+            event.setDamage(0);
+            return;
+        }
+
         Material suffocatingBlock = player.getEyeLocation().getBlock().getType();
         long lastSuffocatingDamage = practiceProfile.getLastSuffocatingTime();
         if (suffocatingBlock == Material.OBSIDIAN && engineKit.isObsidianKill()) {
