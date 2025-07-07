@@ -1,7 +1,7 @@
 package fr.akiramc.practice.match.kits;
 
 import fr.akiramc.practice.PracticeEngine;
-import fr.akiramc.practice.match.kits.impl.*;
+import fr.akiramc.practice.match.kits.impl.hg.*;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;

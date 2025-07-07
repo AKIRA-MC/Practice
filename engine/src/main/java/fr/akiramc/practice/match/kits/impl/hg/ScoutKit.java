@@ -1,4 +1,4 @@
-package fr.akiramc.practice.match.kits.impl;
+package fr.akiramc.practice.match.kits.impl.hg;
 
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
