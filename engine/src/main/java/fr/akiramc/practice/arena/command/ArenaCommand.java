@@ -62,6 +62,26 @@ public class ArenaCommand {
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_created", "§fVous avez créé l'arène §a{0}§f avec succès.", name));
     }
 
+    @SubCommand(names = "templatecreate", weight = RankWeight.ADMIN)
+    public void createArenaFromTemplate(Player player, @Param(name = "name") String name, @Param(name = "icon") Material icon,
+                            @Param(name = "data", baseValue = "0") int data) {
+        if (arenaHandler.getArena(name) != null) {
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_already_exists", "§cCette arène existe déjà."));
+            return;
+        }
+
+        EngineArena arena = new EngineArena(name, icon);
+        arena.setData((short) data);
+        arenaHandler.addArena(arena);
+        arenaHandler.saveArena(arena);
+        player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_created", "§fVous avez créé l'arène §a{0}§f avec succès.", name));
+
+        setSchematicOfArena(player, arena, name);
+        setPasteOfArena(player, arena);
+        toggleAutomaticPositions(player, arena);
+
+    }
+
     @SubCommand(names = "delete", weight = RankWeight.ADMIN)
     public void deleteArena(Player player, @Param(name = "name") String name) {
         EngineArena arena = (EngineArena) arenaHandler.getArena(name);
