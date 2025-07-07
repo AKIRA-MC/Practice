@@ -90,18 +90,20 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         EnginePracticeProfile profile = profileHandler.getProfile(player);
         ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
 
-        if (profile.isInLobby() && profile.hasLite(player) && event.isFlying() && !profileData.getSettings().isFlying()) {
-            profile.setLastFlightEnabled(System.currentTimeMillis());
-            event.setCancelled(true);
-            player.setAllowFlight(false);
+        if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) < 500) {
+            if (profile.isInLobby() && profile.hasLite(player) && event.isFlying() && !profileData.getSettings().isFlying()) {
+                profile.setLastFlightEnabled(System.currentTimeMillis());
+                event.setCancelled(true);
+                player.setAllowFlight(false);
 
-            Vector velocity = player.getLocation().getDirection().multiply(1.6);
-            velocity.setY(Math.min(1.3, Math.max(0, velocity.getY()) + 1));
+                Vector velocity = player.getLocation().getDirection().multiply(1.6);
+                velocity.setY(Math.min(1.3, Math.max(0, velocity.getY()) + 1));
 
-            player.setVelocity(velocity);
-            player.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1f, 1f);
-            ParticleEffect.SMOKE_NORMAL.display(0.3f, 0.3f, 0.3f, 0, 20, player.getLocation(), 100);
-            ParticleEffect.FLAME.display(0.3f, 0.3f, 0.3f, 0, 7, player.getLocation(), 100);
+                player.setVelocity(velocity);
+                player.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1f, 1f);
+                ParticleEffect.SMOKE_NORMAL.display(0.3f, 0.3f, 0.3f, 0, 20, player.getLocation(), 100);
+                ParticleEffect.FLAME.display(0.3f, 0.3f, 0.3f, 0, 7, player.getLocation(), 100);
+            }
         }
     }
 
@@ -114,8 +116,10 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         PracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
         PracticeProfile targetProfile = profileHandler.getProfile(target.getUniqueId());
 
-        if (practiceProfile.isInLobby() && targetProfile.isInLobby() && player.getItemInHand().getType() == Material.DIAMOND_SWORD) {
-            player.performCommand("duel " + target.getName());
+        if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) < 500) {
+            if (practiceProfile.isInLobby() && targetProfile.isInLobby() && player.getItemInHand().getType() == Material.DIAMOND_SWORD) {
+                player.performCommand("duel " + target.getName());
+            }
         }
     }
 
@@ -473,9 +477,11 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                 profile.teleportToSpawn();
             }
 
-            if (profile.hasLite(player) && player.isOnGround() && !player.getAllowFlight() && System.currentTimeMillis() - profile.getLastFlightEnabled() > 500) {
-                profile.setLastFlightEnabled(System.currentTimeMillis());
-                player.setAllowFlight(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) < 500) {
+                if (profile.hasLite(player) && player.isOnGround() && !player.getAllowFlight() && System.currentTimeMillis() - profile.getLastFlightEnabled() > 500) {
+                    profile.setLastFlightEnabled(System.currentTimeMillis());
+                    player.setAllowFlight(true);
+                }
             }
         }
     }
