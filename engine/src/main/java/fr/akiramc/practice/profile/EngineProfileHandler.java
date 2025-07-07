@@ -37,6 +37,8 @@ public class EngineProfileHandler implements ProfileHandler {
 
     private final Map<UUID, EnginePracticeProfile> profiles = new HashMap<>();
 
+    private final Map<Integer, EnginePracticeProfile> profilesById = new HashMap<>();
+
     private final Map<Kit, EloRanking> eloRankings = new HashMap<>();
     private final EloRanking globalRanking;
 

@@ -227,6 +227,8 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         ProfileData profileData = profileHandler.getProfileData(player.getUniqueId());
 
+        profileHandler.getProfilesById().put(player.getEntityId(), profile);
+
         Profile sharedProfile = API.getProfileHandler().getProfile(player.getUniqueId());
         if (!sharedProfile.getRanks().hasPermission(RankWeight.STAFF) && profileData.getSettings().isRankPrefix()) {
             profileData.getSettings().setRankPrefix(true);
@@ -380,6 +382,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         profileHandler.saveProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.savePersistentProfileData(profileHandler.getProfileData(player.getUniqueId()));
         profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
+        profileHandler.getProfilesById().remove(player.getEntityId());
         profileHandler.getProfiles().remove(player.getUniqueId());
     }
 
