@@ -97,4 +97,8 @@ public interface PracticeProfile {
     void refreshLobbyVisibility();
 
     PracticeProfile getFollowingPlayer();
+
+    boolean isFakingDeath();
+
+    void setFakingDeath(boolean b);
 }

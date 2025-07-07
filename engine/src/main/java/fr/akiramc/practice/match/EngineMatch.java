@@ -360,9 +360,9 @@ public class EngineMatch implements Match, DataSerializable {
                 practiceProfile.setMatch(null);
 
                 if (!matchPlayer.isDead()) {
-                    addSpectator(practiceProfile, true);
+                    //addSpectator(practiceProfile, true);
                 } else {
-                    practiceProfile.refreshLobbyVisibility();
+                    //practiceProfile.refreshLobbyVisibility();
                 }
             }
         }
@@ -378,6 +378,7 @@ public class EngineMatch implements Match, DataSerializable {
                     if (practiceProfile.isInLobby()) {
                         practiceProfile.refreshInventory();
                         practiceProfile.teleportToSpawn();
+                        practiceProfile.refreshLobbyVisibility();
                     }
                 }
             }
@@ -711,6 +712,7 @@ public class EngineMatch implements Match, DataSerializable {
 
             player.setAllowFlight(true);
             player.setFlying(true);
+            player.setWalkSpeed(0.2F);
 
             if (!noAction) {
                 boolean teleported = false;
@@ -726,11 +728,11 @@ public class EngineMatch implements Match, DataSerializable {
                 if (!teleported) {
                     player.teleport(position.getCenter().clone().add(0, 1, 0));
                 }
-                spectator.refreshInventory();
             } else {
                 spectator.getBukkitPlayer().clearInventory();
                 player.setFlySpeed(0.1f);
             }
+            spectator.refreshInventory();
 
             for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
                 Player matchPlayerPlayer = matchPlayer.getPlayer();

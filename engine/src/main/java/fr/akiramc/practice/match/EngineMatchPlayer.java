@@ -16,6 +16,7 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -236,6 +237,9 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             deathLocation = player.getLocation();
             foodLevel = player.getFoodLevel();
             potionEffects = new ArrayList<>(player.getActivePotionEffects());
+
+            player.setWalkSpeed(0.0F);
+            player.setHealth(20);
         }
         deathHealth = 0;
 
@@ -257,22 +261,31 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         }
 
         if (player != null) {
+            player.setFireTicks(0);
+            player.closeInventory();
             player.getInventory().clear();
             player.getInventory().setArmorContents(null);
             player.getActivePotionEffects().forEach(potionEffect -> player.removePotionEffect(potionEffect.getType()));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP, Integer.MAX_VALUE, 200, false, false));
 
             practiceProfile.setMatch(null);
+            practiceProfile.setFakingDeath(true);
 
             Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-                player.spigot().respawn();
-
                 if (match.isFinished()) {
+                    ((CraftPlayer) player).getHandle().setFakingDeath(false);
+                    player.setWalkSpeed(0.2F);
+                    player.setHealth(20);
+                    player.removePotionEffect(PotionEffectType.JUMP);
+
                     practiceProfile.teleportToSpawn();
-                    practiceProfile.refreshInventory();
                     practiceProfile.refreshLobbyVisibility();
+                    practiceProfile.refreshInventory();
                 } else {
-                    match.addSpectator(practiceProfile);
+                    match.addSpectator(practiceProfile, true);
+                    practiceProfile.refreshInventory();
                 }
+                practiceProfile.setFakingDeath(false);
             }, 30);
         }
     }
