@@ -1,4 +1,4 @@
-package fr.akiramc.practice.match.kits.impl.hg;
+package fr.akiramc.practice.match.kits.impl;
 
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.kits.AbstractMatchKit;

@@ -101,7 +101,7 @@ public class MatchBanKitMenu extends SmallPaginatedMenu {
                         CC.translateOrDefault(player, "match_ban_kit_menu_click", "§4§l» §cClique pour bannir")
             ));
 
-            ItemBuilder itemBuilder = new ItemBuilder(value.getItemStack().clone()).setLore(lore)
+            ItemBuilder itemBuilder = new ItemBuilder(value.getItemStack(player).clone()).setLore(lore)
                     .setName(value.getColor() + "§l" + value.getName() + 
                         (selected ? CC.translateOrDefault(player, "match_ban_kit_menu_selected_suffix", " §8(§aSélectionné§8)") : ""));
             if (selected) {

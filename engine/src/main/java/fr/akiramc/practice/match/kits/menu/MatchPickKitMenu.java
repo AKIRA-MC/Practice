@@ -99,7 +99,7 @@ public class MatchPickKitMenu extends SmallPaginatedMenu {
                             CC.translateOrDefault(player, "match_pick_kit_menu_click", "§e§l» §aCliquez pour sélectionner"))
             ));
 
-            ItemBuilder itemBuilder = new ItemBuilder(!banned ? value.getItemStack().clone() : new ItemStack(Material.INK_SACK, 1, (byte) 1))
+            ItemBuilder itemBuilder = new ItemBuilder(!banned ? value.getItemStack(player).clone() : new ItemStack(Material.INK_SACK, 1, (byte) 1))
                     .setLore(lore)
                     .setName(value.getColor() + "§l" + value.getName() + 
                         (selected ? CC.translateOrDefault(player, "match_pick_kit_menu_selected_suffix", " §8(§aSélectionné§8)") : ""));

@@ -1,7 +1,6 @@
-package fr.akiramc.practice.match.kits.impl.hg;
+package fr.akiramc.practice.match.kits.impl;
 
 import fr.akiramc.bukkit.util.item.ItemBuilder;
-import fr.akiramc.bukkit.util.nms.util.BoundingBox;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.EngineMatchPlayer;
 import fr.akiramc.practice.match.MatchPlayer;
@@ -9,17 +8,13 @@ import fr.akiramc.practice.match.kits.AbstractMatchKit;
 import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.SneakyThrows;
-import net.minecraft.server.v1_8_R3.AxisAlignedBB;
 import org.bukkit.Material;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftEntity;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.Vector;
 
 public class MonkKit extends AbstractMatchKit {
     public static final ItemStack ITEM = new ItemBuilder(Material.BLAZE_ROD).setName("§8» §e§lMonk §8«").toItemStack();
@@ -88,7 +83,7 @@ public class MonkKit extends AbstractMatchKit {
             int targetHeldSlot = target.getInventory().getHeldItemSlot();
             int randomTargetSlot = -1;
             while (randomTargetSlot == -1) {
-                randomTargetSlot = (int) (Math.random() * 35);
+                randomTargetSlot = (int) (Math.random() * 9);
                 if (randomTargetSlot == targetHeldSlot) {
                     randomTargetSlot = -1;
                 }
@@ -121,22 +116,5 @@ public class MonkKit extends AbstractMatchKit {
                 }
             }
         }
-    }
-
-    public static boolean isLookingAt(Player player, Entity target) {
-        return isLookingAt(player, ((CraftEntity) target).getHandle());
-    }
-
-    public static boolean isLookingAt(Player player, net.minecraft.server.v1_8_R3.Entity entity) {
-        if (player.getUniqueId().equals(entity.getUniqueID()))
-            return false;
-
-        AxisAlignedBB bb = entity.getBoundingBox();
-        BoundingBox boundingBox = BoundingBox.of(new Vector(bb.a, bb.b, bb.c), new Vector(bb.d, bb.e, bb.f));
-        boundingBox.expand(0.5);
-        Vector startVector = player.getEyeLocation().toVector();
-        Vector direction = player.getEyeLocation().getDirection();
-
-        return boundingBox.rayTrace(startVector, direction, 100) != null;
     }
 }

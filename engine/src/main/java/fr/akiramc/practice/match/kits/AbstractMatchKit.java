@@ -2,25 +2,30 @@ package fr.akiramc.practice.match.kits;
 
 import fr.akiramc.bukkit.event.ServerTickEvent;
 import fr.akiramc.bukkit.util.chat.CC;
+import fr.akiramc.bukkit.util.nms.util.BoundingBox;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
+import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
+import net.minecraft.server.v1_8_R3.AxisAlignedBB;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftEntity;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
+import java.util.*;
 
 @Getter
 public class AbstractMatchKit implements Listener {
-    public static final String PREFIX = "§6§lHG";
+    public static final String PREFIX = "§c§lHG";
 
     protected final PracticeEngine practiceEngine;
 
@@ -35,10 +40,79 @@ public class AbstractMatchKit implements Listener {
         Bukkit.getPluginManager().registerEvents(this, practiceEngine);
     }
 
+    public Collection<Player> getPlayers() {
+        List<Player> players = new ArrayList<>();
+
+        for (Match match : practiceEngine.getMatchHandler().getMatches()) {
+            EngineMatch engineMatch = (EngineMatch) match;
+            if (!engineMatch.isSpecialKits()) {
+                continue;
+            }
+
+            for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+                if (engineMatchPlayer.getSelectedKit() != null && engineMatchPlayer.getSelectedKit().equals(this.getKit())) {
+                    Player player = matchPlayer.getPlayer();
+                    if (player != null) {
+                        players.add(player);
+                    }
+                }
+            }
+        }
+
+        return players;
+    }
+
+    public Collection<Player> getPlayersInCompatibleMatches() {
+        List<Player> players = new ArrayList<>();
+
+        for (Match match : practiceEngine.getMatchHandler().getMatches()) {
+            EngineMatch engineMatch = (EngineMatch) match;
+            if (!engineMatch.isSpecialKits() || !engineMatch.getKit().getKits().contains(this.getKit())) {
+                continue;
+            }
+
+            for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+                Player player = matchPlayer.getPlayer();
+                if (player != null) {
+                    players.add(player);
+                }
+            }
+        }
+
+        return players;
+    }
+
+    public Collection<Player> getOpponents(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (profile.getMatch() == null) {
+            return Collections.emptyList();
+        }
+
+        EngineMatch match = (EngineMatch) profile.getMatch();
+        List<Player> opponents = new ArrayList<>();
+        for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
+            EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
+            if (!engineMatchPlayer.getUniqueId().equals(profile.getUniqueId())) {
+                Player opponent = matchPlayer.getPlayer();
+                if (opponent != null) {
+                    opponents.add(opponent);
+                }
+            }
+        }
+
+        return opponents;
+    }
+
     @EventHandler
     public void onTick(ServerTickEvent event) {
-        Iterator<Map.Entry<MatchPlayer, Long>> iterator = latestActivation.entrySet().iterator();
+        tick();
 
+        if (latestActivation.isEmpty()) {
+            return;
+        }
+
+        Iterator<Map.Entry<MatchPlayer, Long>> iterator = latestActivation.entrySet().iterator();
         while (iterator.hasNext()) {
             Map.Entry<MatchPlayer, Long> entry = iterator.next();
             MatchPlayer matchPlayer = entry.getKey();
@@ -69,6 +143,20 @@ public class AbstractMatchKit implements Listener {
                 }
             }
         }
+    }
+
+    public void tick() {
+        // This method can be overridden by subclasses if needed
+    }
+
+    public boolean isSimpleDuel(Player player) {
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
+        if (profile.getMatch() == null) {
+            return false;
+        }
+
+        EngineMatch match = (EngineMatch) profile.getMatch();
+        return match.getMatchPlayers().size() == 2;
     }
 
     public int getCooldownAmount() {
@@ -117,23 +205,27 @@ public class AbstractMatchKit implements Listener {
         latestActivation.put(matchPlayer, System.currentTimeMillis());
     }
 
-    protected boolean hasKit(Player player) {
+    public boolean hasKit(Player player) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
         return hasKit(profile);
     }
 
-    protected boolean hasKit(PracticeProfile profile) {
+    public boolean hasKit(PracticeProfile profile) {
         if (profile.getMatch() == null) {
             return false;
         }
 
-        EngineMatchPlayer matchPlayer = (EngineMatchPlayer) profile.getMatch().getMatchPlayer(profile.getUniqueId());
-        return matchPlayer != null && matchPlayer.getSelectedKit() == kit;
+        MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
+        return matchPlayer != null && hasKit((EngineMatchPlayer) matchPlayer);
     }
 
-    protected String formatTime(long timeLeft) {
+    public boolean hasKit(EngineMatchPlayer matchPlayer) {
+        return matchPlayer.getSelectedKit() == kit;
+    }
+
+    public String formatTime(long timeLeft) {
         long seconds = timeLeft / 1000;
-        long tenthsOfSecond = (timeLeft % 1000) / 100; // Just get the first digit of milliseconds
+        long tenthsOfSecond = (timeLeft % 1000) / 100;
 
         return String.format("%d.%d", seconds, tenthsOfSecond);
     }
@@ -143,5 +235,22 @@ public class AbstractMatchKit implements Listener {
         if (slot != -1) {
             player.getInventory().setItem(slot, new ItemStack(Material.MUSHROOM_SOUP));
         }
+    }
+
+    public boolean isLookingAt(Player player, Entity target) {
+        return isLookingAt(player, ((CraftEntity) target).getHandle());
+    }
+
+    public boolean isLookingAt(Player player, net.minecraft.server.v1_8_R3.Entity entity) {
+        if (player.getUniqueId().equals(entity.getUniqueID()))
+            return false;
+
+        AxisAlignedBB bb = entity.getBoundingBox();
+        BoundingBox boundingBox = BoundingBox.of(new org.bukkit.util.Vector(bb.a, bb.b, bb.c), new org.bukkit.util.Vector(bb.d, bb.e, bb.f));
+        boundingBox.expand(0.5);
+        org.bukkit.util.Vector startVector = player.getEyeLocation().toVector();
+        Vector direction = player.getEyeLocation().getDirection();
+
+        return boundingBox.rayTrace(startVector, direction, 100) != null;
     }
 }
