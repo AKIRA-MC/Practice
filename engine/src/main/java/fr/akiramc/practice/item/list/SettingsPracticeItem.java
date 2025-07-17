@@ -1,6 +1,7 @@
 package fr.akiramc.practice.item.list;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
@@ -24,7 +25,7 @@ public class SettingsPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§c§lParamètres";
+        return CC.translateOrDefault(player, "item_settings_title", "§c§lParamètres");
     }
 
     @Override

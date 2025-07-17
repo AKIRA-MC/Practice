@@ -34,7 +34,7 @@ public class FFAMatchAddon extends SidebarAddon {
                         }
 
                         int ping = practiceProfile.getPing();
-                        return " §fPing: §6" + ping + "ms";
+                        return " §fPing: §c" + ping + "ms";
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -52,7 +52,7 @@ public class FFAMatchAddon extends SidebarAddon {
                         int alivePlayers = (int) match.getMatchPlayers().stream()
                                 .filter(matchPlayer -> !matchPlayer.isDead())
                                 .count();
-                        return " §f" + CC.translate(player, "scoreboard_players") + ": §6" + alivePlayers + "/" + totalPlayers;
+                        return " §f" + CC.translate(player, "scoreboard_players") + ": §c" + alivePlayers + "/" + totalPlayers;
                     }
                 }
         );

@@ -34,7 +34,7 @@ public class ReplayMatchAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return " §fSpeed: §6" + match.getReplayProcess().getSpeed() + "x";
+                        return " §fSpeed: §c" + match.getReplayProcess().getSpeed() + "x";
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -48,7 +48,7 @@ public class ReplayMatchAddon extends SidebarAddon {
 
                         long time = match.getDuration() - match.getReplayProcess().getTicks() / 20;
                         int toAdd = match.getStartDuration() + 1;
-                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime((time + toAdd) * 1000L);
+                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §c" + TimeUtil.niceTime((time + toAdd) * 1000L);
                     }
                 }
         );

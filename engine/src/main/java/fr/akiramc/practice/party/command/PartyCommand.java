@@ -16,8 +16,6 @@ import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-import java.util.List;
-
 @RequiredArgsConstructor
 @MainCommand(names = {"party", "p"}, displayName = "party_cmd_name", helpCommand = "help")
 public class PartyCommand {
@@ -41,23 +39,38 @@ public class PartyCommand {
     }
 
     @SubCommand(names = {"info", "list"}, description = "party_cmd_info_desc", priority = 2)
-    public void partyInfo(Player sender, @Param(name = "party_cmd_player_param", baseValue = "self") Player target) {
+    public void partyInfo(Player player, @Param(name = "party_cmd_player_param", baseValue = "self") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_info_not_exists", "§cCette partie n'existe pas."));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_info_not_exists", "§cCette partie n'existe pas."));
             return;
         }
 
         Party party = practiceProfile.getParty();
-        sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_info_header", "§7§m-----------------------------------"));
-        sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_info_title", "Informations de la party:"));
-        sender.sendMessage(CC.translateOrDefault(sender, "party_info_players", " §8» §6Joueurs: §e{0}§8/§e20", String.valueOf(party.getMembers().size())));
-        sender.sendMessage(CC.translateOrDefault(sender, "party_info_leader", " §8» §6Leader: §e{0}", party.getLeader().getName()));
-        List<PartyMember> validMembers = party.getMembers().stream().filter(member -> !member.isLeader()).toList();
-        if (!validMembers.isEmpty()) {
-            sender.sendMessage(CC.translateOrDefault(sender, "party_info_members", " §8» §6Membres: §e{0}", String.join("§8, §e", validMembers.stream().map(PartyMember::getName).toList())));
+        player.sendMessage(CC.translate(player, "party_info_header"));
+        player.sendMessage("");
+        player.sendMessage(CC.translate(player, "party_info_title"));
+        player.sendMessage("");
+
+        StringBuilder members = new StringBuilder();
+        for (PartyMember member : party.getMembers()) {
+            if (member.isLeader()) {
+                members.append("§a").append(member.getName());
+                break;
+            }
         }
-        sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_info_footer", "§7§m-----------------------------------"));
+
+        for (PartyMember member : party.getMembers()) {
+            if (member.isLeader()) {
+                continue;
+            }
+            members.append("§7, ").append(member.getName());
+        }
+
+        String maxMembers = party.getMaxSize() == Integer.MAX_VALUE ? "∞" : String.valueOf(party.getMaxSize());
+        player.sendMessage(CC.translate(player, "party_info_members", String.valueOf(party.getMembers().size()), members.toString(), maxMembers));
+        player.sendMessage("");
+        player.sendMessage(CC.translate(player, "party_info_footer"));
     }
 
     @SubCommand(names = "invite", description = "party_cmd_invite_desc", priority = 3)

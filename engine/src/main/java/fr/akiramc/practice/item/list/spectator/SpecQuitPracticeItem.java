@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item.list.spectator;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.ItemState;
 import fr.akiramc.practice.item.PracticeItem;
@@ -27,7 +28,7 @@ public class SpecQuitPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§c§lQuitter";
+        return CC.translateOrDefault(player, "spectate_item_name_quit", "§c§lQuitter");
     }
 
     @Override

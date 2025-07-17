@@ -26,7 +26,7 @@ public class LeaderboardsPracticeItem implements PracticeItem {
 
     @Override
     public String getName(PracticeProfile profile, Player player) {
-        return "§6§lLeaderboards";
+        return "§c§lLeaderboards";
     }
 
     @Override

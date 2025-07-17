@@ -68,7 +68,7 @@ public class DuelMatchAddon extends SidebarAddon {
                             pingB = targetProfile == null ? 0 : targetProfile.getPing();
                         }
 
-                        return " §fPing: §6" + pingA + " §7┃ §6" + pingB;
+                        return " §fPing: §c" + pingA + " §7┃ §c" + pingB;
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -115,7 +115,7 @@ public class DuelMatchAddon extends SidebarAddon {
                         }
 
                         practiceProfile.getRecentClicks().removeIf(clickTime -> clickTime + 1000 < System.currentTimeMillis());
-                        return " §fCPS: §6" + cpsA + " §7┃ §6" + cpsB;
+                        return " §fCPS: §c" + cpsA + " §7┃ §c" + cpsB;
                     }
                 }
         );

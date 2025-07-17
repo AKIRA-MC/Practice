@@ -6,6 +6,7 @@ import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
+import fr.akiramc.bukkit.scoreboard.animation.FancyIp;
 import fr.akiramc.bukkit.scoreboard.sidebar.EngineSidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.addons.SeparatorSidebarAddon;
@@ -118,7 +119,7 @@ public class EngineServerHandler implements ServerHandler {
         Sidebar sidebar = scoreboardHandler.getSidebar(world);
         scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
 
-        sidebar.updateTitle("§6§lAKIRA §7▏ §fPractice");
+        sidebar.updateTitle("§c§lPractice");
 
         // lobby
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
@@ -131,6 +132,10 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
         sidebar.registerAddon(new ReplayMatchAddon(practiceEngine));
         sidebar.registerAddon(new SeparatorSidebarAddon(practiceEngine));
+
+        FancyIp.CENTER_COLOR = ChatColor.WHITE;
+        FancyIp.INTERMEDIATE_COLOR = ChatColor.DARK_RED;
+        FancyIp.MAIN_COLOR = ChatColor.RED;
     }
 
     private void registerButtonOverrider() {

@@ -40,7 +40,7 @@ public class MatchInfoAddon extends SidebarAddon {
                         }
 
 
-                        return " §f" + CC.translate(player, "scoreboard_duration") + ": §6" + TimeUtil.niceTime(Math.max(0, duration));
+                        return " §f" + CC.translate(player, "scoreboard_duration") + ": §c" + TimeUtil.niceTime(Math.max(0, duration));
                     }
                 }
         );

@@ -32,7 +32,7 @@ public class PracticeInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return " §f" + CC.translate(player, "scoreboard_players") + ": §6" + Bukkit.getOnlinePlayers().size();
+                        return " §f" + CC.translate(player, "scoreboard_players") + ": §c" + Bukkit.getOnlinePlayers().size();
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -43,7 +43,7 @@ public class PracticeInfoAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return " §f" + CC.translate(player, "scoreboard_fighting") + ": §6" + practiceEngine.getMatchHandler().getPlayersInMatch();
+                        return " §f" + CC.translate(player, "scoreboard_fighting") + ": §c" + practiceEngine.getMatchHandler().getPlayersInMatch();
                     }
                 }
         );
