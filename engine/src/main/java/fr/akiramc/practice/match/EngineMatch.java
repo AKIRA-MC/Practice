@@ -593,10 +593,10 @@ public class EngineMatch implements Match, DataSerializable {
 
                     newMatch.createStartTask();
                 }, 3 * 20);
+            }
 
-                if (ranked) {
-                    handleExperience(winningTeam);
-                }
+            if (ranked) {
+                handleExperience(winningTeam);
             }
         });
         this.interactionData.endMatch();
