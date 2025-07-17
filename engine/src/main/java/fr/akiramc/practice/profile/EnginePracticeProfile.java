@@ -80,6 +80,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private boolean fakingDeath = false;
 
+    private UUID latestDefeatedPlayer = null;
+
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;

@@ -4,6 +4,7 @@ import com.google.gson.annotations.SerializedName;
 import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
@@ -14,6 +15,7 @@ import fr.akiramc.practice.match.data.MatchInteractionData;
 import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.task.MatchTask;
 import fr.akiramc.practice.match.task.ReplayTask;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
@@ -399,6 +401,17 @@ public class EngineMatch implements Match, DataSerializable {
             return;
         }
 
+        if (ranked && !isFFA) {
+            UUID losingPlayer = winningTeam.equals(this.teamA) ?
+                    this.teamB.getLeader().getUniqueId() : this.teamA.getLeader().getUniqueId();
+            for (MatchPlayer matchPlayer : winningTeam.getMatchPlayers()) {
+                EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(matchPlayer.getUniqueId());
+                if (practiceProfile != null) {
+                    practiceProfile.setLatestDefeatedPlayer(losingPlayer);
+                }
+            }
+        }
+
         practiceEngine.getExecutorService().execute(() -> {
             EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
 
@@ -580,9 +593,58 @@ public class EngineMatch implements Match, DataSerializable {
 
                     newMatch.createStartTask();
                 }, 3 * 20);
+
+                if (ranked) {
+                    handleExperience(winningTeam);
+                }
             }
         });
         this.interactionData.endMatch();
+
+    }
+
+    private void handleExperience(MatchTeam winners) {
+        boolean fastKit = !kit.isNaturalRegen();
+        boolean midKit = !fastKit && !kit.isObsidianKill();
+        boolean slowKit = !fastKit && !midKit;
+        boolean boostedKit = practiceEngine.getKitHandler().getBoostedKit() == kit;
+        double multiplier = boostedKit ? 2 : 1;
+
+        UUID firstWinnerId = winners.getMatchPlayers().isEmpty() ? null : winners.getMatchPlayers().getFirst().getUniqueId();
+
+        for (MatchPlayer matchPlayer : matchPlayers) {
+            UUID uniqueId = matchPlayer.getUniqueId();
+            boolean wonGame = !matchPlayer.isDead();
+
+            ProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(uniqueId);
+            if (profileData == null) {
+                continue;
+            }
+
+            if (wonGame) {
+                int wonExperience = fastKit ? 2 : slowKit ? 4 : 3;
+
+                List<String> reasons = new ArrayList<>();
+                reasons.add("experience_practice_victory");
+
+                if (profileData.getGlobalWinStreak() >= 2) {
+                    wonExperience += (int) (profileData.getGlobalWinStreak() * (fastKit ? 0.5 : 0.75));
+                    reasons.add("experience_practice_winstreak");
+                }
+
+                EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(uniqueId);
+                if (practiceProfile != null && firstWinnerId != null) {
+                    if (practiceProfile.getLatestDefeatedPlayer() == firstWinnerId) {
+                        wonExperience += 5;
+                        reasons.add("experience_practice_revenge");
+                    }
+                }
+
+                BukkitAPI.getPlayerHandler().addExperience(uniqueId, (int) (wonExperience * multiplier), reasons.toArray(new String[0]));
+            } else {
+                BukkitAPI.getPlayerHandler().addExperience(uniqueId, (int) (1 * multiplier), "experience_practice_defeat");
+            }
+        }
     }
 
     @Override

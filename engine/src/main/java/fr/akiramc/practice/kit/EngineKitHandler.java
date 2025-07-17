@@ -7,16 +7,23 @@ import fr.akiramc.practice.kit.collection.KitCollection;
 import fr.akiramc.practice.kit.command.KitCommand;
 import fr.akiramc.practice.kit.command.types.KitType;
 import fr.akiramc.practice.kit.command.types.MatchKitType;
+import fr.akiramc.practice.kit.task.BoostedKitTask;
 import fr.akiramc.practice.match.kits.MatchKit;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.util.*;
 
+@Getter
+@Setter
 public class EngineKitHandler implements KitHandler {
     private final PracticeEngine practiceEngine;
 
     private final KitCollection kitCollection;
 
     private final Map<String, EngineKit> kits = new HashMap<>();
+
+    private Kit boostedKit = null;
 
     public EngineKitHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
@@ -33,6 +40,8 @@ public class EngineKitHandler implements KitHandler {
         commandHandler.registerType(new KitType(this), Kit.class);
         commandHandler.registerType(new MatchKitType(this), MatchKit.class);
         commandHandler.registerCommandWithSubCommands(new KitCommand(practiceEngine, this));
+
+        new BoostedKitTask(practiceEngine, this);
     }
 
     @Override

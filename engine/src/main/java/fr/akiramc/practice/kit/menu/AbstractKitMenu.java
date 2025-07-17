@@ -69,8 +69,9 @@ public interface AbstractKitMenu {
             }
 
             ItemStack iconStack = kit.getIconStack(player);
+            String nameBoosted = practiceEngine.getKitHandler().getBoostedKit() == kit ? " §3§lXP 2X" : "";
             ItemBuilder itemBuilder = new ItemBuilder(iconStack).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
-                    .setName(CC.translateOrDefault(player, "kit_button_name", "§6§l{0}", kit.getName())).setLore(lore);
+                    .setName(CC.translateOrDefault(player, "kit_button_name", "§6§l{0}", kit.getName()) + nameBoosted).setLore(lore);
 
             if (isInQueue && abstractKitMenu.isQueueMenu()) {
                 if (iconStack.getType() != Material.SKULL_ITEM) {
