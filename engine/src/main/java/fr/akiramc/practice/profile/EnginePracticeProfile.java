@@ -23,7 +23,6 @@ import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.practice.EloRank;
 import fr.akiramc.shared.util.chat.SharedColor;
-import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.*;
@@ -263,8 +262,18 @@ public class EnginePracticeProfile implements PracticeProfile {
                     spawnFireworks(player.getEyeLocation());
                 }
 
-                ItemStack itemStack = SpigotConversionUtil.toBukkitItemStack(eloRank.getItemStack());
-                Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(itemStack)
+                ItemStack itemStack = switch (eloRank) {
+                    case GOLD -> new ItemStack(Material.GOLD_INGOT);
+                    case PLATINIUM -> new ItemStack(Material.IRON_INGOT);
+                    case EMERALD -> new ItemStack(Material.EMERALD);
+                    case SAPPHIRE -> new ItemStack(Material.INK_SACK, 1, (short) 4);
+                    case DIAMOND -> new ItemStack(Material.DIAMOND);
+                    case MASTER -> new ItemStack(Material.GOLDEN_APPLE);
+                    case GRANDMASTER -> new ItemStack(Material.INK_SACK, 1, (short) 1);
+                    case CHALLENGER -> new ItemStack(Material.NETHER_STAR);
+                    default -> new ItemStack(Material.AIR);
+                };
+                Item item = player.getWorld().dropItemNaturally(player.getEyeLocation(), new ItemBuilder(new ItemStack(itemStack))
                         .setAmount(64).addEnchant(Enchantment.DURABILITY, 1).toItemStack());
                 item.setMetadata(Metadata.NO_PICKUP, new FixedMetadataValue(practiceEngine, true));
                 Vector randomVector = new Vector((Math.random() - 0.5) / 2, 0.6, (Math.random() - 0.5) / 2);
