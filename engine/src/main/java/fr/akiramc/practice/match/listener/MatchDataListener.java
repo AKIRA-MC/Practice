@@ -62,13 +62,6 @@ public class MatchDataListener implements Listener {
         }
 
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
-        if (!match.isStarted() && !(projectile instanceof FishHook)) {
-            ItemStack itemStack = player.getItemInHand();
-            player.setItemInHand(itemStack);
-            event.setCancelled(true);
-            return;
-        }
-
         match.getInteractionData().getProjectiles().add(projectile);
     }
 
@@ -126,6 +119,26 @@ public class MatchDataListener implements Listener {
                 event.setCancelled(true);
             }
             return;
+        }
+
+        if (!match.isStarted()) {
+            boolean valid = false;
+
+            if (itemStack.getType() == Material.BOW || itemStack.getType() == Material.SNOW_BALL) {
+                valid = true;
+            } else if (itemStack.getType() == Material.POTION) {
+                Potion potion = Potion.fromItemStack(itemStack);
+                if (potion.isSplash()) {
+                    valid = true;
+                }
+            }
+
+            if (valid) {
+                event.setCancelled(true);
+
+                player.setItemInHand(null);
+                player.setItemInHand(itemStack);
+            }
         }
 
         EngineMatchPlayer matchPlayer = (EngineMatchPlayer) match.getMatchPlayer(player.getUniqueId());
@@ -341,12 +354,7 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        if (!event.getAffectedEntities().contains(player)) {
-            return;
-        }
-
         double healthBefore = player.getHealth();
-
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             double healthAfter = player.getHealth();
             double healthRegenerated = healthAfter - healthBefore;
@@ -405,11 +413,6 @@ public class MatchDataListener implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
         if (match != null) {
-            if (!match.isStarted()) {
-                event.setCancelled(true);
-                return;
-            }
-
             if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(event.getBlock().getLocation())) {
                 event.setCancelled(true);
                 return;
@@ -428,11 +431,6 @@ public class MatchDataListener implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
         if (match != null) {
-            if (!match.isStarted()) {
-                event.setCancelled(true);
-                return;
-            }
-
             if (match.getInteractionData().getPlacedBlocks().contains(event.getBlock().getLocation())) {
                 return;
             }
@@ -498,10 +496,6 @@ public class MatchDataListener implements Listener {
     public void onFromTo(BlockFromToEvent event) {
         EngineMatch match = matchHandler.getMatch(event.getBlock().getLocation());
         if (match != null) {
-            if (!match.isStarted()) {
-                event.setCancelled(true);
-            }
-
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
             match.getInteractionData().getPlacedBlocks().add(event.getToBlock().getLocation());
         } else {
@@ -516,11 +510,6 @@ public class MatchDataListener implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
         if (match != null) {
-            if (!match.isStarted()) {
-                event.setCancelled(true);
-                return;
-            }
-
             Block block = event.getBlockClicked().getRelative(event.getBlockFace());
             if (match.getArena().isGlassBorders() && (!match.getPosition().getCuboid().isInside(block.getLocation()) ||
                     match.getPosition().getWalls().contains(block.getLocation()))) {
@@ -541,11 +530,6 @@ public class MatchDataListener implements Listener {
         EngineMatch match = (EngineMatch) practiceProfile.getMatch();
 
         if (match != null) {
-            if (!match.isStarted()) {
-                event.setCancelled(true);
-                return;
-            }
-
             Block block = event.getBlockClicked().getRelative(event.getBlockFace());
             if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(block.getLocation())) {
                 event.setCancelled(true);
