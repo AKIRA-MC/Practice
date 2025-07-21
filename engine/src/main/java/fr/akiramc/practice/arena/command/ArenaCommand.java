@@ -14,6 +14,7 @@ import fr.akiramc.shared.rank.RankWeight;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
@@ -76,10 +77,9 @@ public class ArenaCommand {
         arenaHandler.saveArena(arena);
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_created", "§fVous avez créé l'arène §a{0}§f avec succès.", name));
 
-        setSchematicOfArena(player, arena, name);
-        setPasteOfArena(player, arena);
-        toggleAutomaticPositions(player, arena);
-
+        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> setSchematicOfArena(player, arena, name), 20L);
+        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> setPasteOfArena(player, arena), 40L);
+        Bukkit.getScheduler().runTaskLater(practiceEngine, () -> toggleAutomaticPositions(player, arena), 60L);
     }
 
     @SubCommand(names = "delete", weight = RankWeight.ADMIN)
