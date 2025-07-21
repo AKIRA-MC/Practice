@@ -36,7 +36,7 @@ public class SplitMatchAddon extends SidebarAddon {
                         }
 
                         int ping = practiceProfile.getPing();
-                        return " §fPing: §c" + ping + "ms";
+                        return " §fPing: §6" + ping + "ms";
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -58,7 +58,7 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return " §f" + CC.translate(player, "scoreboard_your_team") + ": §c" + alivePlayers + "/" + totalPlayers;
+                        return " §f" + CC.translate(player, "scoreboard_your_team") + ": §6" + alivePlayers + "/" + totalPlayers;
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -76,7 +76,7 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return " §f" + CC.translate(player, "scoreboard_other_team") + ": §c" + alivePlayers + "/" + totalPlayers;
+                        return " §f" + CC.translate(player, "scoreboard_other_team") + ": §6" + alivePlayers + "/" + totalPlayers;
                     }
                 }
         );

@@ -53,7 +53,7 @@ public class EngineServerHandler implements ServerHandler {
 
         this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
         this.world = Bukkit.getWorld("world");
-        this.spawnLocation = new Location(world, 0.5, 100.0, 0.5, 0, 0);
+        this.spawnLocation = new Location(world, 0.5, 142.1, 0.5, 180, 0);
 
         this.loadWorldSettings();
         this.registerAddons();
@@ -119,7 +119,7 @@ public class EngineServerHandler implements ServerHandler {
         Sidebar sidebar = scoreboardHandler.getSidebar(world);
         scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
 
-        sidebar.updateTitle("§c§lPractice");
+        sidebar.updateTitle("§6§lAKIRA §7▏ §fPractice");
 
         // lobby
         sidebar.registerAddon(new ProfileInformationAddon(practiceEngine));
@@ -134,8 +134,8 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new SeparatorSidebarAddon(practiceEngine));
 
         FancyIp.CENTER_COLOR = ChatColor.WHITE;
-        FancyIp.INTERMEDIATE_COLOR = ChatColor.DARK_RED;
-        FancyIp.MAIN_COLOR = ChatColor.RED;
+        FancyIp.INTERMEDIATE_COLOR = ChatColor.YELLOW;
+        FancyIp.MAIN_COLOR = ChatColor.GOLD;
     }
 
     private void registerButtonOverrider() {

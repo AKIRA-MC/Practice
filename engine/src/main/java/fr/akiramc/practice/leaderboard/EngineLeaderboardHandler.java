@@ -51,12 +51,12 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         commandHandler.registerCommands(new LeaderboardCommand(practiceEngine, this));
 
         World world = practiceEngine.getServerHandler().getWorld();
-        this.leaderboardsLocation = new Location(world, 15.5, 99.5, 12.5);
-        this.teleportLeaderboardsLocation = new Location(world, 11.5, 99, 12.5, -90, 0);
+        this.leaderboardsLocation = new Location(world, 16.5, 141.5, -30.5);
+        this.teleportLeaderboardsLocation = new Location(world, 16.5, 141, -26.5, 180, 0);
 
-        this.firstLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 0.5, 100.5, 29.5, -180, 0));
-        this.secondLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, -1.5, 100, 29.5, -180, 0));
-        this.thirdLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 2.5, 100, 29.5, -180, 0));
+        this.firstLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 0.5, 143.0, -39, 0, 0));
+        this.secondLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, -3.5, 142.5, -39, 0, 0));
+        this.thirdLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 4.5, 142.5, -39, 0, 0));
 
         this.updateLeaderboards();
         practiceEngine.getExecutorService().scheduleAtFixedRate(this::updateLeaderboards, 0, 10, TimeUnit.SECONDS);
@@ -185,8 +185,8 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         // Note: We're keeping the hologram structure as is since it's a critical display element
         // The hologram itself isn't player-specific in the way it's constructed
         HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
-                .line(new TextLine("§f§m+---§c§m---§4§m----------§c§m---§f§m---+"))
-                .line(new TextLine("§e§l» §fLeaderboard §c§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))
+                .line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"))
+                .line(new TextLine("§e§l» §fLeaderboard §6§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))
                 .line(SpacerLine.createSmall());
 
         List<EngineLeaderboardData> leaderboardDataList = kit == null ? this.globalLeaderboard : this.kitLeaderboards.get(kit);
