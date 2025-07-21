@@ -72,4 +72,6 @@ public interface Kit {
     Map<Material, Double> getCustomDamages();
 
     boolean isStartSit();
+
+    int getUnrankedPower();
 }
