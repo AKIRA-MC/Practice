@@ -343,4 +343,13 @@ public class KitCommand {
 
         player.sendMessage("Value is now " + (engineKit.isStartSit()));
     }
+
+    @SubCommand(names = "setunrankedpower", description = "Set unranked power for a kit", weight = RankWeight.ADMIN)
+    public void setUnrankedPower(Player player, @Param(name = "name") Kit kit, @Param(name = "power") int power) {
+        EngineKit engineKit = (EngineKit) kit;
+        engineKit.setUnrankedPower(power);
+        kitHandler.saveKit(engineKit);
+
+        player.sendMessage("New value for " + engineKit.getName() + " is " + power);
+    }
 }

@@ -79,7 +79,7 @@ public class EngineMatch implements Match, DataSerializable {
 
     private transient boolean started = false;
     private transient boolean finished = false;
-    private transient int startTimer = 5;
+    private transient int startTimer;
 
     private transient Replay replay;
 
@@ -126,6 +126,7 @@ public class EngineMatch implements Match, DataSerializable {
         this.replayTask = new ReplayTask(practiceEngine, this, replay);
         this.bestOf = bestOf;
         this.randomArena = randomArena;
+        this.startTimer = kit.getKits().isEmpty() ? 3 : 5;
 
         if (!kit.getKits().isEmpty()) {
             specialKits = true;

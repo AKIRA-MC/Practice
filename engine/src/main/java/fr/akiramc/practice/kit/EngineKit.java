@@ -54,6 +54,8 @@ public class EngineKit implements Kit {
 
     private String knockbackProfile = "vanilla";
 
+    private int unrankedPower = 0;
+
     public EngineKit() {
         this.practiceEngine = PracticeEngine.getInstance();
     }
