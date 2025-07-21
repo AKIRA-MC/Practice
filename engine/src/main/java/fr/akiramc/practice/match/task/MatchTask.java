@@ -186,11 +186,19 @@ public class MatchTask extends BukkitRunnable {
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             if (!match.isFFA() && match.getKit().isStartSit()) {
                 SitUtil.sit(player, true);
-                for (PotionEffect potionEffect : match.getKit().getPotionEffects()) {
-                    player.addPotionEffect(potionEffect);
-                }
+            }
+            for (PotionEffect potionEffect : match.getKit().getPotionEffects()) {
+                player.addPotionEffect(potionEffect);
             }
             player.updateInventory();
+
+            for (MatchPlayer matchMatchPlayer : match.getMatchPlayers()) {
+                Player matchPlayer1 = matchMatchPlayer.getPlayer();
+                if (matchPlayer1 != null && matchPlayer1.isOnline()) {
+                    player.hidePlayer(matchPlayer1);
+                    player.showPlayer(matchPlayer1);
+                }
+            }
         }, 2L);
 
         profile.setMatch(match);

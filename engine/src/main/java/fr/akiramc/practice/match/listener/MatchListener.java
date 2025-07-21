@@ -872,10 +872,13 @@ public class MatchListener implements PacketListener, Listener {
             Match match = practiceProfile.getMatch();
             MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
 
+            Player damager = event instanceof EntityDamageByEntityEvent entityEvent ? entityEvent.getDamager() instanceof Player tmpPlayer ? tmpPlayer :
+                    entityEvent.getDamager() instanceof Projectile projectile && projectile.getShooter() instanceof Player tmpPlayer ? tmpPlayer : null : null;
+
             player.setLastDamageCause(event);
             event.setDamage(0);
 
-            matchPlayer.handleDeath(player, player.getKiller());
+            matchPlayer.handleDeath(player, damager == null ? player.getKiller() : damager);
         }
     }
 
