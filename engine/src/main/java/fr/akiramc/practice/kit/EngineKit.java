@@ -42,6 +42,8 @@ public class EngineKit implements Kit {
 
     private int position = -1;
 
+    private boolean removeStartSit = false;
+
     private final Map<Material, Double> customDamages = new HashMap<>();
 
     private final List<MatchKit> kits = new ArrayList<>();
@@ -60,6 +62,11 @@ public class EngineKit implements Kit {
         this.practiceEngine = practiceEngine;
         this.name = name;
         this.icon = icon;
+    }
+
+    @Override
+    public boolean isStartSit() {
+        return !this.removeStartSit;
     }
 
     @Override

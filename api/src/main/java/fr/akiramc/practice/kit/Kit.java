@@ -70,4 +70,6 @@ public interface Kit {
     void setPosition(int position);
 
     Map<Material, Double> getCustomDamages();
+
+    boolean isStartSit();
 }

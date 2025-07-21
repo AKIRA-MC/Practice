@@ -278,7 +278,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             }
             player.setKnockback(knockback);
 
-            if (!match.isStarted()) {
+            if (!match.isStarted() && match.getKit().isStartSit()) {
                 SitUtil.sit(player, true);
             }
 

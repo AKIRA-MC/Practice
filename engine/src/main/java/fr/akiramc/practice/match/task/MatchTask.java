@@ -184,7 +184,7 @@ public class MatchTask extends BukkitRunnable {
         player.setAllowFlight(false);
 
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-            if (!match.isFFA()) {
+            if (!match.isFFA() && match.getKit().isStartSit()) {
                 SitUtil.sit(player, true);
                 for (PotionEffect potionEffect : match.getKit().getPotionEffects()) {
                     player.addPotionEffect(potionEffect);

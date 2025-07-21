@@ -334,4 +334,13 @@ public class KitCommand {
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "kit_knockbackprofile_changed",
             "Le profil de knockback du kit §e{0} §fa été changé avec §asuccès§f.", kit.getName()));
     }
+
+    @SubCommand(names = "togglestartsit", description = "Toggle start sit for a kit", weight = RankWeight.ADMIN)
+    public void toggleStartSit(Player player, @Param(name = "name") Kit kit) {
+        EngineKit engineKit = (EngineKit) kit;
+        engineKit.setRemoveStartSit(engineKit.isStartSit());
+        kitHandler.saveKit(engineKit);
+
+        player.sendMessage("Value is now " + (engineKit.isStartSit()));
+    }
 }
