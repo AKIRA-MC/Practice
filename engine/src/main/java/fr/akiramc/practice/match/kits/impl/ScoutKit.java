@@ -66,7 +66,7 @@ public class ScoutKit extends AbstractMatchKit {
                 return;
             }
 
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 17 * 20 + 10, 1, false, false));
+            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 12 * 20, 1, false, false));
             usePower(matchPlayer);
         }
     }

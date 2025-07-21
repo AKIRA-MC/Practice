@@ -25,7 +25,7 @@ public class MonkKit extends AbstractMatchKit {
 
     @Override
     public int getCooldownAmount() {
-        return 15;
+        return 18;
     }
 
     @EventHandler
