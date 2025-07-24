@@ -21,7 +21,6 @@ import fr.akiramc.practice.match.listener.MatchDataListener;
 import fr.akiramc.practice.match.listener.MatchListener;
 import fr.akiramc.practice.match.queue.QueueGlobalTask;
 import fr.akiramc.practice.match.recalculation.EloRecalculation;
-import fr.akiramc.practice.match.task.ArenaUpdaterTask;
 import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -31,7 +30,6 @@ import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.util.TimeUtil;
 import lombok.Getter;
 import lombok.Setter;
-import org.apache.commons.lang3.tuple.Triple;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
@@ -65,8 +63,6 @@ public class EngineMatchHandler implements MatchHandler {
 
     private final Map<Kit, List<PracticeProfile>> queues = new HashMap<>();
 
-    private final List<Triple<Location, Material, Byte>> arenaUpdaterBlocks = new ArrayList<>();
-
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -77,7 +73,6 @@ public class EngineMatchHandler implements MatchHandler {
 
         this.queueGlobalTask = new QueueGlobalTask(practiceEngine, this);
         this.globalMatchGlassTask = new MatchGlassTask(practiceEngine, this);
-        new ArenaUpdaterTask(practiceEngine, this);
 
         PluginManager pluginManager = practiceEngine.getServer().getPluginManager();
         pluginManager.registerEvents(new MatchListener(practiceEngine, this), practiceEngine);

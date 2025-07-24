@@ -1,5 +1,6 @@
 package fr.akiramc.practice.match.task;
 
+import com.github.retrooper.packetevents.util.Vector3i;
 import com.google.common.util.concurrent.ListenableScheduledFuture;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.schematics.Schematic;
@@ -116,6 +117,28 @@ public class ArenaCreatorTask implements Runnable {
             public void onPasteEnd(Short width, Short length) {
                 synchronized (ArenaCreatorTask.this) {
                     arena.addPosition(newPosition);
+
+                    Location center = newPosition.getCenter();
+                    if (center != null) {
+                        int radius = 500;
+                        int centerChunkX = center.getBlockX() >> 4;
+                        int centerChunkZ = center.getBlockZ() >> 4;
+                        int chunkRadius = (radius >> 4) + 1;
+
+                        for (int x = centerChunkX - chunkRadius; x <= centerChunkX + chunkRadius; x++) {
+                            for (int z = centerChunkZ - chunkRadius; z <= centerChunkZ + chunkRadius; z++) {
+                                int dx = (x << 4) - center.getBlockX();
+                                int dz = (z << 4) - center.getBlockZ();
+                                double distance = Math.sqrt(dx * dx + dz * dz);
+
+                                if (distance <= radius) {
+                                    Vector3i chunkCoords = new Vector3i(x, 0, z);
+                                    practiceEngine.getArenaHandler().getArenaChunks().put(chunkCoords, newPosition);
+                                    newPosition.getChunkPositions().add(chunkCoords);
+                                }
+                            }
+                        }
+                    }
                 }
             }
 
@@ -138,8 +161,12 @@ public class ArenaCreatorTask implements Runnable {
                         info.material = Material.AIR;
                     }
                 }
+
                 return info;
             }
         });
+
+        //                practiceEngine.getArenaHandler().getArenaChunks().put(chunkCoords, newPosition);
+        //                newPosition.getChunkPositions().add(chunkCoords);
     }
 }

@@ -1,5 +1,6 @@
 package fr.akiramc.practice.arena;
 
+import com.github.retrooper.packetevents.util.Vector3i;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.command.CommandHandler;
 import fr.akiramc.practice.PracticeEngine;
@@ -8,9 +9,11 @@ import fr.akiramc.practice.arena.command.ArenaCommand;
 import fr.akiramc.practice.arena.command.type.ArenaType;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.task.ArenaCreatorTask;
+import lombok.Getter;
 
 import java.util.*;
 
+@Getter
 public class EngineArenaHandler implements ArenaHandler {
     public static final Random RANDOM = new Random();
 
@@ -19,6 +22,8 @@ public class EngineArenaHandler implements ArenaHandler {
     private final ArenaCollection arenaCollection;
 
     private final Map<String, Arena> arenas = new HashMap<>();
+
+    private final Map<Vector3i, EngineArenaPosition> arenaChunks = new HashMap<>();
 
     public EngineArenaHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;

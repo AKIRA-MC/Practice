@@ -393,6 +393,7 @@ public class EngineMatch implements Match, DataSerializable {
                 }
             }
 
+            this.interactionData.endMatch();
             arena.setFree(position, true);
         }, 4 * 20);
 
@@ -600,8 +601,6 @@ public class EngineMatch implements Match, DataSerializable {
                 handleExperience(winningTeam);
             }
         });
-        this.interactionData.endMatch();
-
     }
 
     private void handleExperience(MatchTeam winners) {

@@ -724,16 +724,15 @@ public class MatchListener implements PacketListener, Listener {
         }
     }
 
-    @EventHandler
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void unChunkUnload(ChunkUnloadEvent event) {
         Chunk chunk = event.getChunk();
+        Vector3i chunkPosition = new Vector3i(chunk.getX(), 0, chunk.getZ());
 
-        // pue la merde refaire
-        for (Zombie zombie : chunk.getEntities(Zombie.class)) {
-            if (zombie.getLocation().getChunk().equals(chunk)) {
-                event.setCancelled(true);
-                break;
-            }
+        if (practiceEngine.getArenaHandler().getArenaChunks().containsKey(chunkPosition)) {
+            event.setCancelled(true);
+            return;
         }
     }
 

@@ -2,7 +2,6 @@ package fr.akiramc.practice.replay;
 
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective;
-import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
@@ -10,7 +9,6 @@ import fr.akiramc.bukkit.util.nms.access.NMS;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.EngineArenaPosition;
 import fr.akiramc.practice.match.EngineMatch;
-import fr.akiramc.practice.match.data.MatchSchematic;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.action.ReplayActions;
 import fr.akiramc.shared.util.TimeUtil;
@@ -21,7 +19,6 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
-import java.io.File;
 import java.util.*;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
@@ -189,10 +186,6 @@ public class MatchReplay {
                 NMS.getPlayerAccess().sendPacket(player, deleteObjectivePacket);
             }
         });
-
-        MatchSchematic schematic = new MatchSchematic(practiceEngine, new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
-                match.getArena().getSchematicName() + ".schematic"));
-        schematic.pasteAsync(position.getPasteLocation(), false, true, new ArrayList<>(changedLocations));
 
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             match.getArena().setFree(position, true);

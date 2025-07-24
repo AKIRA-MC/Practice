@@ -458,7 +458,7 @@ public class GlobalSettingsMenu extends Menu {
                             " " + (titles ? "§8" : "§4") + "▪" + (titles ? "§7" : "§c") + " " + CC.translateOrDefault(player, "settings_disabled", "Désactivés"),
                             " ",
                             CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
-                    ).toItemStack();
+                    ).hideItemFlags().toItemStack();
         }
 
         @Override

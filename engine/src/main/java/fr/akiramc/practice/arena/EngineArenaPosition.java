@@ -1,5 +1,6 @@
 package fr.akiramc.practice.arena;
 
+import com.github.retrooper.packetevents.util.Vector3i;
 import fr.akiramc.bukkit.util.Cuboid;
 import fr.akiramc.bukkit.util.block.BlockLocation;
 import fr.akiramc.practice.PracticeEngine;
@@ -8,10 +9,7 @@ import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.Material;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Getter
 @Setter
@@ -30,6 +28,8 @@ public class EngineArenaPosition implements ArenaPosition {
     private transient Cuboid cuboid;
     private transient List<Location> walls;
     private boolean free = true;
+
+    private transient List<Vector3i> chunkPositions = new ArrayList<>();
 
     public EngineArenaPosition(PracticeEngine practiceEngine, Location location) {
         this.center = location;

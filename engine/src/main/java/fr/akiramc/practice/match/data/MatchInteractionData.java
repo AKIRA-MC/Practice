@@ -1,15 +1,18 @@
 package fr.akiramc.practice.match.data;
 
-import fr.akiramc.bukkit.BukkitAPI;
+import com.github.retrooper.packetevents.util.Vector3i;
 import fr.akiramc.practice.match.EngineMatch;
+import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.entity.Item;
+import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -30,9 +33,22 @@ public class MatchInteractionData {
     }
 
     private void pasteArena() {
-        MatchSchematic schematic = new MatchSchematic(match.getPracticeEngine(), new File(BukkitAPI.getPlugin().getDataFolder().getAbsolutePath() + "/schematics/" +
-                match.getArena().getSchematicName() + ".schematic"));
-        schematic.pasteAsync(match.getPosition().getPasteLocation(), false, true, new ArrayList<>(placedBlocks));
+        Location center = match.getPosition().getCenter();
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.getLocation().distance(center) <= 500) {
+                PracticeProfile profile = match.getPracticeEngine().getProfileHandler().getProfile(onlinePlayer);
+                profile.teleportToSpawn();
+            }
+        }
+
+        for (Vector3i chunkPosition : match.getPosition().getChunkPositions()) {
+            int x = chunkPosition.getX();
+            int z = chunkPosition.getZ();
+
+            CraftWorld world = (CraftWorld) match.getPosition().getCenter().getWorld();
+            world.unloadChunk(x, z, false, false, true);
+        }
 
         this.placedBlocks.clear();
         this.projectiles.clear();
