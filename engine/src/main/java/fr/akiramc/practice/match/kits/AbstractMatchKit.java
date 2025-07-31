@@ -231,10 +231,27 @@ public class AbstractMatchKit implements Listener {
     }
 
     public void onStart(MatchPlayer matchPlayer, Player player) {
-        int slot = player.getInventory().first(Material.NETHER_STAR);
+        int slot = first(player, Material.NETHER_STAR);
         if (slot != -1) {
-            player.getInventory().setItem(slot, new ItemStack(Material.MUSHROOM_SOUP));
+            if (slot == -2) {
+                player.setItemOnCursor(new ItemStack(Material.MUSHROOM_SOUP));
+            } else {
+                player.getInventory().setItem(slot, new ItemStack(Material.MUSHROOM_SOUP));
+            }
         }
+    }
+
+    protected int first(Player player, Material material) {
+        int first = player.getInventory().first(material);
+        if (first != -1) {
+            return first;
+        }
+
+        if (player.getItemOnCursor().getType() == material) {
+            return -2;
+        }
+
+        return -1;
     }
 
     public boolean isLookingAt(Player player, Entity target) {

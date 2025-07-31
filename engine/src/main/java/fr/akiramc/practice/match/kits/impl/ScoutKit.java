@@ -41,9 +41,13 @@ public class ScoutKit extends AbstractMatchKit {
 
     @Override
     public void onStart(MatchPlayer matchPlayer, Player player) {
-        int slot = player.getInventory().first(Material.NETHER_STAR);
+        int slot = first(player, Material.NETHER_STAR);
         if (slot != -1) {
-            player.getInventory().setItem(slot, ITEM);
+            if (slot == -2) {
+                player.setItemOnCursor(new ItemStack(Material.MUSHROOM_SOUP));
+            } else {
+                player.getInventory().setItem(slot, ITEM);
+            }
         }
     }
 
