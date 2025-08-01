@@ -7,6 +7,8 @@ import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.event.PlayerFreezeEvent;
+import fr.akiramc.bukkit.event.PlayerLanguageEvent;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.particle.ParticleEffect;
@@ -534,5 +536,34 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                 onlinePlayer.spigot().sendMessage(prefix, name, arrow, message);
             }
         }
+    }
+
+    @EventHandler
+    public void onLanguage(PlayerLanguageEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null) {
+            return;
+        }
+
+        if (profile.isInLobby()) {
+            profile.refreshInventory();
+        }
+    }
+
+    @EventHandler
+    public void onFreeze(PlayerFreezeEvent event) {
+        Player player = event.getPlayer();
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (!profile.isInLobby()) {
+            event.setCancelled(true);
+            return;
+        }
+
+        profile.clearQueues();
+        if (profile.getParty() != null) {
+            profile.getParty().disband();
+        }
+        player.closeInventory();
     }
 }
