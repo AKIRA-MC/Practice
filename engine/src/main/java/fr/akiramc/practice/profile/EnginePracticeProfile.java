@@ -355,12 +355,12 @@ public class EnginePracticeProfile implements PracticeProfile {
     @Override
     public boolean hasPrime(Player player) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        return profile.getRanks().hasPermission(10);
+        return profile.getRanks().hasPermission(7);
     }
 
     @Override
     public boolean hasLite(Player player) {
         Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-        return profile.getRanks().hasPermission(5);
+        return profile.getRanks().hasPermission(2);
     }
 }
