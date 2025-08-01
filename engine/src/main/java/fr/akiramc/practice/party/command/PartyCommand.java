@@ -17,7 +17,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 @RequiredArgsConstructor
-@MainCommand(names = {"party", "p"}, displayName = "party_cmd_name", helpCommand = "help")
+@MainCommand(names = {"party", "p"}, displayName = "party_cmd_name", helpCommand = "help", keyDescription = true)
 public class PartyCommand {
     private final PracticeEngine practiceEngine;
     private final EnginePartyHandler partyHandler;
@@ -39,7 +39,7 @@ public class PartyCommand {
     }
 
     @SubCommand(names = {"info", "list"}, description = "party_cmd_info_desc", priority = 2)
-    public void partyInfo(Player player, @Param(name = "party_cmd_player_param", baseValue = "self") Player target) {
+    public void partyInfo(Player player, @Param(name = "player", baseValue = "self") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(target.getUniqueId());
         if (!practiceProfile.isInParty()) {
             player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "party_info_not_exists", "§cCette partie n'existe pas."));
@@ -74,11 +74,11 @@ public class PartyCommand {
     }
 
     @SubCommand(names = "invite", description = "party_cmd_invite_desc", priority = 3)
-    public void invitePlayer(Player sender, @Param(name = "party_cmd_player_param") Player target) {
+    public void invitePlayer(Player sender, @Param(name = "player") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
-            sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_in_party", "§cVous n'êtes pas dans une party."));
-            return;
+            // create party
+            createParty(sender);
         }
 
         Party party = practiceProfile.getParty();
@@ -125,7 +125,7 @@ public class PartyCommand {
     }
 
     @SubCommand(names = {"join", "accept"}, description = "party_cmd_join_desc", priority = 4)
-    public void joinParty(Player sender, @Param(name = "party_cmd_player_param") Player target) {
+    public void joinParty(Player sender, @Param(name = "player") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (practiceProfile.isInParty()) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_already_in_party", "§cVous êtes déjà dans une party."));
@@ -188,7 +188,7 @@ public class PartyCommand {
     }
 
     @SubCommand(names = "kick", description = "party_cmd_kick_desc", priority = 6)
-    public void kickPlayer(Player sender, @Param(name = "party_cmd_player_param") Player target) {
+    public void kickPlayer(Player sender, @Param(name = "player") Player target) {
         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(sender.getUniqueId());
         if (!practiceProfile.isInParty()) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_not_in_party", "§cVous n'êtes pas dans une party."));
