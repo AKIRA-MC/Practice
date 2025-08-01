@@ -868,4 +868,20 @@ public class EngineMatch implements Match, DataSerializable {
 
         return teamAStats.getElo() >= 1700 && teamBStats.getElo() >= 1700 && teamAProfileData.getRanking(kit) <= 25 && teamBProfileData.getRanking(kit) <= 25;
     }
+
+    @Override
+    public MatchTeam getOtherTeam(PracticeProfile practiceProfile) {
+        MatchPlayer matchPlayer = getMatchPlayer(practiceProfile.getUniqueId());
+        if (matchPlayer == null) {
+            return null;
+        }
+
+        MatchTeam team = matchPlayer.getTeam();
+        if (team.equals(teamA)) {
+            return teamB;
+        } else {
+            return teamA;
+        }
+
+    }
 }

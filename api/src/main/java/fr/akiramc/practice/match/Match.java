@@ -75,4 +75,6 @@ public interface Match {
     void removeSpectator(PracticeProfile spectator, boolean newMatch);
 
     boolean isProRankedMatch();
+
+    MatchTeam getOtherTeam(PracticeProfile practiceProfile);
 }
