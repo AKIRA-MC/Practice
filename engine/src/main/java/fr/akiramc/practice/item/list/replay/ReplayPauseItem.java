@@ -35,7 +35,8 @@ public class ReplayPauseItem implements PracticeItem {
 
         MatchReplay matchReplay = ((EngineMatch) profile.getSpectatingMatch()).getReplayProcess();
         int data = matchReplay.isPaused() ? 8 : 10;
-        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(data).setCoolName(name);
+        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(data);
+        setCoolName(itemBuilder, player, name);
         if (hasGlow()) {
             itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
         }

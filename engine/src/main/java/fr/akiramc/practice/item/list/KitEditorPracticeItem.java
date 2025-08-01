@@ -50,7 +50,7 @@ public class KitEditorPracticeItem implements PracticeItem {
 
             @Override
             public boolean isValid(PracticeProfile profile, Player player, Kit kit) {
-                return kit.getItems().length > 0;
+                return !(kit.getName().equals("Sumo") || kit.getName().equals("Boxing") || kit.getName().equals("Random"));
             }
 
             @Override

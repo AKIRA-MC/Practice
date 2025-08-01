@@ -34,7 +34,8 @@ public class ReplaySkipItem implements PracticeItem {
             return null;
         }
 
-        ItemBuilder itemBuilder = new ItemBuilder(add ? Heads.GREEN_PLUS.createItemStack(player) : Heads.RED_MINUS.createItemStack(player)).setCoolName(name);
+        ItemBuilder itemBuilder = new ItemBuilder(add ? Heads.GREEN_PLUS.createItemStack(player) : Heads.RED_MINUS.createItemStack(player));
+        setCoolName(itemBuilder, player, name);
         return itemBuilder.hideItemFlags().toItemStack();
     }
 

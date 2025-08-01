@@ -1,5 +1,6 @@
 package fr.akiramc.practice.item;
 
+import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.profile.PracticeProfile;
 import org.bukkit.Material;
@@ -16,12 +17,17 @@ public interface PracticeItem {
             return null;
         }
 
-        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(getData()).setCoolName(name);
+        ItemBuilder itemBuilder = new ItemBuilder(getMaterial()).setDurability(getData());
+        setCoolName(itemBuilder, player, name);
         if (hasGlow()) {
             itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
         }
 
         return itemBuilder.hideItemFlags().toItemStack();
+    }
+
+    default void setCoolName(ItemBuilder itemBuilder, Player player, String name) {
+        itemBuilder.setName(name + CC.translate(player, "right_click"));
     }
 
     Material getMaterial();

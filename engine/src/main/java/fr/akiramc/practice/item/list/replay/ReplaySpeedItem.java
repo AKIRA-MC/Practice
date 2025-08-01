@@ -34,7 +34,8 @@ public class ReplaySpeedItem implements PracticeItem {
             return null;
         }
 
-        ItemBuilder itemBuilder = new ItemBuilder(add ? Heads.BLUE_ARROW.createItemStack(player) : Heads.ORANGE_ARROW.createItemStack(player)).setCoolName(name);
+        ItemBuilder itemBuilder = new ItemBuilder(add ? Heads.BLUE_ARROW.createItemStack(player) : Heads.ORANGE_ARROW.createItemStack(player));
+        setCoolName(itemBuilder, player, name);
         return itemBuilder.hideItemFlags().toItemStack();
     }
 
