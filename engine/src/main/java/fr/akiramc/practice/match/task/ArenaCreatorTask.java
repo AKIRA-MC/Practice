@@ -46,7 +46,7 @@ public class ArenaCreatorTask implements Runnable {
 
         for (EngineArena validArena : validArenas) {
             try {
-                Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + validArena.getSchematicName() + ".schematic"));
+                Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + validArena.getSchematicName() + ".schematic"), true, false, true);
                 schematics.put(validArena, schematic);
             } catch (UnsupportedOperationException e) {
                 practiceEngine.getLogger().warning("Schematic " + validArena.getSchematicName() + " not found for arena " + validArena.getName());
