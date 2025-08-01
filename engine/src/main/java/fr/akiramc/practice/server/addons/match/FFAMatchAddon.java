@@ -1,5 +1,6 @@
 package fr.akiramc.practice.server.addons.match;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
@@ -34,7 +35,12 @@ public class FFAMatchAddon extends SidebarAddon {
                         }
 
                         int ping = practiceProfile.getPing();
-                        return " §fPing: §6" + ping + "ms";
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §fPing: §6" + ping + "ms";
+                        } else {
+                            return " §e▪ §fPing: §e" + ping + "ms";
+                        }
                     }
                 },
                 new SidebarEntry(sidebar) {

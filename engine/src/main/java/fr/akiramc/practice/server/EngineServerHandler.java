@@ -7,9 +7,7 @@ import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.overrider.ServerSelectorOverrider;
 import fr.akiramc.bukkit.scoreboard.ScoreboardHandler;
 import fr.akiramc.bukkit.scoreboard.animation.FancyIp;
-import fr.akiramc.bukkit.scoreboard.sidebar.EngineSidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
-import fr.akiramc.bukkit.scoreboard.sidebar.addons.SeparatorSidebarAddon;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.Heads;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
@@ -74,9 +72,6 @@ public class EngineServerHandler implements ServerHandler {
             BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
         }, 4 * 20);
 
-        EngineSidebar.SIDEBAR_END_LINE = "§7§m------------------";
-        EngineSidebar.SIDEBAR_START_LINE = "§7§m------------------";
-
         CC.AKIRA_PREFIX = "";
     }
 
@@ -131,7 +126,6 @@ public class EngineServerHandler implements ServerHandler {
         sidebar.registerAddon(new FFAMatchAddon(practiceEngine));
         sidebar.registerAddon(new SplitMatchAddon(practiceEngine));
         sidebar.registerAddon(new ReplayMatchAddon(practiceEngine));
-        sidebar.registerAddon(new SeparatorSidebarAddon(practiceEngine));
 
         FancyIp.CENTER_COLOR = ChatColor.WHITE;
         FancyIp.INTERMEDIATE_COLOR = ChatColor.YELLOW;

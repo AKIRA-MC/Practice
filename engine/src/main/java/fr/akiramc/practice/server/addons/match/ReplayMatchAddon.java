@@ -1,5 +1,6 @@
 package fr.akiramc.practice.server.addons.match;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
@@ -34,7 +35,12 @@ public class ReplayMatchAddon extends SidebarAddon {
                             return null;
                         }
 
-                        return " §fSpeed: §6" + match.getReplayProcess().getSpeed() + "x";
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §fSpeed: §6" + match.getReplayProcess().getSpeed() + "x";
+                        } else {
+                            return " §e▪ §fSpeed: §e" + match.getReplayProcess().getSpeed() + "x";
+                        }
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -48,7 +54,25 @@ public class ReplayMatchAddon extends SidebarAddon {
 
                         long time = match.getDuration() - match.getReplayProcess().getTicks() / 20;
                         int toAdd = match.getStartDuration() + 1;
-                        return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime((time + toAdd) * 1000L);
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §f" + CC.translate(player, "scoreboard_replay_time") + ": §6" + TimeUtil.niceTime((time + toAdd) * 1000L);
+                        } else {
+                            return " §e▪ §f" + CC.translate(player, "scoreboard_replay_time") + ": §e" + TimeUtil.niceTime((time + toAdd) * 1000L);
+                        }
+                    }
+                },
+                new SidebarEntry(sidebar) {
+                    @Override
+                    public String getLine(Player player, List<String> list, int i, int i1) {
+                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return "§a§l§b§c";
+                        }
+
+                        return null;
                     }
                 }
         );

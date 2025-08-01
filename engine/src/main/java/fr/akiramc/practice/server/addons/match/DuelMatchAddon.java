@@ -1,5 +1,6 @@
 package fr.akiramc.practice.server.addons.match;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
@@ -68,7 +69,12 @@ public class DuelMatchAddon extends SidebarAddon {
                             pingB = targetProfile == null ? 0 : targetProfile.getPing();
                         }
 
-                        return " §fPing: §6" + pingA + " §7┃ §6" + pingB;
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §fPing: §6" + pingA + " §7┃ §6" + pingB;
+                        } else {
+                            return " §e▪ §fPing: §a" + pingA + " §7┃ §c" + pingB;
+                        }
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -115,7 +121,12 @@ public class DuelMatchAddon extends SidebarAddon {
                         }
 
                         practiceProfile.getRecentClicks().removeIf(clickTime -> clickTime + 1000 < System.currentTimeMillis());
-                        return " §fCPS: §6" + cpsA + " §7┃ §6" + cpsB;
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §fCPS: §6" + cpsA + " §7┃ §6" + cpsB;
+                        } else {
+                            return " §e▪ §fCPS: §a" + cpsA + " §7┃ §c" + cpsB;
+                        }
                     }
                 }
         );

@@ -1,5 +1,6 @@
 package fr.akiramc.practice.server.addons.match;
 
+import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.scoreboard.sidebar.Sidebar;
 import fr.akiramc.bukkit.scoreboard.sidebar.SidebarAddon;
 import fr.akiramc.bukkit.scoreboard.sidebar.entries.SidebarEntry;
@@ -36,7 +37,12 @@ public class SplitMatchAddon extends SidebarAddon {
                         }
 
                         int ping = practiceProfile.getPing();
-                        return " §fPing: §6" + ping + "ms";
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §fPing: §6" + ping + "ms";
+                        } else {
+                            return " §e▪ §fPing: §e" + ping + "ms";
+                        }
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -58,7 +64,12 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return " §f" + CC.translate(player, "scoreboard_your_team") + ": §6" + alivePlayers + "/" + totalPlayers;
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §f" + CC.translate(player, "scoreboard_your_team") + ": §6" + alivePlayers + "/" + totalPlayers;
+                        } else {
+                            return " §a▪ §f" + CC.translate(player, "scoreboard_your_team") + ": §a" + alivePlayers + "/" + totalPlayers;
+                        }
                     }
                 },
                 new SidebarEntry(sidebar) {
@@ -76,7 +87,12 @@ public class SplitMatchAddon extends SidebarAddon {
                         int totalPlayers = team.getMatchPlayers().size();
                         int alivePlayers = team.getAlivePlayers().size();
 
-                        return " §f" + CC.translate(player, "scoreboard_other_team") + ": §6" + alivePlayers + "/" + totalPlayers;
+                        boolean legacy = BukkitAPI.isLegacyVersion(player);
+                        if (legacy) {
+                            return " §f" + CC.translate(player, "scoreboard_other_team") + ": §6" + alivePlayers + "/" + totalPlayers;
+                        } else {
+                            return " §c▪ §f" + CC.translate(player, "scoreboard_other_team") + ": §c" + alivePlayers + "/" + totalPlayers;
+                        }
                     }
                 }
         );
