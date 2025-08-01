@@ -154,12 +154,17 @@ public class MatchListener implements PacketListener, Listener {
         Material suffocatingBlock = player.getEyeLocation().getBlock().getType();
         long lastSuffocatingDamage = practiceProfile.getLastSuffocatingTime();
         if (suffocatingBlock == Material.OBSIDIAN && engineKit.isObsidianKill()) {
+            Match match = practiceProfile.getMatch();
+            if (!match.isRanked() || match.getMatchPlayers().size() > 2) {
+                return;
+            }
+
             if (System.currentTimeMillis() - lastSuffocatingDamage > 1000) {
                 practiceProfile.setSuffocatingTicks(0);
             }
 
             if (practiceProfile.getSuffocatingTicks() >= 20) {
-                MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
+                MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
                 matchPlayer.handleDeath(player, player.getKiller());
                 event.setCancelled(true);
                 player.getWorld().playSound(player.getLocation(), Sound.ITEM_BREAK, 1f, 1f);

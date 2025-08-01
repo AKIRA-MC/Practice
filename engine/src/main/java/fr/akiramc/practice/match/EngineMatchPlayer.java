@@ -79,11 +79,13 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
     }
 
     public EngineMatchPlayer(PracticeEngine practiceEngine, EngineMatch match, EngineMatchTeam team, String name, UUID uniqueId) {
-        this.practiceEngine = practiceEngine;
-        this.match = match;
-        this.team = team;
+        this(practiceEngine, match, team);
         this.name = name;
         this.uniqueId = uniqueId;
+
+        if (!match.isRanked()) {
+            lastPearl = 0;
+        }
     }
 
     @Override
