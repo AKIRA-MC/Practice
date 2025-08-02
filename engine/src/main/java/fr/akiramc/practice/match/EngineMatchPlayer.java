@@ -4,6 +4,7 @@ import com.hazelcast.nio.ObjectDataInput;
 import com.hazelcast.nio.ObjectDataOutput;
 import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.item.list.RematchItem;
 import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
@@ -16,7 +17,6 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageEvent;
@@ -241,6 +241,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             potionEffects = new ArrayList<>(player.getActivePotionEffects());
 
             player.setWalkSpeed(0.0F);
+            player.setHealth(19.9);
             player.setHealth(20);
         }
         deathLocation.getWorld().strikeLightningEffect(deathLocation);
@@ -275,21 +276,34 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             practiceProfile.setFakingDeath(true);
 
             Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
-                if (match.isFinished()) {
-                    ((CraftPlayer) player).getHandle().setFakingDeath(false);
-                    player.setWalkSpeed(0.2F);
-                    player.setHealth(20);
-                    player.removePotionEffect(PotionEffectType.JUMP);
+                if (practiceProfile.getMatch() == null) {
+                    if (match.isFinished()) {
+                        player.setWalkSpeed(0.2F);
+                        player.setHealth(20);
+                        player.removePotionEffect(PotionEffectType.JUMP);
 
-                    practiceProfile.teleportToSpawn();
-                    practiceProfile.refreshLobbyVisibility();
-                    practiceProfile.refreshInventory();
-                } else {
-                    match.addSpectator(practiceProfile, true);
-                    practiceProfile.refreshInventory();
+                        player.teleport(player.getLocation().clone().add(0, 0.2, 0));
+                        player.setAllowFlight(true);
+                        player.setFlying(true);
+                        player.setItemInHand(practiceEngine.getItemHandler().getItem(RematchItem.class).getItemStack(practiceProfile, player));
+                    } else {
+                        match.addSpectator(practiceProfile, true);
+                        practiceProfile.refreshInventory();
+                    }
                 }
                 practiceProfile.setFakingDeath(false);
-            }, 30);
+            }, 20);
+
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
+                if (practiceProfile.getMatch() == null) {
+                    if (match.isFinished()) {
+                        practiceProfile.refreshInventory();
+                        practiceProfile.teleportToSpawn();
+                        practiceProfile.refreshLobbyVisibility();
+                    }
+                }
+                practiceProfile.setFakingDeath(false);
+            }, 4 * 20);
         }
     }
 

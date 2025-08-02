@@ -395,7 +395,7 @@ public class EngineMatch implements Match, DataSerializable {
 
             this.interactionData.endMatch();
             arena.setFree(position, true);
-        }, 4 * 20);
+        }, 4 * 20 + 5);
 
         MatchTeam winningTeam = this.getWinningTeam();
         boolean party = this.teamA.getMatchPlayers().size() > 1 || this.teamB.getMatchPlayers().size() > 1;
