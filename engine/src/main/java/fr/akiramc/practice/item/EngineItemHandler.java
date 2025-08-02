@@ -1,5 +1,8 @@
 package fr.akiramc.practice.item;
 
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.event.EventManager;
+import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.list.*;
 import fr.akiramc.practice.item.list.party.*;
@@ -29,6 +32,9 @@ public class EngineItemHandler implements ItemHandler {
         PluginManager pluginManager = practiceEngine.getServer().getPluginManager();
         pluginManager.registerEvents(new ItemListener(practiceEngine, this), practiceEngine);
 
+        EventManager eventManager = PacketEvents.getAPI().getEventManager();
+        eventManager.registerListener(new ItemListener(practiceEngine, this), PacketListenerPriority.NORMAL);
+
         this.registerItems();
     }
 
@@ -37,6 +43,7 @@ public class EngineItemHandler implements ItemHandler {
                 new KitEditorPracticeItem(practiceEngine),
                 new CreatePartyPracticeItem(practiceEngine),
                 new NavigationPracticeItem(practiceEngine),
+                new CosmeticsPracticeItem(practiceEngine),
                 new LeaderboardsPracticeItem(practiceEngine),
                 new SettingsPracticeItem(practiceEngine),
                 new QueuePracticeItem(practiceEngine),
@@ -66,6 +73,15 @@ public class EngineItemHandler implements ItemHandler {
     @Override
     public Collection<PracticeItem> getItems() {
         return Collections.unmodifiableCollection(items);
+    }
+
+    @Override
+    public <T extends PracticeItem> T getItem(Class<T> itemClass) {
+        return items.stream()
+                .filter(itemClass::isInstance)
+                .map(itemClass::cast)
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
