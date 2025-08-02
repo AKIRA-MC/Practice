@@ -44,7 +44,7 @@ public class NavigationPracticeItem implements PracticeItem {
 
     @Override
     public int getSlot(PracticeProfile profile, Player player) {
-        return 4;
+        return 22;
     }
 
     @Override
