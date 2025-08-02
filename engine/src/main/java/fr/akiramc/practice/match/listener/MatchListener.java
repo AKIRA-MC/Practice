@@ -20,6 +20,7 @@ import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.offline.OfflinePlayerData;
+import fr.akiramc.practice.match.task.MatchGlassTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.replay.action.ReplayAction;
@@ -201,6 +202,11 @@ public class MatchListener implements PacketListener, Listener {
         }
     }
 
+    @EventHandler
+    public void onGlassExplode(BlockExplodeEvent event) {
+        event.blockList().removeIf(block1 -> block1.hasMetadata(MatchGlassTask.NO_BREAK_METADATA));
+    }
+
     @Override
     public void onPacketReceive(PacketReceiveEvent event) {
         if (event.getPacketType() == PacketType.Play.Client.ANIMATION) {
@@ -330,9 +336,21 @@ public class MatchListener implements PacketListener, Listener {
             ArenaPosition position = practiceProfile.getMatch().getPosition();
             MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
 
-            if (to.getBlockY() < position.getCenter().getBlockY()) {
+            if (to.getBlockY() < position.getCenter().getBlockY() - 3) {
                 matchPlayer.handleDeath(player, player.getKiller());
             }
+        }
+    }
+
+
+    @EventHandler
+    public void onGlassBreak(BlockBreakEvent event) {
+        Player player = event.getPlayer();
+        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
+
+        Block block = event.getBlock();
+        if (block.hasMetadata(MatchGlassTask.NO_BREAK_METADATA)) {
+            event.setCancelled(true);
         }
     }
 
