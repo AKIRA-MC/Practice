@@ -44,6 +44,11 @@ public class RematchItem implements PracticeItem {
     }
 
     @Override
+    public boolean hasGlow() {
+        return true;
+    }
+
+    @Override
     public void onClick(PracticeProfile profile, Player player) {
         ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
         ProfileSettings profileSettings = profileData.getSettings();
