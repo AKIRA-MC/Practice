@@ -176,6 +176,7 @@ public class LeaderboardsMenu extends Menu {
                 profile.setLeaderboardKit(kit);
                 profile.showLeaderboard();
                 player.teleport(practiceEngine.getLeaderboardHandler().getTeleportLeaderboardsLocation());
+                player.closeInventory();
                 return;
             }
 
