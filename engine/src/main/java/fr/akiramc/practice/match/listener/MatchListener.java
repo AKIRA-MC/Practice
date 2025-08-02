@@ -5,11 +5,9 @@ import com.github.retrooper.packetevents.event.PacketReceiveEvent;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.util.Vector3d;
 import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
@@ -244,14 +242,6 @@ public class MatchListener implements PacketListener, Listener {
             Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
             BlockFace blockFace = wrapper.getFace() == com.github.retrooper.packetevents.protocol.world.BlockFace.OTHER ? BlockFace.SELF :
                     BlockFace.valueOf(wrapper.getFace().name());
-            if (practiceProfile.getClientSideBlocks().contains(location)) {
-                event.setCancelled(true);
-
-                Block placedBlock = location.getBlock().getRelative(blockFace);
-                player.sendBlockChange(placedBlock.getLocation(), placedBlock.getType(), placedBlock.getData());
-                return;
-            }
-
             World world = location.getWorld();
             if (!world.isChunkLoaded(location.getBlockX() >> 4, location.getBlockZ() >> 4)) {
                 return;
@@ -262,24 +252,6 @@ public class MatchListener implements PacketListener, Listener {
             if (match != null && match.getArena().getMaxHeight() != 0 && player.getItemInHand().getType().isSolid()) {
                 match.getPosition().getHighestY(new Location(actualLocation.getWorld(), actualLocation.getBlockX(), 100,
                         actualLocation.getBlockZ()));
-            }
-        }
-
-        if (event.getPacketType() == PacketType.Play.Client.PLAYER_DIGGING) {
-            WrapperPlayClientPlayerDigging wrapper = new WrapperPlayClientPlayerDigging(event);
-            Player player = event.getPlayer();
-            PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-            if (practiceProfile == null) {
-                return;
-            }
-
-            if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING) {
-                Vector3i blockPosition = wrapper.getBlockPosition();
-                Location location = new Location(player.getWorld(), blockPosition.getX(), blockPosition.getY(), blockPosition.getZ());
-                if (practiceProfile.getClientSideBlocks().contains(location)) {
-                    event.setCancelled(true);
-                    player.sendBlockChange(location, Material.STAINED_GLASS, (byte) 3);
-                }
             }
         }
     }

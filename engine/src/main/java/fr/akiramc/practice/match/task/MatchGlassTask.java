@@ -10,35 +10,79 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.util.Vector;
 
-public class MatchGlassTask extends BukkitRunnable {
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+
+public class MatchGlassTask implements Runnable {
+    public static final String NO_BREAK_METADATA = "no-break-glass";
+
     private final PracticeEngine practiceEngine;
     private final EngineMatchHandler matchHandler;
+
+    private final ConcurrentHashMap<Match, Map<Location, BlockData>> originalBlocks = new ConcurrentHashMap<>();
+
+    private static final int RENDER_DISTANCE = 4;
 
     public MatchGlassTask(PracticeEngine practiceEngine, EngineMatchHandler matchHandler) {
         this.practiceEngine = practiceEngine;
         this.matchHandler = matchHandler;
 
-        this.runTaskTimer(practiceEngine, 0L, 1L);
+        practiceEngine.getExecutorService().scheduleAtFixedRate(this, 0, 300, TimeUnit.MILLISECONDS);
     }
 
     @Override
     public void run() {
+        List<BlockChange> blockChanges = new ArrayList<>();
+        List<PlayerTeleport> playerTeleports = new ArrayList<>();
+
         for (Match match : matchHandler.getMatches()) {
             if (!match.getArena().isGlassBorders() || !match.isStarted()) {
                 continue;
             }
 
-            practiceEngine.getExecutorService().execute(() -> this.handleMatchGlass(match));
+            processMatch(match, blockChanges, playerTeleports);
+        }
+
+        if (!blockChanges.isEmpty() || !playerTeleports.isEmpty()) {
+            Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                for (PlayerTeleport tp : playerTeleports) {
+                    if (tp.player.isOnline()) {
+                        tp.player.teleport(tp.location);
+                    }
+                }
+
+                // Appliquer les changements de blocs
+                for (BlockChange change : blockChanges) {
+                    try {
+                        Block block = change.location.getBlock();
+                        if (change.isPlaceGlass) {
+                            block.setType(Material.STAINED_GLASS);
+                            block.setData((byte) 3);
+                            block.setMetadata(NO_BREAK_METADATA, new FixedMetadataValue(practiceEngine, true));
+                        } else {
+                            block.setType(change.originalData.material);
+                            block.setData(change.originalData.data);
+                            block.removeMetadata(NO_BREAK_METADATA, practiceEngine);
+                        }
+                    } catch (Exception _) {
+                    }
+                }
+            });
         }
     }
 
-    private void handleMatchGlass(Match match) {
+    private void processMatch(Match match, List<BlockChange> blockChanges, List<PlayerTeleport> playerTeleports) {
+        originalBlocks.putIfAbsent(match, new ConcurrentHashMap<>());
+        Map<Location, BlockData> matchOriginalBlocks = originalBlocks.get(match);
+
+        Set<Location> alivePlayers = new HashSet<>();
         for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
             Player player = matchPlayer.getPlayer();
-            if (player == null) {
+            if (player == null || matchPlayer.isDead()) {
                 continue;
             }
 
@@ -47,34 +91,82 @@ public class MatchGlassTask extends BukkitRunnable {
                 continue;
             }
 
-            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(player.getLocation())
-                    || profile.getClientSideBlocks().contains(player.getLocation().getBlock().getLocation())) {
-                Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(player.getLocation().toVector()).normalize();
-                if (!matchPlayer.isDead()) {
-                    Location toTeleport = player.getLocation().add(vector).add(0, 0.2, 0);
-                    Bukkit.getScheduler().runTask(practiceEngine, () -> player.teleport(toTeleport));
+            Location playerLoc = player.getLocation();
+            if (match.getArena().isGlassBorders() && !match.getPosition().getCuboid().isInside(playerLoc)) {
+                Vector vector = match.getPosition().getCuboid().getCenter().toVector().subtract(playerLoc.toVector()).normalize().multiply(2);
+
+                Location toTeleport = playerLoc.add(vector).add(0, 0.2, 0);
+                playerTeleports.add(new PlayerTeleport(player, toTeleport));
+            }
+
+            alivePlayers.add(player.getLocation());
+        }
+
+        for (Location wall : match.getPosition().getWalls()) {
+            boolean shouldHaveGlass = false;
+
+            for (Location playerLoc : alivePlayers) {
+                if (wall.getWorld().equals(playerLoc.getWorld()) &&
+                        isWithinSquareDistance(playerLoc, wall)) {
+                    shouldHaveGlass = true;
+                    break;
                 }
             }
 
-            for (Location wall : match.getPosition().getWalls()) {
+            boolean currentlyHasGlass = matchOriginalBlocks.containsKey(wall);
+
+            if (shouldHaveGlass && !currentlyHasGlass) {
                 Block block = wall.getBlock();
-                if (block.getType().isSolid()) {
-                    continue;
+                if (!block.getType().isSolid()) {
+                    BlockData originalData = new BlockData(block.getType(), block.getData());
+                    matchOriginalBlocks.put(wall, originalData);
+                    blockChanges.add(new BlockChange(wall, true, originalData));
                 }
 
-                try {
-                    if (wall.getWorld().equals(player.getWorld()) && wall.distance(player.getLocation()) <= 7) {
-                        if (!profile.getClientSideBlocks().contains(wall)) {
-                            profile.getClientSideBlocks().add(wall);
-                            player.sendBlockChange(wall, Material.STAINED_GLASS.getId(), (byte) 3);
-                        }
-                    } else if (profile.getClientSideBlocks().contains(wall)) {
-                        profile.getClientSideBlocks().remove(wall);
-                        player.sendBlockChange(wall, block.getTypeId(), block.getData());
-                    }
-                } catch (Exception ignored) {
+            } else if (!shouldHaveGlass && currentlyHasGlass) {
+                BlockData originalData = matchOriginalBlocks.remove(wall);
+                if (originalData != null) {
+                    blockChanges.add(new BlockChange(wall, false, originalData));
                 }
             }
+        }
+    }
+
+    private boolean isWithinSquareDistance(Location loc1, Location loc2) {
+        return Math.abs(loc1.getBlockX() - loc2.getBlockX()) <= MatchGlassTask.RENDER_DISTANCE &&
+                Math.abs(loc1.getBlockZ() - loc2.getBlockZ()) <= MatchGlassTask.RENDER_DISTANCE &&
+                Math.abs(loc1.getBlockY() - loc2.getBlockY()) <= MatchGlassTask.RENDER_DISTANCE;
+    }
+
+    private static class BlockChange {
+        public final Location location;
+        public final boolean isPlaceGlass;
+        public final BlockData originalData;
+
+        public BlockChange(Location location, boolean isPlaceGlass, BlockData originalData) {
+            this.location = location;
+            this.isPlaceGlass = isPlaceGlass;
+            this.originalData = originalData;
+        }
+    }
+
+    private static class PlayerTeleport {
+        public final Player player;
+        public final Location location;
+
+        public PlayerTeleport(Player player, Location location) {
+            this.player = player;
+            this.location = location;
+        }
+    }
+
+    private static class BlockData {
+        public final Material material;
+        public final byte data;
+
+        public BlockData(Material material, byte data) {
+            this.material = material;
+            this.data = data;
         }
     }
 }
