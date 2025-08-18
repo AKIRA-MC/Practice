@@ -196,7 +196,9 @@ public class MatchDataListener implements Listener {
 
             match.getInteractionData().getDroppedItems().add(event.getItemDrop());
         } else {
-            event.setCancelled(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -422,7 +424,9 @@ public class MatchDataListener implements Listener {
 
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
         } else {
-            event.setCancelled(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -462,7 +466,9 @@ public class MatchDataListener implements Listener {
                 block.setType(Material.AIR);
             }
         } else {
-            event.setCancelled(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -496,12 +502,15 @@ public class MatchDataListener implements Listener {
 
     @EventHandler
     public void onFromTo(BlockFromToEvent event) {
+        if (practiceEngine.getServerHandler().getSpawnLocation().distance(event.getBlock().getLocation()) <= 500) {
+            event.setCancelled(true);
+            return;
+        }
+
         EngineMatch match = matchHandler.getMatch(event.getBlock().getLocation());
         if (match != null) {
             match.getInteractionData().getPlacedBlocks().add(event.getBlock().getLocation());
             match.getInteractionData().getPlacedBlocks().add(event.getToBlock().getLocation());
-        } else {
-            event.setCancelled(true);
         }
     }
 
@@ -521,7 +530,9 @@ public class MatchDataListener implements Listener {
 
             match.getInteractionData().getPlacedBlocks().add(block.getLocation());
         } else {
-            event.setCancelled(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -540,7 +551,9 @@ public class MatchDataListener implements Listener {
 
             match.getInteractionData().getPlacedBlocks().add(block.getLocation());
         } else {
-            event.setCancelled(true);
+            if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+                event.setCancelled(true);
+            }
         }
     }
 

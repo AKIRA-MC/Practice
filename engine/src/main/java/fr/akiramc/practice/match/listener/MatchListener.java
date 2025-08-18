@@ -729,6 +729,11 @@ public class MatchListener implements PacketListener, Listener {
             event.setCancelled(true);
             return;
         }
+
+        Location realLocation = new Location(chunk.getWorld(), chunk.getX() * 16, 0, chunk.getZ() * 16);
+        if (realLocation.distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+            event.setCancelled(true);
+        }
     }
 
     @EventHandler
@@ -827,6 +832,7 @@ public class MatchListener implements PacketListener, Listener {
 
             Zombie zombie = (Zombie) player.getWorld().spawnEntity(player.getLocation(), EntityType.ZOMBIE);
             zombie.setBaby(false);
+            zombie.setAi(false);
             zombie.setCustomName("§4✗ §c" + player.getName());
             zombie.setCustomNameVisible(true);
             zombie.setCanPickupItems(false);
