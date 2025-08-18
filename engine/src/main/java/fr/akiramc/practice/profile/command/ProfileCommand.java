@@ -8,10 +8,12 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.menu.NameColorMenu;
+import fr.akiramc.practice.profile.menu.cosmetics.CosmeticsMenu;
 import fr.akiramc.practice.profile.menu.settings.GlobalSettingsMenu;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -133,6 +135,12 @@ public class ProfileCommand {
 
         profile.teleportToSpawn();
         player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+    }
+
+    @Command(names = {"cosmetics", "pets", "mounts", "killeffects"})
+    public void cosmeticsCommand(Player player) {
+        EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player);
+        BukkitAPI.getMenuHandler().openMenu(player, new CosmeticsMenu(practiceEngine, practiceProfile.getSelectedCosmeticType()));
     }
 
     @Command(names = "statsreset", async = true)

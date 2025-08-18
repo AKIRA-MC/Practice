@@ -7,6 +7,7 @@ import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.nms.Title;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.ArenaPosition;
+import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.kit.menu.EditKitMenu;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.EngineMatchPlayer;
@@ -103,13 +104,15 @@ public class MatchTask extends BukkitRunnable {
             PracticeProfile teamAProfile = practiceEngine.getProfileHandler().getProfile(teamAId);
             PracticeProfile teamBProfile = practiceEngine.getProfileHandler().getProfile(teamBId);
 
+            Kit kit = match.isRandomKit() ? practiceEngine.getKitHandler().getKit("Random") : match.getKit();
+
             if (teamAProfile != null && teamBProfile != null && teamAData != null && teamBData != null) {
-                int teamAElo = teamAData.getStatistics(match.getKit()).getElo();
+                int teamAElo = teamAData.getStatistics(kit).getElo();
                 String firstFormat = teamAProfile.getNameColor() + teamAProfile.getName() + " §8(" + EloRank.getRank(teamAElo).getColor() + teamAElo + "§8)";
-                int teamBElo = teamBData.getStatistics(match.getKit()).getElo();
+                int teamBElo = teamBData.getStatistics(kit).getElo();
                 String secondFormat = teamBProfile.getNameColor() + teamBProfile.getName() + " §8(" + EloRank.getRank(teamBElo).getColor() + teamBElo + "§8)";
                 for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
-                    TextComponent textComponent = new TextComponent(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "pro_ranked_match", match.getKit().getName(), firstFormat, secondFormat));
+                    TextComponent textComponent = new TextComponent(CC.translate(CC.AKIRA_PREFIX, onlinePlayer, "pro_ranked_match", kit.getName(), firstFormat, secondFormat));
                     textComponent.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, "/spec " + match.getTeamA().getLeader().getName()));
                     onlinePlayer.spigot().sendMessage(textComponent);
                 }

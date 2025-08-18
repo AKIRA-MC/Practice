@@ -11,6 +11,7 @@ import fr.akiramc.practice.leaderboard.EngineLeaderboardHandler;
 import fr.akiramc.practice.match.EngineMatchHandler;
 import fr.akiramc.practice.party.EnginePartyHandler;
 import fr.akiramc.practice.profile.EngineProfileHandler;
+import fr.akiramc.practice.profile.cosmetics.entity.PetEntityRegistry;
 import fr.akiramc.practice.replay.ReplayHandler;
 import fr.akiramc.practice.season.EngineSeasonHandler;
 import fr.akiramc.practice.server.EngineServerHandler;
@@ -40,6 +41,9 @@ public class PracticeEngine extends JavaPlugin implements Practice.Implementatio
     @Override
     public void onEnable() {
         Practice.setImplementation(instance = this);
+        
+        // Register custom pet entities
+        PetEntityRegistry.registerEntities();
 
         this.executorService = MoreExecutors.listeningDecorator(new CombinedExecutor(BukkitEngine.getInstance().getClientAPI(), "Practice"));
         this.serverHandler = new EngineServerHandler(this);
