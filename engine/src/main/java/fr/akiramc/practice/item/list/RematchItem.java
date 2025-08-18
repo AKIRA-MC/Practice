@@ -69,8 +69,8 @@ public class RematchItem implements PracticeItem {
         if (!profile.getLastQueueKits().isEmpty()) {
             player.getInventory().setItem(this.getSlot(profile, player), null);
             for (Kit kit : profile.getLastQueueKits()) {
-                if (profile.getQueue(kit) != null) {
-                    continue;
+                if (profile.getQueue(kit) == null) {
+                    kit = practiceEngine.getKitHandler().getKit("Random");
                 }
 
                 profile.addQueue(new EngineProfileQueue(profile, (EngineKit) kit, profileSettings.isOnlyRanked()));

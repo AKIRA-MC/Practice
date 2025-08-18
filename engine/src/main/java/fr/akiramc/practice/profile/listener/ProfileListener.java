@@ -6,6 +6,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.DiggingAction;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerDigging;
+import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerVehicle;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.event.PlayerFreezeEvent;
 import fr.akiramc.bukkit.event.PlayerLanguageEvent;
@@ -39,11 +40,12 @@ import fr.akiramc.spigot.api.event.player.PlayerTrackerUpdateEvent;
 import fr.akiramc.spigot.knockback.Knockback;
 import lombok.RequiredArgsConstructor;
 import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
-import org.bukkit.Material;
-import org.bukkit.Sound;
+import net.minecraft.server.v1_8_R3.EntityLiving;
+import org.bukkit.*;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Zombie;
 import org.bukkit.event.EventHandler;
@@ -175,6 +177,135 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             } else if (wrapper.getAction() == DiggingAction.FINISHED_DIGGING || wrapper.getAction() == DiggingAction.CANCELLED_DIGGING) {
                 practiceProfile.setCancelClicksPerSecond(false);
             }
+        }
+
+        if (event.getPacketType() == PacketType.Play.Client.STEER_VEHICLE) {
+            Player player = event.getPlayer();
+            if (player == null) {
+                return;
+            }
+            EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+            if (practiceProfile == null) {
+                return;
+            }
+
+            WrapperPlayClientSteerVehicle wrapper = new WrapperPlayClientSteerVehicle(event);
+
+            boolean forward = wrapper.getForward() > 0;
+            boolean backward = wrapper.getForward() < 0;
+            boolean left = wrapper.getSideways() > 0;
+            boolean right = wrapper.getSideways() < 0;
+            boolean jump = wrapper.isJump();
+
+            if (practiceProfile.getSpawnedEntity() != null) {
+                Entity vehicleEntity = player.getVehicle();
+                if (vehicleEntity == null || !vehicleEntity.equals(practiceProfile.getSpawnedEntity())) {
+                    return;
+                }
+
+                if (forward || backward || left || right || jump) {
+                    LivingEntity pet = practiceProfile.getSpawnedEntity();
+                    if (!pet.isValid()) {
+                        return;
+                    }
+
+                    float yaw = player.getLocation().getYaw();
+                    float pitch = player.getLocation().getPitch();
+
+                    Bukkit.getScheduler().runTask(practiceEngine, () -> {
+                        EntityLiving entityLiving = ((CraftLivingEntity) pet).getHandle();
+                        entityLiving.yaw = yaw;
+                        entityLiving.pitch = pitch;
+
+                        double xVel = 0, zVel = 0;
+                        
+                        if (pet.isOnGround()) {
+                            // Vitesse normale au sol
+                            double speed = 0.6;
+                            
+                            if (forward) {
+                                xVel -= Math.sin(Math.toRadians(yaw)) * speed;
+                                zVel += Math.cos(Math.toRadians(yaw)) * speed;
+                            }
+                            if (backward) {
+                                xVel += Math.sin(Math.toRadians(yaw)) * speed * 0.5; // Plus lent en arrière
+                                zVel -= Math.cos(Math.toRadians(yaw)) * speed * 0.5;
+                            }
+                            if (left) {
+                                xVel -= Math.sin(Math.toRadians(yaw - 90)) * speed * 0.7;
+                                zVel += Math.cos(Math.toRadians(yaw - 90)) * speed * 0.7;
+                            }
+                            if (right) {
+                                xVel -= Math.sin(Math.toRadians(yaw + 90)) * speed * 0.7;
+                                zVel += Math.cos(Math.toRadians(yaw + 90)) * speed * 0.7;
+                            }
+
+                            pet.setVelocity(pet.getVelocity().setX(xVel).setZ(zVel));
+
+                            // Gérer le saut
+                            if (jump) {
+                                pet.setVelocity(pet.getVelocity().setY(0.7));
+                            }
+                        } else {
+                            // En l'air - contrôle réduit mais existant (comme vanilla)
+                            Vector currentVel = pet.getVelocity();
+                            double airControl = 0.05; // Facteur de contrôle en l'air (vanilla-like)
+                            
+                            if (forward) {
+                                xVel = currentVel.getX() - Math.sin(Math.toRadians(yaw)) * airControl;
+                                zVel = currentVel.getZ() + Math.cos(Math.toRadians(yaw)) * airControl;
+                            } else if (backward) {
+                                xVel = currentVel.getX() + Math.sin(Math.toRadians(yaw)) * airControl * 0.5;
+                                zVel = currentVel.getZ() - Math.cos(Math.toRadians(yaw)) * airControl * 0.5;
+                            } else {
+                                xVel = currentVel.getX();
+                                zVel = currentVel.getZ();
+                            }
+                            
+                            // Contrôle latéral en l'air (plus faible)
+                            if (left) {
+                                xVel -= Math.sin(Math.toRadians(yaw - 90)) * airControl * 0.3;
+                                zVel += Math.cos(Math.toRadians(yaw - 90)) * airControl * 0.3;
+                            }
+                            if (right) {
+                                xVel -= Math.sin(Math.toRadians(yaw + 90)) * airControl * 0.3;
+                                zVel += Math.cos(Math.toRadians(yaw + 90)) * airControl * 0.3;
+                            }
+                            
+                            // Appliquer la friction de l'air (vanilla)
+                            xVel *= 0.98;
+                            zVel *= 0.98;
+                            
+                            pet.setVelocity(new Vector(xVel, currentVel.getY(), zVel));
+                        }
+                    });
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onPetInteract(PlayerInteractEntityEvent event) {
+        Player player = event.getPlayer();
+        Entity entity = event.getRightClicked();
+
+        // Check if the entity is a pet
+        if (!entity.hasMetadata("PRACTICE_PET")) {
+            return;
+        }
+
+        event.setCancelled(true);
+        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+        if (profile == null || profile.getSpawnedEntity() == null) {
+            return;
+        }
+
+        if (!entity.equals(profile.getSpawnedEntity())) {
+            return;
+        }
+
+        if (profile.getSpawnedPet() != null && profile.getSpawnedPet().isRideable()) {
+            entity.setPassenger(player);
         }
     }
 
@@ -360,7 +491,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
         event.setQuitMessage(null);
 
-        PracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
+        EnginePracticeProfile practiceProfile = profileHandler.getProfile(player.getUniqueId());
         practiceProfile.clearQueues();
         if (practiceProfile.getParty() != null) {
             Party party = practiceProfile.getParty();
@@ -371,6 +502,10 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                 party.removePlayer(partyMember);
                 party.sendTranslatedMessage(CC.AKIRA_PREFIX, "party_player_left", "§c{0} §fa quitté la party.", player.getName());
             }
+        }
+
+        if (practiceProfile.getSpawnedEntity() != null) {
+            practiceProfile.getSpawnedEntity().remove();
         }
 
         for (PracticeProfile onlineProfile : profileHandler.getOnlineProfiles()) {
@@ -386,6 +521,26 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         profileHandler.getOnlineProfilesData().remove(player.getUniqueId());
         profileHandler.getProfilesById().remove(player.getEntityId());
         profileHandler.getProfiles().remove(player.getUniqueId());
+    }
+
+    @EventHandler
+    public void onPetDamage(EntityDamageEvent event) {
+        if (event.getEntity().hasMetadata("PRACTICE_PET")) {
+            event.setCancelled(true);
+        }
+    }
+
+    @EventHandler
+    public void onInteract(PlayerInteractAtEntityEvent event) {
+        Player player = event.getPlayer();
+        if (event.getRightClicked().hasMetadata("PRACTICE_PET")) {
+            event.setCancelled(true);
+
+            EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
+            if (profile.getSpawnedEntity() == event.getRightClicked() && profile.getSpawnedPet() != null && profile.getSpawnedPet().isRideable()) {
+                event.getRightClicked().setPassenger(player);
+            }
+        }
     }
 
     @EventHandler
@@ -456,15 +611,6 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
     }
 
     @EventHandler
-    public void onPlace(BlockPlaceEvent event) {
-        Player player = event.getPlayer();
-        EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
-        if (profile == null || !profile.isPlaying()) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
     public void onBreak(BlockBreakEvent event) {
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
@@ -487,6 +633,16 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
                     profile.setLastFlightEnabled(System.currentTimeMillis());
                     player.setAllowFlight(true);
                 }
+            }
+        }
+
+        Location oldLocation = event.getFrom();
+        Location newLocation = event.getTo();
+
+        if (profile != null && oldLocation.distance(practiceEngine.getServerHandler().getSpawnLocation()) < 500
+                && newLocation.distance(practiceEngine.getServerHandler().getSpawnLocation()) >= 500) {
+            if (profile.isInLobby()) {
+                profile.teleportToSpawn();
             }
         }
     }
