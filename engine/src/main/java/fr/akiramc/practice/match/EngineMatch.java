@@ -18,6 +18,8 @@ import fr.akiramc.practice.match.task.ReplayTask;
 import fr.akiramc.practice.profile.EnginePracticeProfile;
 import fr.akiramc.practice.profile.EngineProfileHandler;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.cosmetics.KillEffect;
+import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.replay.MatchReplay;
@@ -111,6 +113,12 @@ public class EngineMatch implements Match, DataSerializable {
     public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
                        EngineArenaPosition position, boolean ranked, boolean isFFA) {
         this(practiceEngine, kit, arena, position, ranked, isFFA, 1, false);
+    }
+
+    public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena,
+                       EngineArenaPosition position, boolean ranked, boolean isFFA, boolean randomKit) {
+        this(practiceEngine, kit, arena, position, ranked, isFFA, 1, false);
+        this.randomKit = randomKit;
     }
 
     public EngineMatch(PracticeEngine practiceEngine, EngineKit kit, EngineArena arena, EngineArenaPosition position,
@@ -266,6 +274,8 @@ public class EngineMatch implements Match, DataSerializable {
                     player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "match_engine_match_ffa_started",
                             "Le match FFA sur l'arène §e{0}§f a débuté.", arenaName));
                 } else {
+                    EngineKit kit = this.randomKit ? practiceEngine.getKitHandler().getKit("Random") : this.kit;
+
                     // Use proper translation for duel messages
                     MatchTeam opposingTeam = team.equals(teamA) ? teamB : teamA;
                     MatchPlayer opposingLeader = opposingTeam.getLeader();
@@ -363,7 +373,11 @@ public class EngineMatch implements Match, DataSerializable {
                 practiceProfile.setMatch(null);
 
                 if (!matchPlayer.isDead()) {
-                    //addSpectator(practiceProfile, true);
+                    EngineProfileData matchProfileData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(practiceProfile.getUniqueId());
+
+                    if (matchProfileData != null && matchProfileData.getKillEffect() == KillEffect.SPECTATOR) {
+                        addSpectator(practiceProfile, true);
+                    }
                 } else {
                     //practiceProfile.refreshLobbyVisibility();
                 }
@@ -414,6 +428,7 @@ public class EngineMatch implements Match, DataSerializable {
             }
         }
 
+        EngineKit kit = this.randomKit ? practiceEngine.getKitHandler().getKit("Random") : this.kit;
         practiceEngine.getExecutorService().execute(() -> {
             EngineProfileHandler profileHandler = practiceEngine.getProfileHandler();
 
@@ -775,6 +790,7 @@ public class EngineMatch implements Match, DataSerializable {
             player.setAllowFlight(true);
             player.setFlying(true);
             player.setWalkSpeed(0.2F);
+            player.closeInventory();
 
             if (!noAction) {
                 boolean teleported = false;
@@ -862,6 +878,8 @@ public class EngineMatch implements Match, DataSerializable {
         if (teamAProfileData == null || teamBProfileData == null) {
             return false;
         }
+
+        EngineKit kit = this.randomKit ? practiceEngine.getKitHandler().getKit("Random") : this.kit;
 
         PracticeStatisticData teamAStats = teamAProfileData.getStatistics(kit);
         PracticeStatisticData teamBStats = teamBProfileData.getStatistics(kit);

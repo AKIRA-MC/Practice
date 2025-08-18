@@ -134,8 +134,8 @@ public class EngineMatchHandler implements MatchHandler {
                 CC.translateOrDefault(player, "match_overview_info_header", "§6┃ §f§lInformations"),
                 CC.translateOrDefault(player, "match_overview_info_date", " §6▪ §fDate: §e{0}", TimeUtil.formatDate(match.getStartTime())),
                 CC.translateOrDefault(player, "match_overview_info_kit", " §6▪ §fKit: §e{0}", match.getKit().getName()),
-                CC.translateOrDefault(player, "match_overview_info_arena", " §6▪ §fArène: §e{0}", 
-                    (match.getArena() == null ? CC.translateOrDefault(player, "match_overview_unknown_arena", "§cUnknown") : match.getArena().getFormattedName())),
+                CC.translateOrDefault(player, "match_overview_info_arena", " §6▪ §fArène: §e{0}",
+                        (match.getArena() == null ? CC.translateOrDefault(player, "match_overview_unknown_arena", "§cUnknown") : match.getArena().getFormattedName())),
                 CC.translateOrDefault(player, "match_overview_info_duration", " §6▪ §fDurée: §e{0}", TimeUtil.niceTimeOM(match.getDuration())),
                 CC.translateOrDefault(player, "match_overview_info_season", " §e▪ §fSaison: §e{0}", season.getName()),
                 " ",
@@ -144,24 +144,24 @@ public class EngineMatchHandler implements MatchHandler {
         // Winners display with Elo changes if ranked
         match.getWinningTeam().getMatchPlayers().forEach(matchPlayer -> {
             if (match.isRanked()) {
-                lore.add(CC.translateOrDefault(player, "match_overview_winner_player_ranked", 
+                lore.add(CC.translateOrDefault(player, "match_overview_winner_player_ranked",
                         " §a▪ §f{0} §a(+{1})", matchPlayer.getName() == null ? "null" : matchPlayer.getName(), String.valueOf(match.getEloChanges())));
             } else {
-                lore.add(CC.translateOrDefault(player, "match_overview_winner_player", 
+                lore.add(CC.translateOrDefault(player, "match_overview_winner_player",
                         " §a▪ §f{0}", matchPlayer.getName() == null ? "null" : matchPlayer.getName()));
             }
         });
 
         lore.add(" ");
         lore.add(CC.translateOrDefault(player, "match_overview_loser_header", "§4┃ §c§lPerdant:"));
-        
+
         // Losers display with Elo changes if ranked
         match.getLosingTeam().getMatchPlayers().forEach(matchPlayer -> {
             if (match.isRanked()) {
-                lore.add(CC.translateOrDefault(player, "match_overview_loser_player_ranked", 
+                lore.add(CC.translateOrDefault(player, "match_overview_loser_player_ranked",
                         " §c▪ §f{0} §c(-{1})", matchPlayer.getName() == null ? "null" : matchPlayer.getName(), String.valueOf(match.getEloChanges())));
             } else {
-                lore.add(CC.translateOrDefault(player, "match_overview_loser_player", 
+                lore.add(CC.translateOrDefault(player, "match_overview_loser_player",
                         " §c▪ §f{0}", matchPlayer.getName() == null ? "null" : matchPlayer.getName()));
             }
         });
@@ -261,9 +261,15 @@ public class EngineMatchHandler implements MatchHandler {
         EngineKit kit = (EngineKit) queueA.getKit();
         Player playerA = profileA.getPlayer();
         Player playerB = profileB.getPlayer();
+        boolean randomKit = false;
 
         if (playerB == null || playerA == null) {
             return false;
+        }
+
+        if (kit.getName().equals("Random")) {
+            kit = practiceEngine.getSeasonHandler().getRandomKit();
+            randomKit = true;
         }
 
         EngineArena arena = practiceEngine.getArenaHandler().getRandomArena(kit);
@@ -282,7 +288,7 @@ public class EngineMatchHandler implements MatchHandler {
         profileA.removeQueue(queueA);
         profileB.removeQueue(queueB);
 
-        EngineMatch match = new EngineMatch(practiceEngine, kit, arena, position, queueA.isRanked(), false);
+        EngineMatch match = new EngineMatch(practiceEngine, kit, arena, position, queueA.isRanked(), false, randomKit);
 
         EngineMatchTeam teamA = new EngineMatchTeam(practiceEngine, match, profileA.getDisplayName());
         teamA.addMatchPlayer(new EngineMatchPlayer(practiceEngine, match, teamA, profileA.getName(), profileA.getUniqueId()));

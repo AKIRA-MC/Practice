@@ -50,7 +50,7 @@ public interface AbstractKitMenu {
             }
 
             if (abstractKitMenu.isShowKitPlayers()) {
-                List<String> format = Arrays.stream(formatLine(CC.translate(player, "kits.description." + kit.getName().toLowerCase()), 30, 30, 0)
+                List<String> format = Arrays.stream(formatLine(CC.translate(player, "kits_description_" + kit.getName(false).toLowerCase()), 25, 25, 0)
                         .split("\n")).toList();
                 for (String s : format) {
                     lore.add("§7" + s);
@@ -69,7 +69,7 @@ public interface AbstractKitMenu {
             }
 
             ItemStack iconStack = kit.getIconStack(player);
-            String nameBoosted = practiceEngine.getKitHandler().getBoostedKit() == kit ? " §3§lXP 2X" : "";
+            String nameBoosted = practiceEngine.getKitHandler().getBoostedKit() == kit ? " §e§l2X §e✯" : "";
             ItemBuilder itemBuilder = new ItemBuilder(iconStack).setAmount(abstractKitMenu.isShowKitPlayers() ? playingSize + queueingSize : 1)
                     .setName(CC.translateOrDefault(player, "kit_button_name", "§6§l{0}", kit.getName()) + nameBoosted).setLore(lore);
 
