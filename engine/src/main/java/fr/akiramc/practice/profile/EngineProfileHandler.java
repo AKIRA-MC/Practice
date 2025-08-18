@@ -15,6 +15,7 @@ import fr.akiramc.practice.profile.elo.EloRanking;
 import fr.akiramc.practice.profile.elo.function.list.GlobalEloFunction;
 import fr.akiramc.practice.profile.elo.function.list.KitEloFunction;
 import fr.akiramc.practice.profile.listener.ProfileListener;
+import fr.akiramc.practice.profile.task.CosmeticsTask;
 import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.hazelcast.HazelcastHandler;
 import fr.akiramc.shared.profile.practice.WrapperProfileData;
@@ -66,6 +67,8 @@ public class EngineProfileHandler implements ProfileHandler {
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerCommands(new ProfileCommand(practiceEngine));
+
+        new CosmeticsTask(practiceEngine);
     }
 
     @Override

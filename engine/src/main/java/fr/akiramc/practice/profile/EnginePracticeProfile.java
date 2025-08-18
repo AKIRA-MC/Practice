@@ -15,7 +15,9 @@ import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.party.Party;
+import fr.akiramc.practice.profile.cosmetics.Pet;
 import fr.akiramc.practice.profile.data.ProfileData;
+import fr.akiramc.practice.profile.menu.cosmetics.CosmeticType;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
@@ -28,10 +30,7 @@ import lombok.Setter;
 import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Firework;
-import org.bukkit.entity.Item;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.*;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -68,9 +67,6 @@ public class EnginePracticeProfile implements PracticeProfile {
     private ItemStack[] latestArmor = new ItemStack[4];
     private ItemStack latestItem = new ItemStack(Material.AIR);
 
-    private boolean souping = false;
-    private long lastSoupTime = -1L;
-
     private SharedColor nameColor = SharedColor.GRAY;
     private long suffocatingTicks = 0;
     private long lastSuffocatingTime = 0;
@@ -81,14 +77,15 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     private UUID latestDefeatedPlayer = null;
 
+    private Pet spawnedPet = null;
+    private LivingEntity spawnedEntity = null;
+
+    private CosmeticType selectedCosmeticType = CosmeticType.KILL_EFFECTS;
+
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
         this.uniqueId = uniqueId;
         this.name = name;
-    }
-
-    public boolean isSouping() {
-        return System.currentTimeMillis() - lastSoupTime <= 500 && souping;
     }
 
     @Override

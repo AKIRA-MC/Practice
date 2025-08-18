@@ -6,8 +6,12 @@ import com.hazelcast.nio.serialization.DataSerializable;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.Kit;
+import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.match.Match;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.cosmetics.BlockTrail;
+import fr.akiramc.practice.profile.cosmetics.KillEffect;
+import fr.akiramc.practice.profile.cosmetics.Pet;
 import fr.akiramc.practice.profile.data.settings.EngineProfileSettings;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -41,6 +45,15 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     private final List<Long> statsResets = new ArrayList<>();
 
     private int statsResetTokens = 0;
+
+    private final List<KillEffect> unlockedKillEffects = new ArrayList<>();
+    private KillEffect killEffect = null;
+
+    private final List<Pet> unlockedPets = new ArrayList<>();
+    private Pet pet = null;
+
+    private final List<BlockTrail> unlockedBlockTrails = new ArrayList<>();
+    private BlockTrail blockTrail = null;
 
     // hazelcast deserialization, do not remove / do not use (unless if the readData method is called with
     // proper data)
@@ -177,6 +190,9 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     @Override
     public void onWin(Match match, int eloChanges) {
         Kit kit = match.getKit();
+        if (((EngineMatch) match).isRandomKit()) {
+            kit = practiceEngine.getKitHandler().getKit("Random");
+        }
 
         int oldElo = this.getElo(kit);
 
@@ -222,6 +238,9 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
     @Override
     public void onLose(Match match, int eloChanges) {
         Kit kit = match.getKit();
+        if (((EngineMatch) match).isRandomKit()) {
+            kit = practiceEngine.getKitHandler().getKit("Random");
+        }
 
         int oldElo = this.getElo(kit);
 
@@ -375,6 +394,41 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         }
 
         output.writeInt(statsResetTokens);
+
+        output.writeInt(unlockedKillEffects.size());
+        for (KillEffect killEffect : unlockedKillEffects) {
+            output.writeInt(killEffect.ordinal());
+        }
+
+        if (killEffect != null) {
+            output.writeInt(killEffect.ordinal());
+        } else {
+            output.writeInt(-1); // Indicate no kill effect selected
+        }
+
+        unlockedPets.removeIf(Objects::isNull);
+        output.writeInt(unlockedPets.size());
+        for (Pet pet : unlockedPets) {
+            output.writeInt(pet.ordinal());
+        }
+
+        if (pet != null) {
+            output.writeInt(pet.ordinal());
+        } else {
+            output.writeInt(-1); // Indicate no pet selected
+        }
+
+        unlockedBlockTrails.removeIf(Objects::isNull);
+        output.writeInt(unlockedBlockTrails.size());
+        for (BlockTrail blockTrail : unlockedBlockTrails) {
+            output.writeInt(blockTrail.ordinal());
+        }
+
+        if (blockTrail != null) {
+            output.writeInt(blockTrail.ordinal());
+        } else {
+            output.writeInt(-1); // Indicate no block trail selected
+        }
     }
 
     @Override
@@ -408,5 +462,47 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         }
 
         statsResetTokens = input.readInt();
+
+        int unlockedKillEffectsSize = input.readInt();
+        for (int i = 0; i < unlockedKillEffectsSize; i++) {
+            int ordinal = input.readInt();
+            KillEffect killEffect = KillEffect.values()[ordinal];
+            unlockedKillEffects.add(killEffect);
+        }
+
+        int selectedKillEffectOrdinal = input.readInt();
+        if (selectedKillEffectOrdinal >= 0 && selectedKillEffectOrdinal < KillEffect.values().length) {
+            killEffect = KillEffect.values()[selectedKillEffectOrdinal];
+        } else {
+            killEffect = null;
+        }
+
+        int unlockedPetsSize = input.readInt();
+        for (int i = 0; i < unlockedPetsSize; i++) {
+            int ordinal = input.readInt();
+            Pet pet = Pet.values()[ordinal];
+            unlockedPets.add(pet);
+        }
+
+        int selectedPetOrdinal = input.readInt();
+        if (selectedPetOrdinal >= 0 && selectedPetOrdinal < Pet.values().length) {
+            pet = Pet.values()[selectedPetOrdinal];
+        } else {
+            pet = null;
+        }
+
+        int unlockedBlockTrailsSize = input.readInt();
+        for (int i = 0; i < unlockedBlockTrailsSize; i++) {
+            int ordinal = input.readInt();
+            BlockTrail blockTrail = BlockTrail.values()[ordinal];
+            unlockedBlockTrails.add(blockTrail);
+        }
+
+        int selectedBlockTrailOrdinal = input.readInt();
+        if (selectedBlockTrailOrdinal >= 0 && selectedBlockTrailOrdinal < BlockTrail.values().length) {
+            blockTrail = BlockTrail.values()[selectedBlockTrailOrdinal];
+        } else {
+            blockTrail = null;
+        }
     }
 }
