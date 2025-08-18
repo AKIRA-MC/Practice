@@ -2,6 +2,7 @@ package fr.akiramc.practice.season;
 
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.practice.PracticeEngine;
+import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.season.command.types.SeasonType;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
@@ -56,8 +57,26 @@ public class EngineSeasonHandler implements SeasonHandler {
     public Collection<Kit> getRandomKits() {
         if (randomKits.isEmpty()) {
             List<String> randomKitsNames = List.of("Soup", "EHG", "Archer", "Diamond", "Classic", "SG", "Debuff", "Gapple", "Sumo", "Timolia", "BuildUHC", "BorderUHC");
-
+            for (String kitName : randomKitsNames) {
+                Kit kit = practiceEngine.getKitHandler().getKit(kitName);
+                if (kit != null) {
+                    randomKits.add(kit);
+                }
+            }
         }
-        return new ArrayList<>();
+        return Collections.unmodifiableCollection(randomKits);
+    }
+
+    @Override
+    public EngineKit getRandomKit() {
+        List<Kit> kits = new ArrayList<>(getRandomKits());
+
+        if (kits.isEmpty()) {
+            return null;
+        }
+
+        Random random = new Random();
+        int index = random.nextInt(kits.size());
+        return (EngineKit) kits.get(index);
     }
 }
