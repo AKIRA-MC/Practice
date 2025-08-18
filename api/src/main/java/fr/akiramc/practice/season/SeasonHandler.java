@@ -16,4 +16,6 @@ public interface SeasonHandler {
     List<Kit> getSeasonKit(PracticeSeason season);
 
     Collection<Kit> getRandomKits();
+
+    Kit getRandomKit();
 }

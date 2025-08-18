@@ -9,7 +9,7 @@ import java.util.Map;
 public interface Kit {
     String getName();
 
-    String getName(boolean reduced);
+    String getName(boolean replace);
 
     void setName(String name);
 
