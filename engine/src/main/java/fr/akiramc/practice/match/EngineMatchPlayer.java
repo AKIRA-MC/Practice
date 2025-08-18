@@ -8,6 +8,7 @@ import fr.akiramc.practice.item.list.RematchItem;
 import fr.akiramc.practice.match.kits.MatchKit;
 import fr.akiramc.practice.match.offline.EngineOfflinePlayerData;
 import fr.akiramc.practice.profile.PracticeProfile;
+import fr.akiramc.practice.profile.data.EngineProfileData;
 import fr.akiramc.practice.utils.Base64Inventory;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -244,7 +245,12 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
             player.setHealth(19.9);
             player.setHealth(20);
         }
-        deathLocation.getWorld().strikeLightningEffect(deathLocation);
+        if (killer != null) {
+            EngineProfileData killerProfile = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(killer.getUniqueId());
+            if (killerProfile != null && killerProfile.getKillEffect() != null && killerProfile.getKillEffect().getEffectConsumer() != null) {
+                killerProfile.getKillEffect().getEffectConsumer().accept(killer, deathLocation);
+            }
+        }
         deathHealth = 0;
 
         if (!match.isFinished()) {

@@ -1,16 +1,11 @@
 package fr.akiramc.practice.item.listeners;
 
 import com.github.retrooper.packetevents.event.PacketListener;
-import com.github.retrooper.packetevents.event.PacketReceiveEvent;
-import com.github.retrooper.packetevents.protocol.packettype.PacketType;
-import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPlayerBlockPlacement;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.item.EngineItemHandler;
 import fr.akiramc.practice.item.PracticeItem;
 import fr.akiramc.practice.profile.PracticeProfile;
-import io.github.retrooper.packetevents.util.SpigotConversionUtil;
 import lombok.RequiredArgsConstructor;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
@@ -20,8 +15,6 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Optional;
 
 @RequiredArgsConstructor
 public class ItemListener implements Listener, PacketListener {
@@ -43,51 +36,21 @@ public class ItemListener implements Listener, PacketListener {
             }
         }
 
-        handleClickOrInteraction(player, itemStack, event, null);
+        handleClickOrInteraction(player, itemStack, event);
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemStack = event.getItem();
-        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
-        if (itemStack == null || itemStack.getType() == Material.AIR) {
-            return;
-        }
-
-        handleClickOrInteraction(player, itemStack, event, null);
-    }
-
-    @Override
-    public void onPacketReceive(PacketReceiveEvent event) {
-        Player player = event.getPlayer();
-        if (player == null) {
-            return;
-        }
-
-        if (event.getPacketType() == PacketType.Play.Client.PLAYER_BLOCK_PLACEMENT) {
-            WrapperPlayClientPlayerBlockPlacement wrapper = new WrapperPlayClientPlayerBlockPlacement(event);
-            if (wrapper.getBlockPosition().getY() > 255) {
-                return;
-            }
-
-            Optional<com.github.retrooper.packetevents.protocol.item.ItemStack> itemStack = wrapper.getItemStack();
-            if (itemStack.isEmpty()) {
-                return;
-            }
-
-            ItemStack bukkitItemStack = SpigotConversionUtil.toBukkitItemStack(itemStack.get());
-            if (bukkitItemStack == null || bukkitItemStack.getType() == Material.AIR) {
-                return;
-            }
-
-            handleClickOrInteraction(player, bukkitItemStack, null, event);
+        if (event.getAction().name().contains("RIGHT")) {
+            handleClickOrInteraction(player, itemStack, event);
         }
     }
 
 
-    private void handleClickOrInteraction(Player player, ItemStack itemStack, Cancellable cancellable, PacketReceiveEvent receiveEvent) {
+    private void handleClickOrInteraction(Player player, ItemStack itemStack, Cancellable cancellable) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
         if (itemStack == null || itemStack.getType() == Material.AIR) {
@@ -99,18 +62,9 @@ public class ItemListener implements Listener, PacketListener {
             return;
         }
 
-        if (cancellable != null) {
-            cancellable.setCancelled(true);
-        }
-        if (receiveEvent != null) {
-            receiveEvent.setCancelled(true);
-        }
+        cancellable.setCancelled(true);
         if (itemHandler.isApplicable(item, profile)) {
-            if (receiveEvent != null) {
-                Bukkit.getScheduler().runTask(practiceEngine, () -> item.onClick(profile, player));
-            } else {
-                item.onClick(profile, player);
-            }
+            item.onClick(profile, player);
         }
     }
 }
