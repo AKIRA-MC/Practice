@@ -12,6 +12,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.data.settings.ProfileSettings;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
+import fr.akiramc.shared.profile.practice.PracticeSeason;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
@@ -69,7 +70,12 @@ public class RematchItem implements PracticeItem {
         if (!profile.getLastQueueKits().isEmpty()) {
             player.getInventory().setItem(this.getSlot(profile, player), null);
             for (Kit kit : profile.getLastQueueKits()) {
-                if (profile.getQueue(kit) == null) {
+                if (profile.getQueue(kit) != null) {
+                    continue;
+                }
+
+                PracticeSeason season = practiceEngine.getSeasonHandler().getCurrentSeason();
+                if (practiceEngine.getSeasonHandler().getCurrentSeasonKits().contains(kit)) {
                     kit = practiceEngine.getKitHandler().getKit("Random");
                 }
 
