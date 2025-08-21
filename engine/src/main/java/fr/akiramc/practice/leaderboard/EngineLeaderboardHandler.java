@@ -214,7 +214,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
 
         Hologram nonRenderedHologram = builder.getNonRenderedHologram();
         Hologram hologram = profile.getLeaderboardHologram();
-        if (hologram != null && hologram.getLines().size() == nonRenderedHologram.getLines().size()) {
+        if (hologram != null && hologram.getLines().size() == nonRenderedHologram.getLines().size() && !BukkitAPI.isLegacyVersion(player)) {
             int i = -1;
             for (Line<?> line : nonRenderedHologram.getLines()) {
                 i++;

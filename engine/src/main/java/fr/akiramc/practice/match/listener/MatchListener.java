@@ -340,6 +340,19 @@ public class MatchListener implements PacketListener, Listener {
                 matchPlayer.handleDeath(player, player.getKiller());
             }
         }
+
+        if (practiceProfile.getMatch() != null) {
+            Match match = practiceProfile.getMatch();
+            if (!match.isStarted() && match.getKit().isStartSit()) {
+                Location oldLocation = event.getFrom();
+                Location newLocation = event.getTo();
+                boolean newBlock = oldLocation.getBlockX() != newLocation.getBlockX() ||
+                        oldLocation.getBlockZ() != newLocation.getBlockZ();
+                if (newBlock) {
+                    event.setCancelled(true);
+                }
+            }
+        }
     }
 
 
@@ -897,7 +910,7 @@ public class MatchListener implements PacketListener, Listener {
             fullPlayerHealth -= event.getFinalDamage();
             if (fullPlayerHealth > 0 && match.getKit().isShowHealth()) {
                 shooter.sendMessage(CC.prefix("§c" + player.getName() + " §fest maintenant à §c" +
-                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth) + "❤§f.", CC.AKIRA_PREFIX));
+                        EngineMatch.HEALTH_FORMAT.format(fullPlayerHealth / 2.0) + "❤§f.", CC.AKIRA_PREFIX));
             }
         }
     }
