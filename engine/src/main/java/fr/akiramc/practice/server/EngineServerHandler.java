@@ -16,6 +16,7 @@ import fr.akiramc.practice.server.addons.lobby.PracticeInfoAddon;
 import fr.akiramc.practice.server.addons.lobby.ProfileInformationAddon;
 import fr.akiramc.practice.server.addons.match.*;
 import fr.akiramc.practice.server.command.WorldCommand;
+import fr.akiramc.practice.server.damager.LobbyDamager;
 import fr.akiramc.practice.server.generator.VoidGenerator;
 import fr.akiramc.practice.server.listeners.CancelListener;
 import fr.akiramc.practice.server.nametag.PracticeNametagAdapter;
@@ -66,6 +67,9 @@ public class EngineServerHandler implements ServerHandler {
         recipe.addIngredient(1, Material.BOWL);
         recipe.addIngredient(1, new MaterialData(Material.INK_SACK, (byte) 3));
         Bukkit.addRecipe(recipe);
+
+        LobbyDamager.init(this);
+        //new DamagerTask(practiceEngine);
 
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
