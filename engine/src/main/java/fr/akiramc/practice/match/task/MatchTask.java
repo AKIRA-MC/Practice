@@ -50,7 +50,7 @@ public class MatchTask extends BukkitRunnable {
             3, "§e➌",
             2, "§6➋",
             1, "§c➊",
-            0, "§a§l✔"
+            0, "§a§l"
     );
 
     private final PracticeEngine practiceEngine;
@@ -145,6 +145,8 @@ public class MatchTask extends BukkitRunnable {
 
         player.setKnockback(knockback);
         player.setWalkSpeed(0.2F);
+        player.setFireTicks(0);
+        player.setFallDistance(0);
 
         if (match.isRanked()) {
             profile.getLastQueueKits().addAll(profile.getQueues().stream().map(ProfileQueue::getKit).toList());
@@ -267,7 +269,7 @@ public class MatchTask extends BukkitRunnable {
                                 Title.clearTitle(player);
                             }, 30);
                         }
-                        if (profileData.getSettings().isDisabledTitles()) {
+                        if (profileData.getSettings().isTitles()) {
                             Title.sendTitle(player, 0, 30, 0, NUMBER_FORMAT.getOrDefault(match.getStartTimer(), ""), "");
                         }
                     } else if (match.getStartTimer() == 5) {

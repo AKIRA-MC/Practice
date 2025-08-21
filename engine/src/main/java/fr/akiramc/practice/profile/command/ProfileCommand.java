@@ -156,24 +156,26 @@ public class ProfileCommand {
             return;
         }
 
-        EngineProfileData targetData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(targetUUID);
-        if (targetData.getStatsResetTokens() <= 0) {
+        Profile targetData = API.getProfileHandler().loadProfile(targetUUID);
+        EngineProfileData practiceTargetData = (EngineProfileData) practiceEngine.getProfileHandler().getProfileData(targetUUID);
+        if (targetData.getPracticeStatsReset() <= 0) {
             player.sendMessage(CC.translate(CC.AKIRA_PREFIX, player, "profile_no_stats_reset_tokens"));
             return;
         }
 
         BukkitAPI.getMenuHandler().openMenu(player, new ConfirmationMenu(CC.translate(player, "profile_stats_reset_title"),
-                new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + targetData.getName()).setLore(" §8» §7Stats Reset Tokens: §a" + targetData.getStatsResetTokens())
+                new ItemBuilder(Material.SKULL_ITEM).setName("§6§l" + targetData.getName()).setLore(" §8» §7Stats Reset Tokens: §a" + targetData.getPracticeStatsReset())
                         .setDurability(SkullType.PLAYER.ordinal()).setSkullOwner(targetData.getName()).toItemStack(), null,
                 player1 -> {
-                    targetData.setStatsResetTokens(targetData.getStatsResetTokens() - 1);
-                    targetData.getStatsResets().add(System.currentTimeMillis());
-                    targetData.resetStats();
+                    targetData.setPracticeStatsReset(targetData.getPracticeStatsReset() - 1);
+                    practiceTargetData.getStatsResets().add(System.currentTimeMillis());
+                    practiceTargetData.resetStats();
                     targetData.setPlayTime(0L);
                     for (Kit kit : practiceEngine.getSeasonHandler().getCurrentSeasonKits()) {
-                        targetData.getStatistics(kit).setHighestElo(1400);
+                        practiceTargetData.getStatistics(kit).setHighestElo(1400);
                     }
-                    practiceEngine.getProfileHandler().saveProfileData(targetData);
+                    practiceEngine.getProfileHandler().saveProfileData(practiceTargetData);
+                    API.getProfileHandler().saveProfile(targetData);
 
                     player1.closeInventory();
                     player1.sendMessage(CC.translate(CC.AKIRA_PREFIX, player1, "profile_stats_reset_success"));
@@ -181,7 +183,7 @@ public class ProfileCommand {
                 }));
     }
 
-    @Command(names = "setstatsreset", weight = RankWeight.ADMIN)
+    @Command(names = "setstatsreset", weight = RankWeight.ADMIN, async = true)
     public void setStatsReset(Player sender, @Param(name = "joueur", completePlayers = true) String target,
                               @Param(name = "number") int number) {
         UUID targetUUID = API.getProfileHandler().getUniqueId(target);
@@ -190,9 +192,9 @@ public class ProfileCommand {
             return;
         }
 
-        EngineProfileData profileData = (EngineProfileData) practiceEngine.getProfileHandler().loadProfileData(targetUUID);
-        profileData.setStatsResetTokens(number);
-        practiceEngine.getProfileHandler().saveProfileData(profileData);
+        Profile profileData = API.getProfileHandler().loadProfile(targetUUID);
+        profileData.setPracticeStatsReset(number);
+        API.getProfileHandler().saveProfile(profileData);
 
         sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "profile_set_stats_reset_tokens", "Le joueur §a{0}§f a désormais §a{1}§f token(s) de réinitialisation de statistiques.", profileData.getName(), String.valueOf(number)));
     }

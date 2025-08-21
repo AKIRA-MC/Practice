@@ -94,7 +94,7 @@ public class PartyCommand {
         }
 
         ProfileData targetProfileData = practiceEngine.getProfileHandler().getProfileData(target.getUniqueId());
-        if (!targetProfileData.getSettings().isDisabledPartyInvites()) {
+        if (!targetProfileData.getSettings().isPartyInvites()) {
             sender.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, sender, "party_invite_disabled", "§cCe joueur a désactivé les invitations de party."));
             return;
         }

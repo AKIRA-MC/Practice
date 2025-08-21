@@ -44,8 +44,6 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
 
     private final List<Long> statsResets = new ArrayList<>();
 
-    private int statsResetTokens = 0;
-
     private final List<KillEffect> unlockedKillEffects = new ArrayList<>();
     private KillEffect killEffect = null;
 
@@ -393,8 +391,6 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
             output.writeLong(statsReset);
         }
 
-        output.writeInt(statsResetTokens);
-
         output.writeInt(unlockedKillEffects.size());
         for (KillEffect killEffect : unlockedKillEffects) {
             output.writeInt(killEffect.ordinal());
@@ -460,8 +456,6 @@ public class EngineProfileData extends WrapperProfileData implements ProfileData
         for (int i = 0; i < statsResetsSize; i++) {
             statsResets.add(input.readLong());
         }
-
-        statsResetTokens = input.readInt();
 
         int unlockedKillEffectsSize = input.readInt();
         for (int i = 0; i < unlockedKillEffectsSize; i++) {
