@@ -2,8 +2,6 @@ package fr.akiramc.practice.match.kits;
 
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.match.kits.advanced.head.AllStarsHeads;
-import fr.akiramc.practice.match.kits.advanced.impl.ErenKit;
-import fr.akiramc.practice.match.kits.advanced.impl.NatsuKit;
 import fr.akiramc.practice.match.kits.impl.*;
 import lombok.*;
 import org.bukkit.ChatColor;
@@ -25,8 +23,8 @@ public enum MatchKit {
     BOXER("Boxer", ChatColor.YELLOW, "kits.boxer", new ItemStack(Material.STONE_SWORD), BoxerKit.class),
 
     /* AllStar Kits */
-    EREN("Eren", ChatColor.RED, "kits.eren", AllStarsHeads.EREN, ErenKit.class),
-    NATSU("Natsu", ChatColor.LIGHT_PURPLE, "kits.natsu", AllStarsHeads.NATSU, NatsuKit.class)
+    //EREN("Eren", ChatColor.RED, "kits.eren", AllStarsHeads.EREN, ErenKit.class),
+    //NATSU("Natsu", ChatColor.LIGHT_PURPLE, "kits.natsu", AllStarsHeads.NATSU, NatsuKit.class)
     ;
 
     private final String name;
