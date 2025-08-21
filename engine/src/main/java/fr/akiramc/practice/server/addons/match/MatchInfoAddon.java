@@ -31,22 +31,6 @@ public class MatchInfoAddon extends SidebarAddon {
                     @Override
                     public String getLine(Player player, List<String> list, int i, int i1) {
                         PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
-                        if (practiceProfile.isInLobby()) {
-                            return null;
-                        }
-
-                        boolean legacy = BukkitAPI.isLegacyVersion(player);
-                        if (legacy) {
-                            return null;
-                        }
-
-                        return "§6┃ §f§lFight";
-                    }
-                },
-                new SidebarEntry(sidebar) {
-                    @Override
-                    public String getLine(Player player, List<String> list, int i, int i1) {
-                        PracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
                         EngineMatch match = (EngineMatch) (practiceProfile.isSpectating() ? practiceProfile.getSpectatingMatch() : practiceProfile.getMatch());
                         if (match == null || match.isStarted()) {
                             return null;
@@ -63,7 +47,7 @@ public class MatchInfoAddon extends SidebarAddon {
                             if (legacy) {
                                 return " §f" + CC.translate(player, "opponent") + ": §6" + opponentName;
                             } else {
-                                return " §e▪ §f" + CC.translate(player, "opponent") + ": §e" + opponentName;
+                                return "§6┃ §f§l" + opponentName;
                             }
                         }
 

@@ -56,7 +56,7 @@ public class EngineSeasonHandler implements SeasonHandler {
     @Override
     public Collection<Kit> getRandomKits() {
         if (randomKits.isEmpty()) {
-            List<String> randomKitsNames = List.of("Soup", "EHG", "Archer", "Diamond", "Classic", "SG", "Debuff", "Gapple", "Sumo", "Timolia", "BuildUHC", "BorderUHC");
+            List<String> randomKitsNames = List.of("Soup", "EHG", "Archer", "Diamond", "Classic", "SG", "Debuff", "Gapple", "Timolia", "BuildUHC", "BorderUHC");
             for (String kitName : randomKitsNames) {
                 Kit kit = practiceEngine.getKitHandler().getKit(kitName);
                 if (kit != null) {
