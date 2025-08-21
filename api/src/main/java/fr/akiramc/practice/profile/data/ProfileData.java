@@ -62,8 +62,4 @@ public interface ProfileData {
     int getRanking(Kit kit);
 
     void resetStats();
-
-    int getStatsResetTokens();
-
-    void setStatsResetTokens(int statsResetTokens);
 }

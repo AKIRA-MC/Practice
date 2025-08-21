@@ -16,6 +16,7 @@ import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.block.Biome;
 import org.bukkit.entity.Player;
 
 import java.util.Collection;
@@ -300,5 +301,21 @@ public class ArenaCommand {
 
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_automatic_positions_toggle", "Vous avez {0}§f la création automatique des positions de l'arène §e{1}§f.", 
                 (engineArena.isAutomaticPositions() ? "§aactivé" : "§cdésactivé"), arena.getName()));
+    }
+
+    @SubCommand(names = "setcustombiome", weight = RankWeight.ADMIN)
+    public void setCustomBiomeOfArena(Player player, @Param(name = "name") Arena arena, @Param(name = "biome") String biomeName) {
+        EngineArena engineArena = (EngineArena) arena;
+        Biome biome;
+        try {
+            biome = Biome.valueOf(biomeName.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_invalid_biome", "§cCe biome n'existe pas."));
+            return;
+        }
+
+        engineArena.setCustomBiome(biome);
+        arenaHandler.saveArena(engineArena);
+        player.sendMessage("done");
     }
 }

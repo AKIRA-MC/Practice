@@ -6,6 +6,7 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Biome;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
@@ -36,6 +37,8 @@ public class EngineArena implements Arena {
     private Location spawn1;
     private Location spawn2;
     private Location pasteLocation;
+
+    private Biome customBiome = null;
 
     public EngineArena(String name, Material icon) {
         this.name = name;

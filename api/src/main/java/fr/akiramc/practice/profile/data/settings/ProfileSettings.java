@@ -21,17 +21,17 @@ public interface ProfileSettings {
 
     void setLobbyVisibility(boolean visible);
 
-    boolean isDisabledPartyInvites();
+    boolean isPartyInvites();
 
-    void setDisabledPartyInvites(boolean disabledPartyInvites);
+    void setPartyInvites(boolean partyInvites);
 
-    boolean isDisabledPeakEloInTabElo();
+    boolean isPeakEloInTabElo();
 
-    void setDisabledPeakEloInTabElo(boolean disabledPeakEloInTabElo);
+    void setPeakEloInTabElo(boolean peakEloInTabElo);
 
-    boolean isDisabledTitles();
+    boolean isTitles();
 
-    void setDisabledTitles(boolean disabledTitles);
+    void setTitles(boolean titles);
 
     boolean isBlockHitSounds();
 
