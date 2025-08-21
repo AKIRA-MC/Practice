@@ -53,11 +53,11 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 import org.bukkit.event.player.*;
+import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Vector;
 
 import java.text.SimpleDateFormat;
@@ -124,6 +124,18 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             if (practiceProfile.isInLobby() && targetProfile.isInLobby() && player.getItemInHand().getType() == Material.DIAMOND_SWORD) {
                 player.performCommand("duel " + target.getName());
             }
+        } else {
+            boolean strengthEffect = player.hasPotionEffect(PotionEffectType.INCREASE_DAMAGE);
+            if (!strengthEffect) {
+                return;
+            }
+
+            int amplifier = player.getActivePotionEffects().stream()
+                    .filter(effect -> effect.getType().equals(PotionEffectType.INCREASE_DAMAGE))
+                    .findFirst().get().getAmplifier();
+            double multiplier = 1.0 + (amplifier * 1.25);
+            double damage = event.getDamage() * multiplier;
+            event.setDamage(damage);
         }
     }
 
@@ -375,6 +387,11 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             return;
         }
 
+        if (!profile.hasLite(player) && profile.getNameColor() != null && profile.getNameColor() != SharedColor.GRAY) {
+            profile.setNameColor(SharedColor.GRAY);
+            API.getProfileHandler().setColor(player.getUniqueId(), SharedColor.GRAY);
+        }
+
         for (Match match : practiceEngine.getMatchHandler().getMatches()) {
             if (match.getMatchPlayer(player.getUniqueId()) == null) {
                 continue;
@@ -624,7 +641,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player.getUniqueId());
         if (profile != null && profile.isInLobby()) {
-            if (event.getTo().getBlockY() <= 0) {
+            if (event.getTo().getBlockY() <= 0 && event.getFrom().distance(practiceEngine.getServerHandler().getSpawnLocation()) < 500) {
                 profile.teleportToSpawn();
             }
 

@@ -11,6 +11,7 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.profile.modules.settings.MessagesSettings;
 import fr.akiramc.shared.rank.RankWeight;
 import it.unimi.dsi.fastutil.Pair;
 import lombok.RequiredArgsConstructor;
@@ -71,7 +72,11 @@ public class GlobalSettingsMenu extends Menu {
             buttons.put(23, new BlockHitSoundButton());
             buttons.put(24, new RankPrefixButton());
         } else {
-
+            buttons.put(11, new MessagesSettingsButton());
+            buttons.put(12, new JoinAnnouncementButton());
+            buttons.put(13, new FriendRequestsButton());
+            buttons.put(14, new NotificationsButton());
+            buttons.put(15, new GameNotificationsButton());
         }
 
         return buttons;
@@ -382,7 +387,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            boolean partyInvites = profileData.getSettings().isDisabledPartyInvites();
+            boolean partyInvites = profileData.getSettings().isPartyInvites();
             return new ItemBuilder(Material.FIREWORK)
                     .setName(CC.translateOrDefault(player, "settings_party_invites_title", "§6§lInvitations de Party"))
                     .setLore(
@@ -399,7 +404,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            profileData.getSettings().setDisabledPartyInvites(!profileData.getSettings().isDisabledPartyInvites());
+            profileData.getSettings().setPartyInvites(!profileData.getSettings().isPartyInvites());
             practiceEngine.getProfileHandler().saveProfileData(profileData);
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
@@ -414,7 +419,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            boolean highestElo = profileData.getSettings().isDisabledPeakEloInTabElo();
+            boolean highestElo = profileData.getSettings().isPeakEloInTabElo();
             return new ItemBuilder(Material.ENDER_PEARL)
                     .setName(CC.translateOrDefault(player, "settings_highest_elo_title", "§6§lPeak Elo"))
                     .setLore(
@@ -432,7 +437,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            profileData.getSettings().setDisabledPeakEloInTabElo(!profileData.getSettings().isDisabledPeakEloInTabElo());
+            profileData.getSettings().setPeakEloInTabElo(!profileData.getSettings().isPeakEloInTabElo());
             practiceEngine.getProfileHandler().saveProfileData(profileData);
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
@@ -447,7 +452,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public ItemStack getItem(Player player) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            boolean titles = profileData.getSettings().isDisabledTitles();
+            boolean titles = profileData.getSettings().isTitles();
             return new ItemBuilder(Material.GOLD_RECORD)
                     .setName(CC.translateOrDefault(player, "settings_titles_title", "§6§lTitres"))
                     .setLore(
@@ -464,7 +469,7 @@ public class GlobalSettingsMenu extends Menu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             ProfileData profileData = practiceEngine.getProfileHandler().getProfileData(player.getUniqueId());
-            profileData.getSettings().setDisabledTitles(!profileData.getSettings().isDisabledTitles());
+            profileData.getSettings().setTitles(!profileData.getSettings().isTitles());
             practiceEngine.getProfileHandler().saveProfileData(profileData);
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
@@ -536,6 +541,187 @@ public class GlobalSettingsMenu extends Menu {
 
             profileData.getSettings().setRankPrefix(!profileData.getSettings().isRankPrefix());
             practiceEngine.getProfileHandler().saveProfileData(profileData);
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class MessagesSettingsButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return new ItemStack(Material.BOOK_AND_QUILL);
+
+            MessagesSettings settings = profile.getSettings().getMessagesSettings();
+            return new ItemBuilder(Material.BOOK_AND_QUILL)
+                    .setName(CC.translateOrDefault(player, "settings_private_messages", "§6§lMessages Privés"))
+                    .setLore(
+                            CC.translateOrDefault(player, "settings_private_messages_lore_1", "§7Permet de modifier qui peut"),
+                            CC.translateOrDefault(player, "settings_private_messages_lore_2", "§7vous envoyer des messages privés."),
+                            " ",
+                            " " + (settings == MessagesSettings.EVERYONE ? "§2" : "§8") + "▪" + (settings == MessagesSettings.EVERYONE ? "§a" : "§7") + " " + CC.translateOrDefault(player, "settings_private_messages_everyone", "Tout le monde"),
+                            " " + (settings == MessagesSettings.FRIENDS ? "§d" : "§8") + "▪" + (settings == MessagesSettings.FRIENDS ? "§d" : "§7") + " " + CC.translateOrDefault(player, "settings_private_messages_friends", "Amis seulement"),
+                            " " + (settings == MessagesSettings.NOBODY ? "§4" : "§8") + "▪" + (settings == MessagesSettings.NOBODY ? "§c" : "§7") + " " + CC.translateOrDefault(player, "settings_private_messages_nobody", "Personne"),
+                            " ",
+                            CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return;
+
+            profile.getSettings().setMessagesSettings(profile.getSettings().getMessagesSettings().next());
+            API.getProfileHandler().saveProfile(profile);
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class JoinAnnouncementButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return new ItemStack(Material.NAME_TAG);
+
+            boolean joinAnnouncement = profile.getSettings().isJoinAnnouncement();
+            return new ItemBuilder(Material.NAME_TAG)
+                    .setName(CC.translateOrDefault(player, "settings_login", "§6§lAnnonce de Connexion"))
+                    .setLore(
+                            CC.translateOrDefault(player, "settings_login_lore_1", "§7Permet d'activer ou de désactiver"),
+                            CC.translateOrDefault(player, "settings_login_lore_2", "§7l'annonce de connexion."),
+                            " ",
+                            " " + (joinAnnouncement ? "§2" : "§8") + "▪" + (joinAnnouncement ? "§a" : "§7") + " " + CC.translateOrDefault(player, "settings_enabled", "Activé"),
+                            " " + (!joinAnnouncement ? "§4" : "§8") + "▪" + (!joinAnnouncement ? "§c" : "§7") + " " + CC.translateOrDefault(player, "settings_disabled", "Désactivé"),
+                            " ",
+                            CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return;
+
+            profile.getSettings().setJoinAnnouncement(!profile.getSettings().isJoinAnnouncement());
+            API.getProfileHandler().saveProfile(profile);
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class FriendRequestsButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return new ItemStack(Material.PRISMARINE_SHARD);
+
+            boolean friendRequests = profile.getSettings().isFriendRequests();
+            return new ItemBuilder(Material.PRISMARINE_SHARD)
+                    .setName(CC.translateOrDefault(player, "settings_friends", "§6§lDemandes d'Amis"))
+                    .setLore(
+                            CC.translateOrDefault(player, "settings_friends_lore_1", "§7Permet d'activer ou de désactiver"),
+                            CC.translateOrDefault(player, "settings_friends_lore_2", "§7les demandes d'amis."),
+                            " ",
+                            " " + (friendRequests ? "§2" : "§8") + "▪" + (friendRequests ? "§a" : "§7") + " " + CC.translateOrDefault(player, "settings_enabled", "Activé"),
+                            " " + (!friendRequests ? "§4" : "§8") + "▪" + (!friendRequests ? "§c" : "§7") + " " + CC.translateOrDefault(player, "settings_disabled", "Désactivé"),
+                            " ",
+                            CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return;
+
+            profile.getSettings().setFriendRequests(!profile.getSettings().isFriendRequests());
+            API.getProfileHandler().saveProfile(profile);
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class NotificationsButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return new ItemStack(Material.EXP_BOTTLE);
+
+            boolean notifications = profile.getSettings().isNotifications();
+            return new ItemBuilder(Material.EXP_BOTTLE)
+                    .setName(CC.translateOrDefault(player, "settings_notifications", "§6§lNotifications"))
+                    .setLore(
+                            CC.translateOrDefault(player, "settings_notifications_lore_1", "§7Permet d'activer ou de désactiver"),
+                            CC.translateOrDefault(player, "settings_notifications_lore_2", "§7les notifications."),
+                            " ",
+                            " " + (notifications ? "§2" : "§8") + "▪" + (notifications ? "§a" : "§7") + " " + CC.translateOrDefault(player, "settings_enabled", "Activé"),
+                            " " + (!notifications ? "§4" : "§8") + "▪" + (!notifications ? "§c" : "§7") + " " + CC.translateOrDefault(player, "settings_disabled", "Désactivé"),
+                            " ",
+                            CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return;
+
+            profile.getSettings().setNotifications(!profile.getSettings().isNotifications());
+            API.getProfileHandler().saveProfile(profile);
+            player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
+        }
+
+        @Override
+        public boolean shouldUpdate(Player player, ClickType clickType) {
+            return true;
+        }
+    }
+
+    private class GameNotificationsButton extends Button {
+        @Override
+        public ItemStack getItem(Player player) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return new ItemStack(Material.NETHER_STAR);
+
+            boolean gameNotifications = profile.getSettings().isGameNotifications();
+            return new ItemBuilder(Material.NETHER_STAR)
+                    .setName(CC.translateOrDefault(player, "settings_games", "§6§lNotifications de Jeu"))
+                    .setLore(
+                            CC.translateOrDefault(player, "settings_games_lore_1", "§7Permet d'activer ou de désactiver"),
+                            CC.translateOrDefault(player, "settings_games_lore_2", "§7les notifications de jeu."),
+                            " ",
+                            " " + (gameNotifications ? "§2" : "§8") + "▪" + (gameNotifications ? "§a" : "§7") + " " + CC.translateOrDefault(player, "settings_enabled", "Activé"),
+                            " " + (!gameNotifications ? "§4" : "§8") + "▪" + (!gameNotifications ? "§c" : "§7") + " " + CC.translateOrDefault(player, "settings_disabled", "Désactivé"),
+                            " ",
+                            CC.translateOrDefault(player, "settings_click_to_change", "§6§l»§r §eClique ici pour changer")
+                    ).toItemStack();
+        }
+
+        @Override
+        public void clicked(Player player, ClickType clickType) {
+            Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
+            if (profile == null) return;
+
+            profile.getSettings().setGameNotifications(!profile.getSettings().isGameNotifications());
+            API.getProfileHandler().saveProfile(profile);
             player.playSound(player.getLocation(), Sound.ORB_PICKUP, 1f, 1f);
         }
 

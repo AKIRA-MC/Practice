@@ -20,6 +20,7 @@ import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.menu.cosmetics.CosmeticType;
 import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
+import fr.akiramc.practice.server.damager.LobbyDamager;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.profile.Profile;
@@ -81,6 +82,9 @@ public class EnginePracticeProfile implements PracticeProfile {
     private LivingEntity spawnedEntity = null;
 
     private CosmeticType selectedCosmeticType = CosmeticType.KILL_EFFECTS;
+
+    private Location previousLocationDamager = null;
+    private LobbyDamager lobbyDamager = null;
 
     public EnginePracticeProfile(PracticeEngine practiceEngine, UUID uniqueId, String name) {
         this.practiceEngine = practiceEngine;
@@ -149,12 +153,22 @@ public class EnginePracticeProfile implements PracticeProfile {
         bukkitPlayer.clearInventory();
         player.setGameMode(GameMode.SURVIVAL);
 
-        ItemHandler itemHandler = practiceEngine.getItemHandler();
-        for (PracticeItem item : itemHandler.getItems()) {
-            if (itemHandler.isApplicable(item, this)) {
-                ItemStack itemStack = item.getItemStack(this, player);
-                if (itemStack != null) {
-                    player.getInventory().setItem(item.getSlot(this, player), item.getItemStack(this, player));
+        if (isInLobby() && lobbyDamager != null) {
+            for (int i = 0; i < 36; i++) {
+                player.getInventory().setItem(i, new ItemStack(Material.MUSHROOM_SOUP));
+            }
+            player.getInventory().setItem(0, new ItemStack(Material.STONE_SWORD));
+            player.getInventory().setItem(13, new ItemStack(Material.BOWL, 64));
+            player.getInventory().setItem(14, new ItemStack(Material.BROWN_MUSHROOM, 64));
+            player.getInventory().setItem(15, new ItemStack(Material.RED_MUSHROOM, 64));
+        } else {
+            ItemHandler itemHandler = practiceEngine.getItemHandler();
+            for (PracticeItem item : itemHandler.getItems()) {
+                if (itemHandler.isApplicable(item, this)) {
+                    ItemStack itemStack = item.getItemStack(this, player);
+                    if (itemStack != null) {
+                        player.getInventory().setItem(item.getSlot(this, player), item.getItemStack(this, player));
+                    }
                 }
             }
         }

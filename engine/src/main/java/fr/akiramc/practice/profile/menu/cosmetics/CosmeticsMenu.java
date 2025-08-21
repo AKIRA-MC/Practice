@@ -1,9 +1,12 @@
 package fr.akiramc.practice.profile.menu.cosmetics;
 
 import fr.akiramc.bukkit.BukkitAPI;
+import fr.akiramc.bukkit.BukkitEngine;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.defaults.ConfirmationMenu;
 import fr.akiramc.bukkit.menu.pagination.normal.PaginatedMenu;
+import fr.akiramc.bukkit.player.menu.shop.ShopMenu;
+import fr.akiramc.bukkit.player.menu.shop.ShopMenuType;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -161,7 +164,7 @@ public class CosmeticsMenu extends PaginatedMenu {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profileData.getUnlockedKillEffects().contains(value)) {
                 if (profile.getCoins().getCoins() < value.getCost()) {
-                    // todo open shop menu
+                    BukkitAPI.getMenuHandler().openMenu(player, new ShopMenu(BukkitEngine.getInstance(), ShopMenuType.COINS, CosmeticsMenu.this));
                     return;
                 }
 
@@ -242,7 +245,7 @@ public class CosmeticsMenu extends PaginatedMenu {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profileData.getUnlockedPets().contains(value)) {
                 if (profile.getCoins().getCoins() < value.getCost()) {
-                    // todo open shop menu
+                    BukkitAPI.getMenuHandler().openMenu(player, new ShopMenu(BukkitEngine.getInstance(), ShopMenuType.COINS, CosmeticsMenu.this));
                     return;
                 }
 
@@ -317,7 +320,7 @@ public class CosmeticsMenu extends PaginatedMenu {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
             if (!profileData.getUnlockedBlockTrails().contains(value)) {
                 if (profile.getCoins().getCoins() < value.getCost()) {
-                    // todo open shop menu
+                    BukkitAPI.getMenuHandler().openMenu(player, new ShopMenu(BukkitEngine.getInstance(), ShopMenuType.COINS, CosmeticsMenu.this));
                     return;
                 }
 
