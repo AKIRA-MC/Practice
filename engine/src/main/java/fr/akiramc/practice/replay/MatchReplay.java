@@ -1,6 +1,7 @@
 package fr.akiramc.practice.replay;
 
 import com.github.retrooper.packetevents.protocol.player.Equipment;
+import com.github.retrooper.packetevents.util.Vector3i;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerScoreboardObjective;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
 import fr.akiramc.bukkit.util.chat.CC;
@@ -17,6 +18,7 @@ import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
+import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.entity.Player;
 
 import java.util.*;
@@ -205,6 +207,23 @@ public class MatchReplay {
     }
 
     private void destroy() {
+        Location center = position.getCenter();
+
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.getLocation().distance(center) <= 500) {
+                PracticeProfile profile = match.getPracticeEngine().getProfileHandler().getProfile(onlinePlayer);
+                profile.teleportToSpawn();
+            }
+        }
+
+        for (Vector3i chunkPosition : position.getChunkPositions()) {
+            int x = chunkPosition.getX();
+            int z = chunkPosition.getZ();
+
+            CraftWorld world = (CraftWorld) position.getCenter().getWorld();
+            world.unloadChunk(x, z, false, false, true);
+        }
+
         fakeEntities.clear();
         fakeProjectiles.clear();
         damageTicks.clear();
