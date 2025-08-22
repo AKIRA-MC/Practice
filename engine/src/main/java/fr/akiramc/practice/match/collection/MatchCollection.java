@@ -68,10 +68,10 @@ public class MatchCollection extends MongoCollection {
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
                 ),
-                Filters.or(
+                //Filters.or(
                         kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
-                        kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.empty()
-                ),
+                 //       kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.not(Filters.empty())
+               // ),
                 ranked ? Filters.eq("ranked", true) : Filters.empty(),
                 playerSearch != null ? Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.regex("name", playerSearch, "i")),
@@ -93,10 +93,10 @@ public class MatchCollection extends MongoCollection {
                         Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", uniqueId)),
                         Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", uniqueId))
                 ),
-                Filters.or(
+                //Filters.or(
                         kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
-                        kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.empty()
-                ),
+                //        kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.not(Filters.empty())
+                //),
                 ranked ? Filters.eq("ranked", true) : Filters.empty(),
                 playerSearch != null ? Filters.or(
                         Filters.elemMatch("teamA.matchPlayers", Filters.regex("name", playerSearch, "i")),
@@ -120,10 +120,10 @@ public class MatchCollection extends MongoCollection {
                             Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerA.toString())),
                             Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerA.toString()))
                     ),
-                    Filters.or(
+                    //Filters.or(
                             kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
-                            kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.empty()
-                    ),
+                      //      kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.not(Filters.empty())
+                    //),
                     Filters.eq("ranked", true)
             );
 
@@ -181,10 +181,10 @@ public class MatchCollection extends MongoCollection {
                             Filters.elemMatch("teamA.matchPlayers", Filters.eq("uniqueId", playerB.toString())),
                             Filters.elemMatch("teamB.matchPlayers", Filters.eq("uniqueId", playerB.toString()))
                     ),
-                    Filters.or(
+                    //Filters.or(
                             kit != null ? Filters.eq("kit.name", kit.getName(false)) : Filters.empty(),
-                            kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.empty()
-                    ),
+                     //       kit != null && kit.getName().equals("Random") ? Filters.eq("randomKit", true) : Filters.not(Filters.empty())
+                   // ),
                     Filters.eq("ranked", true)
             );
 

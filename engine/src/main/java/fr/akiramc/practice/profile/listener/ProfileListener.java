@@ -464,16 +464,11 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         profile.refreshInventory();
         profile.teleportToSpawn();
 
-        player.sendMessage("§8§m--------------------------------------§1§2§3§4");
-
         PracticeSeason currentSeason = practiceEngine.getSeasonHandler().getCurrentSeason();
         String seasonStart = formatDate(player, currentSeason.getStartDate());
         String seasonEnd = formatDate(player, currentSeason.getEndDate());
 
-        player.sendMessage(" §f" + CC.translate(player, "season") + "§8: §6" + practiceEngine.getSeasonHandler().getCurrentSeason().getName());
-        player.sendMessage(CC.translate(player, "welcome_season_start", seasonStart));
-        player.sendMessage(CC.translate(player, "welcome_season_end", seasonEnd));
-        player.sendMessage("§8§m--------------------------------------§1§2§3§5");
+        player.sendMessage(CC.translate(player, "season_message", practiceEngine.getSeasonHandler().getCurrentSeason().getName(), seasonStart, seasonEnd));
     }
 
     public static String formatDate(Player player, long dateInMillis) {
@@ -682,7 +677,7 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         boolean prefixDisabled = !profileData.getSettings().isRankPrefix();
 
         event.setCancelled(true);
-        String rankColor = profile.getDisplayRank().getPrefix().substring(0, 2);
+        String rankColor = profile.getDisplayRank().getName().substring(0, 2);
         TextComponent prefix = new TextComponent((profile.getDisplayRank().isSpaceAfterPrefix() && !prefixDisabled ? rankColor + "[" + rank.getName() + "] " : ""));
         TextComponent matchComponent = new TextComponent("§a[Match] ");
 

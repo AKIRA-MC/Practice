@@ -408,7 +408,7 @@ public class EngineMatch implements Match, DataSerializable {
             }
 
             this.interactionData.endMatch();
-            arena.setFree(position, true);
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> arena.setFree(position, true), 10 * 20);
         }, 4 * 20 + 5);
 
         MatchTeam winningTeam = this.getWinningTeam();

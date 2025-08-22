@@ -6,6 +6,7 @@ import com.hazelcast.nio.serialization.DataSerializable;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.bukkit.Bukkit;
 
 import java.io.IOException;
 
@@ -53,5 +54,9 @@ public class EngineProfileSettings implements ProfileSettings, DataSerializable 
         blockHitSounds = input.readBoolean();
         rankPrefix = input.readBoolean();
         flying = input.readBoolean();
+    }
+
+    public boolean isLobbyVisibility() {
+        return Bukkit.getOnlinePlayers().size() <= 200 && lobbyVisibility;
     }
 }

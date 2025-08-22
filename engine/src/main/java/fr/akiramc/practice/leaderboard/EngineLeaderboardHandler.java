@@ -59,7 +59,7 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
         this.thirdLeaderboardEntity = new LeaderboardFakeEntity(practiceEngine, new Location(world, 4.5, 142.5, -39, 0, 0));
 
         this.updateLeaderboards();
-        practiceEngine.getExecutorService().scheduleAtFixedRate(this::updateLeaderboards, 0, 10, TimeUnit.SECONDS);
+        practiceEngine.getExecutorService().scheduleAtFixedRate(this::updateLeaderboards, 0, 20, TimeUnit.SECONDS);
     }
 
     @Override

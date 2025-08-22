@@ -53,12 +53,12 @@ public class ArenaCreatorTask implements Runnable {
             }
         }
 
-        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
+        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 150, TimeUnit.MILLISECONDS);
     }
 
     @Override
     public void run() {
-        if (rows >= 15) {
+        if (rows >= 25) {
             task.cancel(false);
             return;
         }
