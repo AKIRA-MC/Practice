@@ -2,18 +2,13 @@ package fr.akiramc.practice.replay.action.list;
 
 import com.github.retrooper.packetevents.protocol.entity.data.EntityData;
 import com.github.retrooper.packetevents.protocol.entity.data.EntityDataTypes;
-import com.github.retrooper.packetevents.protocol.item.type.ItemTypes;
 import com.github.retrooper.packetevents.protocol.player.Equipment;
 import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
-import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityStatus;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.effect.entity.defaults.EngineHumanFakeEntity;
-import fr.akiramc.bukkit.effect.entity.defaults.HumanFakeEntity;
 import fr.akiramc.bukkit.effect.entity.handler.FakeEntityVisibilityHandler;
 import fr.akiramc.bukkit.util.nms.access.NMS;
-import fr.akiramc.practice.match.MatchPlayer;
 import fr.akiramc.practice.match.MatchTeam;
 import fr.akiramc.practice.replay.MatchReplay;
 import fr.akiramc.practice.replay.action.IReplayAction;
@@ -25,7 +20,6 @@ import net.minecraft.server.v1_8_R3.World;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -128,7 +122,8 @@ public class PlayerInfoAction implements IReplayAction {
         if (blocking) {
             flags |= 0x10;
 
-            if (entity.getEquipment(EquipmentSlot.MAIN_HAND).getType().isEdible()) {
+            ItemStack equipment = entity.getEquipment(EquipmentSlot.MAIN_HAND);
+            if (equipment != null && equipment.getType().isEdible()) {
                 int ticks = Math.min(30, replay.getEatingTicks().getOrDefault(uniqueId, 0));
                 if (ticks >= 8 && ticks % 4 == 0) {
                     World world = ((CraftWorld) location.getWorld()).getHandle();
