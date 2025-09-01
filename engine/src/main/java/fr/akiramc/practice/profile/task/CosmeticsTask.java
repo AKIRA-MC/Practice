@@ -11,7 +11,6 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -79,9 +78,9 @@ public class CosmeticsTask extends BukkitRunnable {
     }
 
     private void changeBlock(Block block, Material material, byte data) {
-        for (Entity nearbyEntity : block.getWorld().getNearbyEntities(block.getLocation(), 40, 40, 40)) {
-            if (nearbyEntity instanceof Player player) {
-                player.sendBlockChange(block.getLocation(), material, data);
+        for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
+            if (onlinePlayer.getLocation().distance(block.getLocation()) <= 40) {
+                onlinePlayer.sendBlockChange(block.getLocation(), material, data);
             }
         }
     }
