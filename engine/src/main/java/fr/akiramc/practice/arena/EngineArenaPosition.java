@@ -8,13 +8,15 @@ import lombok.Getter;
 import lombok.Setter;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.imanity.imanityspigot.arena.v2.snapshot.ArenaInstance;
+import org.imanity.imanityspigot.arena.v2.snapshot.ArenaSnapshot;
 
 import java.util.*;
 
 @Getter
 @Setter
 public class EngineArenaPosition implements ArenaPosition {
-    private transient final PracticeEngine practiceEngine;
+    private final PracticeEngine practiceEngine;
 
     private Location corner1;
     private Location corner2;
@@ -23,13 +25,19 @@ public class EngineArenaPosition implements ArenaPosition {
     private Location spawn2;
     private Location pasteLocation;
 
-    private transient Map<BlockLocation, Integer> highestY = new HashMap<>();
+    private Map<BlockLocation, Integer> highestY = new HashMap<>();
 
-    private transient Cuboid cuboid;
-    private transient List<Location> walls;
+    private Cuboid cuboid;
+    private List<Location> walls;
     private boolean free = true;
 
-    private transient List<Vector3i> chunkPositions = new ArrayList<>();
+    private List<Vector3i> chunkPositions = new ArrayList<>();
+
+    private ArenaSnapshot snapshot;
+
+    private ArenaInstance arenaInstance;
+
+    private Location schematicSpawn;
 
     public EngineArenaPosition(PracticeEngine practiceEngine, Location location) {
         this.center = location;

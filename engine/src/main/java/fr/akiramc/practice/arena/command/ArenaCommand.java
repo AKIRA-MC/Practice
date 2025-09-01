@@ -35,7 +35,7 @@ public class ArenaCommand {
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_list_total", "Il y a un total de §a{0} §farènes.", String.valueOf(arenas.size())));
         player.sendMessage(" ");
         for (Arena arena : arenas) {
-            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_list_entry", "§e{0} §8[§e{1}§8] §8» §aSe téléporter", arena.getName(), String.valueOf(arena.getPositions().size())));
+            player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_list_entry", "§e{0} §8[§e{1}§8] §8» §aSe téléporter", arena.getName(), String.valueOf(arena.getFreePositions().size())));
         }
         player.sendMessage("§7§m-----------------------------------");
     }
@@ -57,7 +57,7 @@ public class ArenaCommand {
             return;
         }
 
-        EngineArena arena = new EngineArena(name, icon);
+        EngineArena arena = new EngineArena(practiceEngine, name, icon);
         arena.setData((short) data);
         arenaHandler.addArena(arena);
         arenaHandler.saveArena(arena);
@@ -72,7 +72,7 @@ public class ArenaCommand {
             return;
         }
 
-        EngineArena arena = new EngineArena(name, icon);
+        EngineArena arena = new EngineArena(practiceEngine, name, icon);
         arena.setData((short) data);
         arenaHandler.addArena(arena);
         arenaHandler.saveArena(arena);
@@ -117,12 +117,12 @@ public class ArenaCommand {
 
     @SubCommand(names = "tp", weight = RankWeight.ADMIN)
     public void teleportToArena(Player player, @Param(name = "name") Arena arena, @Param(name = "position") int position) {
-        if (position >= arena.getPositions().size() || position < 0) {
+        if (position >= arena.getFreePositions().size() || position < 0) {
             player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_position_not_found", "§cCette position n'existe pas."));
             return;
         }
 
-        player.teleport(arena.getPositions().get(position).getCenter());
+        player.teleport(arena.getFreePositions().get(position).getCenter());
         player.sendMessage(CC.translateOrDefault(CC.AKIRA_PREFIX, player, "arena_teleported", "Vous avez été téléporté dans l'arène §e{0}§f §8(§e{1}§8).", arena.getName(), String.valueOf(position)));
     }
 

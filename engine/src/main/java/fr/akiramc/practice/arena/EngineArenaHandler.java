@@ -7,9 +7,11 @@ import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.collection.ArenaCollection;
 import fr.akiramc.practice.arena.command.ArenaCommand;
 import fr.akiramc.practice.arena.command.type.ArenaType;
+import fr.akiramc.practice.arena.task.ArenaPositionTask;
 import fr.akiramc.practice.kit.Kit;
 import fr.akiramc.practice.match.task.ArenaCreatorTask;
 import lombok.Getter;
+import lombok.Setter;
 
 import java.util.*;
 
@@ -39,6 +41,8 @@ public class EngineArenaHandler implements ArenaHandler {
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new ArenaType(this), Arena.class);
         commandHandler.registerCommandWithSubCommands(new ArenaCommand(practiceEngine, this));
+
+        new ArenaPositionTask(practiceEngine, this);
     }
 
     @Override
