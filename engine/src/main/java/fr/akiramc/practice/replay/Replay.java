@@ -13,6 +13,7 @@ import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Getter
 @Setter
@@ -25,7 +26,7 @@ public class Replay {
     private long ticks = 0;
 
     private final Map<UUID, Skin> skins = new HashMap<>();
-    private Map<Long, ReplayActions> actions = new HashMap<>();
+    private Map<Long, ReplayActions> actions = new ConcurrentHashMap<>();
 
     public Replay(String id, EngineMatch match) {
         this.id = id;
@@ -64,5 +65,10 @@ public class Replay {
         } catch (Exception e) {
             // ignore
         }
+    }
+
+    public void destroy() {
+        skins.clear();
+        actions.forEach((_, replayActions) -> replayActions.destroy());
     }
 }

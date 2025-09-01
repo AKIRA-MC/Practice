@@ -24,6 +24,6 @@ public class ReplayHandler {
     }
 
     public void saveReplay(Replay replay) {
-        replayCollection.saveReplay(replay).subscribe();
+        replayCollection.saveReplay(replay).subscribe(_ -> replay.destroy());
     }
 }
