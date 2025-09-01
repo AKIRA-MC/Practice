@@ -229,7 +229,7 @@ public class MatchDataListener implements Listener {
             return;
         }
 
-        Field field = event.getClass().getDeclaredField("ghost");
+        Field field = event.getClass().getDeclaredField("ghostDamage");
         field.setAccessible(true);
         boolean ghost = (boolean) field.get(event);
 

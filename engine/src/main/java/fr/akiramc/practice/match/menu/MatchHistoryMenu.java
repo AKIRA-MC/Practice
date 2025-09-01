@@ -220,7 +220,7 @@ public class MatchHistoryMenu extends PaginatedMenu {
         @Override
         public void clicked(Player player, ClickType clickType) {
             Profile profile = API.getProfileHandler().getProfile(player.getUniqueId());
-            if (profile.getRanks().hasPermission(RankWeight.RESP) && clickType == ClickType.DROP) {
+            if (profile.getRanks().hasPermission(RankWeight.SENIOR_MOD) && clickType == ClickType.DROP) {
                 BukkitAPI.getMenuHandler().openMenu(player, new ManageMatchMenu(practiceEngine, match, MatchHistoryMenu.this));
                 return;
             }

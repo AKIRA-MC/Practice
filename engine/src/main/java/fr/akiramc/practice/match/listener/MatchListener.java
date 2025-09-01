@@ -11,6 +11,7 @@ import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientPl
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRelativeMoveAndRotation;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityRotation;
+import dev.imanity.knockback.api.KnockbackEntity;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.ArenaPosition;
@@ -31,8 +32,8 @@ import fr.akiramc.practice.replay.action.list.PlayerSwingAction;
 import fr.akiramc.practice.replay.action.list.block.BlockAction;
 import fr.akiramc.practice.replay.action.list.block.GlobalAction;
 import fr.akiramc.practice.utils.Metadata;
-import fr.akiramc.spigot.api.event.player.PlayerPreInteractEvent;
 import lombok.RequiredArgsConstructor;
+import net.akiramc.spigot.api.event.PlayerPreInteractEvent;
 import net.minecraft.server.v1_8_R3.EntityPotion;
 import org.bukkit.*;
 import org.bukkit.block.Block;
@@ -40,6 +41,7 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.block.BlockState;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftThrownPotion;
+import org.bukkit.craftbukkit.v1_8_R3.entity.CraftZombie;
 import org.bukkit.entity.*;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -78,6 +80,13 @@ public class MatchListener implements PacketListener, Listener {
                 }
             }, 1);
 
+        }
+    }
+
+    @EventHandler
+    public void onZombieDamage(EntityTargetEvent event) {
+        if (event.getEntity() instanceof Zombie) {
+            event.setCancelled(true);
         }
     }
 
@@ -331,7 +340,7 @@ public class MatchListener implements PacketListener, Listener {
         Player player = event.getPlayer();
         EnginePracticeProfile practiceProfile = practiceEngine.getProfileHandler().getProfile(player.getUniqueId());
 
-        if (practiceProfile.getMatch() != null && practiceProfile.getMatch().getKit().getName().equals("Sumo")) {
+        if (practiceProfile.getMatch() != null && practiceProfile.getMatch().getKit().isSumo()) {
             Location to = event.getTo();
             ArenaPosition position = practiceProfile.getMatch().getPosition();
             MatchPlayer matchPlayer = practiceProfile.getMatch().getMatchPlayer(player.getUniqueId());
@@ -344,12 +353,22 @@ public class MatchListener implements PacketListener, Listener {
         if (practiceProfile.getMatch() != null) {
             Match match = practiceProfile.getMatch();
             if (!match.isStarted() && match.getKit().isStartSit()) {
+                boolean teamA = match.getMatchPlayer(player.getUniqueId()).getTeam().equals(match.getTeamA());
+                Location toTeleport = teamA ? match.getPosition().getSpawn1() : match.getPosition().getSpawn2();
+
+                int yTeleport = toTeleport.getBlockY();
+                int y = player.getLocation().getBlockY();
+                if (y != yTeleport) {
+                    player.teleport(toTeleport);
+                    return;
+                }
+
                 Location oldLocation = event.getFrom();
                 Location newLocation = event.getTo();
                 boolean newBlock = oldLocation.getBlockX() != newLocation.getBlockX() ||
                         oldLocation.getBlockZ() != newLocation.getBlockZ();
                 if (newBlock) {
-                    event.setCancelled(true);
+                    player.teleport(oldLocation);
                 }
             }
         }
@@ -455,7 +474,7 @@ public class MatchListener implements PacketListener, Listener {
                         cancel();
                     }
                 }
-            }.runTaskTimer(practiceEngine, 1, 1);
+            }.runTaskTimer(practiceEngine, 5, 5);
         }
     }
 
@@ -736,16 +755,15 @@ public class MatchListener implements PacketListener, Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void unChunkUnload(ChunkUnloadEvent event) {
         Chunk chunk = event.getChunk();
-        Vector3i chunkPosition = new Vector3i(chunk.getX(), 0, chunk.getZ());
-
-        if (practiceEngine.getArenaHandler().getArenaChunks().containsKey(chunkPosition)) {
-            event.setCancelled(true);
-            return;
-        }
-
         Location realLocation = new Location(chunk.getWorld(), chunk.getX() * 16, 0, chunk.getZ() * 16);
         if (realLocation.distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
             event.setCancelled(true);
+        }
+
+        for (Entity entity : chunk.getEntities()) {
+            if (entity instanceof Zombie) {
+                event.setCancelled(true);
+            }
         }
     }
 
@@ -844,8 +862,11 @@ public class MatchListener implements PacketListener, Listener {
             offlinePlayerData.setLogoutTime(System.currentTimeMillis());
 
             Zombie zombie = (Zombie) player.getWorld().spawnEntity(player.getLocation(), EntityType.ZOMBIE);
+
+            KnockbackEntity knockback = ((CraftZombie) zombie).getHandle();
+            knockback.setAI(false);
+
             zombie.setBaby(false);
-            zombie.setAi(false);
             zombie.setCustomName("§4✗ §c" + player.getName());
             zombie.setCustomNameVisible(true);
             zombie.setCanPickupItems(false);
