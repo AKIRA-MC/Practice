@@ -23,11 +23,15 @@ public interface PracticeItem {
             itemBuilder.addEnchant(Enchantment.DURABILITY, 1);
         }
 
-        return itemBuilder.hideItemFlags().toItemStack();
+        return itemBuilder.toItemStack();
     }
 
     default void setCoolName(ItemBuilder itemBuilder, Player player, String name) {
         itemBuilder.setName(name + CC.translate(player, "right_click"));
+    }
+
+    default boolean isHead() {
+        return false;
     }
 
     Material getMaterial();
