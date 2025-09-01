@@ -243,7 +243,6 @@ public class EnginePracticeProfile implements PracticeProfile {
             return;
         }
 
-        showLeaderboard();
         player.teleport(practiceEngine.getServerHandler().getSpawnLocation());
         ((CraftPlayer) player).getHandle().getDataWatcher().watch(9, (byte) 0);
 
@@ -259,8 +258,8 @@ public class EnginePracticeProfile implements PracticeProfile {
 
     @Override
     public void createUpRankAnimation(EloRank eloRank, Player player) {
-        new Scheduler.Builder().asTimerTask(1).addSupplierCanceller(() -> !player.isOnline()).asTask(new ActionRunnable() {
-            private int i = 15 * 9;
+        new Scheduler.Builder().asTimerTask(3).addSupplierCanceller(() -> !player.isOnline()).asTask(new ActionRunnable() {
+            private int i = 15 * 2;
 
             @Override
             public void run() {
@@ -269,7 +268,7 @@ public class EnginePracticeProfile implements PracticeProfile {
                     return;
                 }
 
-                if (i % 6 == 0) {
+                if (i % 8 == 0) {
                     spawnFireworks(player.getEyeLocation());
                 }
 
