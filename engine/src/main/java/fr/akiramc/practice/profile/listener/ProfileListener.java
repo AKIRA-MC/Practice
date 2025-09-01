@@ -12,7 +12,6 @@ import fr.akiramc.bukkit.event.PlayerFreezeEvent;
 import fr.akiramc.bukkit.event.PlayerLanguageEvent;
 import fr.akiramc.bukkit.util.SitUtil;
 import fr.akiramc.bukkit.util.chat.CC;
-import fr.akiramc.bukkit.util.particle.ParticleEffect;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
 import fr.akiramc.practice.match.Match;
@@ -35,10 +34,10 @@ import fr.akiramc.shared.profile.practice.PracticeSeason;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
 import fr.akiramc.shared.util.chat.SharedColor;
-import fr.akiramc.spigot.AkiraSpigot;
-import fr.akiramc.spigot.api.event.player.PlayerTrackerUpdateEvent;
-import fr.akiramc.spigot.knockback.Knockback;
+import io.stryx.spigot.api.event.player.PlayerTrackerUpdateEvent;
 import lombok.RequiredArgsConstructor;
+import net.akiramc.spigot.knockback.Knockback;
+import net.akiramc.spigot.knockback.KnockbackHandler;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.EntityLiving;
 import org.bukkit.*;
@@ -75,6 +74,10 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
         Player player = event.getPlayer();
         EnginePracticeProfile profile = profileHandler.getProfile(player);
 
+        if (player.getLocation().distance(practiceEngine.getServerHandler().getSpawnLocation()) <= 500) {
+            event.setCancelled(true);
+        }
+
         if (!ClientAPI.DEV) {
             return;
         }
@@ -105,8 +108,6 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
                 player.setVelocity(velocity);
                 player.playSound(player.getLocation(), Sound.FIREWORK_LAUNCH, 1f, 1f);
-                ParticleEffect.SMOKE_NORMAL.display(0.3f, 0.3f, 0.3f, 0, 20, player.getLocation(), 100);
-                ParticleEffect.FLAME.display(0.3f, 0.3f, 0.3f, 0, 7, player.getLocation(), 100);
             }
         }
     }
@@ -337,33 +338,47 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
     @EventHandler(priority = EventPriority.LOW)
     public void onLogin(AsyncPlayerPreLoginEvent event) {
-        UUID uniqueId = event.getUniqueId();
-        Profile profile = API.getProfileHandler().getProfile(uniqueId);
-        String name = profile.getName();
+        try {
+            System.out.println("1");
+            UUID uniqueId = event.getUniqueId();
+            Profile profile = API.getProfileHandler().getProfile(uniqueId);
+            String name = profile.getName();
 
-        if (practiceEngine.getMatchHandler().isEloRecalculation()) {
-            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "ELO Recalc in progress. Please try again later.");
-            return;
+            System.out.println("2");
+            if (practiceEngine.getMatchHandler().isEloRecalculation()) {
+                event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "ELO Recalc in progress. Please try again later.");
+                return;
+            }
+
+            System.out.println("3");
+            EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
+            EnginePracticeProfile practiceProfile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
+
+            System.out.println("4");
+
+            SharedColor color = API.getProfileHandler().getColor(uniqueId);
+            practiceProfile.setNameColor(color);
+            System.out.println("5");
+
+            if (profileData == null) {
+                profileData = new EngineProfileData(practiceEngine, uniqueId, name);
+                profileHandler.saveProfileData(profileData);
+            }
+            System.out.println("6");
+
+            if (!profileData.getName().equals(name)) {
+                profileData.setName(name);
+                profileHandler.saveProfileData(profileData);
+                System.out.println("7");
+            }
+
+            profileHandler.getOnlineProfilesData().put(uniqueId, profileData);
+            profileHandler.getProfiles().put(uniqueId, practiceProfile);
+            System.out.println("8");
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-        EngineProfileData profileData = (EngineProfileData) profileHandler.loadProfileData(uniqueId);
-        EnginePracticeProfile practiceProfile = new EnginePracticeProfile(practiceEngine, uniqueId, name);
-
-        SharedColor color = API.getProfileHandler().getColor(uniqueId);
-        practiceProfile.setNameColor(color);
-
-        if (profileData == null) {
-            profileData = new EngineProfileData(practiceEngine, uniqueId, name);
-            profileHandler.saveProfileData(profileData);
-        }
-
-        if (!profileData.getName().equals(name)) {
-            profileData.setName(name);
-            profileHandler.saveProfileData(profileData);
-        }
-
-        profileHandler.getOnlineProfilesData().put(uniqueId, profileData);
-        profileHandler.getProfiles().put(uniqueId, practiceProfile);
     }
 
     @EventHandler
@@ -422,9 +437,9 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
             Knockback<?, ?, ?, ?> knockback;
             EngineKit engineKit = (EngineKit) match.getKit();
             if (engineKit.getKnockbackProfile() == null) {
-                knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile("vanilla");
+                knockback = KnockbackHandler.INSTANCE.getKnockbackProfile("vanilla");
             } else {
-                knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile(engineKit.getKnockbackProfile());
+                knockback = KnockbackHandler.INSTANCE.getKnockbackProfile(engineKit.getKnockbackProfile());
             }
             player.setKnockback(knockback);
 
