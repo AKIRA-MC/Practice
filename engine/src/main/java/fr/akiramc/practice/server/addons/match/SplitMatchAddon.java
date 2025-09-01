@@ -82,6 +82,10 @@ public class SplitMatchAddon extends SidebarAddon {
                         }
 
                         MatchPlayer matchPlayer = match.getMatchPlayer(player.getUniqueId());
+                        if (matchPlayer == null) {
+                            return null;
+                        }
+
                         MatchTeam team = matchPlayer.getTeam().equals(match.getTeamA()) ? match.getTeamB() : match.getTeamA();
 
                         int totalPlayers = team.getMatchPlayers().size();
