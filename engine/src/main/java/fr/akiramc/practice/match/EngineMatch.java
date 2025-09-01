@@ -262,6 +262,9 @@ public class EngineMatch implements Match, DataSerializable {
             Player player = matchPlayer.getPlayer();
 
             if (player != null) {
+                player.setFireTicks(0);
+                player.setFallDistance(0);
+
                 SitUtil.sit(player, false);
                 if (engineMatchPlayer.getSelectedKit() != null) {
                     engineMatchPlayer.getSelectedKit().getKit().onStart(matchPlayer, player);
@@ -407,8 +410,8 @@ public class EngineMatch implements Match, DataSerializable {
                 }
             }
 
-            this.interactionData.endMatch();
-            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> arena.setFree(position, true), 10 * 20);
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> this.interactionData.endMatch(), 5 * 20);
+            Bukkit.getScheduler().runTaskLater(practiceEngine, () -> arena.setFree(position, true), 30 * 20);
         }, 4 * 20 + 5);
 
         MatchTeam winningTeam = this.getWinningTeam();

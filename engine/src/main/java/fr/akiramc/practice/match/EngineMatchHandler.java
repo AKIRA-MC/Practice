@@ -63,6 +63,8 @@ public class EngineMatchHandler implements MatchHandler {
 
     private final Map<Kit, List<PracticeProfile>> queues = new HashMap<>();
 
+    private boolean queueDisabled = false;
+
     public EngineMatchHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
 
@@ -244,9 +246,7 @@ public class EngineMatchHandler implements MatchHandler {
 
     @Override
     public EngineMatch getMatch(Location location) {
-        return this.matches.stream().filter(match -> match.getArena().getPositions().stream()
-                .filter(arenaPosition -> arenaPosition.getCenter().getWorld().equals(location.getWorld()))
-                .anyMatch(position -> position.getCenter().distance(location) <= 150)).findFirst().orElse(null);
+        return this.matches.stream().filter(match -> match.getPosition().getCenter().distance(location) <= 150).findFirst().orElse(null);
     }
 
     @Override

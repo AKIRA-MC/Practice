@@ -84,9 +84,7 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.name = name;
         this.uniqueId = uniqueId;
 
-        if (!match.isRanked()) {
-            lastPearl = 0;
-        }
+        lastPearl = 0;
     }
 
     @Override
@@ -224,7 +222,9 @@ public class EngineMatchPlayer implements MatchPlayer, DataSerializable {
         this.isDead = true;
 
         match.testEnd();
-        match.sendDeathMessage(this, player, killer);
+        if (player != null) {
+            match.sendDeathMessage(this, player, killer);
+        }
 
         if (player == null || !player.isOnline()) {
             deathArmor = offlinePlayerData.getArmor();
