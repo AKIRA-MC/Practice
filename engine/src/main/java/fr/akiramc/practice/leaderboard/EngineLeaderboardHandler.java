@@ -180,54 +180,57 @@ public class EngineLeaderboardHandler implements LeaderboardHandler {
     }
 
     public void showLeaderboard(EnginePracticeProfile profile, Player player) {
-        Kit kit = profile.getLeaderboardKit();
-        
-        // Note: We're keeping the hologram structure as is since it's a critical display element
-        // The hologram itself isn't player-specific in the way it's constructed
-        HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
-                .line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"))
-                .line(new TextLine("§e§l» §fLeaderboard §6§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))
-                .line(SpacerLine.createSmall());
+        practiceEngine.getExecutorService().execute(() -> {
+            Kit kit = profile.getLeaderboardKit();
 
-        List<EngineLeaderboardData> leaderboardDataList = kit == null ? this.globalLeaderboard : this.kitLeaderboards.get(kit);
-        if (leaderboardDataList == null) {
-            return;
-        }
+            // Note: We're keeping the hologram structure as is since it's a critical display element
+            // The hologram itself isn't player-specific in the way it's constructed
+            HologramBuilder builder = new HologramBuilder(this.leaderboardsLocation)
+                    .line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"))
+                    .line(new TextLine("§e§l» §fLeaderboard §6§l" + (kit == null ? "Global" : kit.getName()) + " §e§l«"))
+                    .line(SpacerLine.createSmall());
 
-        for (int i = 0; i < 10; i++) {
-            if (i >= leaderboardDataList.size()) {
-                break;
+            List<EngineLeaderboardData> leaderboardDataList = kit == null ? this.globalLeaderboard : this.kitLeaderboards.get(kit);
+            if (leaderboardDataList == null) {
+                return;
             }
 
-            EngineLeaderboardData data = leaderboardDataList.get(i);
-            EloRank eloRank = EloRank.getRank(data.getElo());
-            ChatColor color = switch (i) {
-                case 0 -> ChatColor.GOLD;
-                case 1 -> ChatColor.GRAY;
-                case 2 -> ChatColor.YELLOW;
-                default -> ChatColor.WHITE;
-            };
-            builder.line(new TextLine(color.toString() + (i + 1) + " §8» " + data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor().toString() + data.getElo() + "§8)"
-            ));
-        }
-        builder.line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"));
-
-        Hologram nonRenderedHologram = builder.getNonRenderedHologram();
-        Hologram hologram = profile.getLeaderboardHologram();
-        if (hologram != null && hologram.getLines().size() == nonRenderedHologram.getLines().size() && !BukkitAPI.isLegacyVersion(player)) {
-            int i = -1;
-            for (Line<?> line : nonRenderedHologram.getLines()) {
-                i++;
-                if (line instanceof TextLine textLine && hologram.getLines().get(i) instanceof TextLine otherTextLine) {
-                    otherTextLine.setText(textLine.getText());
+            for (int i = 0; i < 10; i++) {
+                if (i >= leaderboardDataList.size()) {
+                    break;
                 }
+
+                EngineLeaderboardData data = leaderboardDataList.get(i);
+                EloRank eloRank = EloRank.getRank(data.getElo());
+                ChatColor color = switch (i) {
+                    case 0 -> ChatColor.GOLD;
+                    case 1 -> ChatColor.GRAY;
+                    case 2 -> ChatColor.YELLOW;
+                    default -> ChatColor.WHITE;
+                };
+                builder.line(new TextLine(color.toString() + (i + 1) + " §8» " + data.getPrefix() + data.getUsername() + " §8(" + eloRank.getColor().toString() + data.getElo() + "§8)"
+                ));
             }
-        } else {
-            if (hologram != null) {
-                hologram.remove();
+            builder.line(new TextLine("§f§m+---§e§m---§6§m----------§e§m---§f§m---+"));
+
+            Hologram nonRenderedHologram = builder.getNonRenderedHologram();
+            Hologram hologram = profile.getLeaderboardHologram();
+            if (hologram != null && hologram.getLines().size() == nonRenderedHologram.getLines().size() && !BukkitAPI.isLegacyVersion(player)) {
+                int i = -1;
+                for (Line<?> line : nonRenderedHologram.getLines()) {
+                    i++;
+                    if (line instanceof TextLine textLine && hologram.getLines().get(i) instanceof TextLine otherTextLine) {
+                        otherTextLine.setText(textLine.getText());
+                    }
+                }
+            } else {
+                if (hologram != null) {
+                    hologram.remove();
+                }
+                profile.setLeaderboardHologram(builder.buildFor(Collections.singleton(player)));
             }
-            profile.setLeaderboardHologram(builder.buildFor(Collections.singleton(player)));
-        }
+
+        });
     }
 
     @Override

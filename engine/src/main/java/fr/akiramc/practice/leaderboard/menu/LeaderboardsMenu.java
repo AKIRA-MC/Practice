@@ -120,6 +120,7 @@ public class LeaderboardsMenu extends Menu {
                 EnginePracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
                 profile.setLeaderboardKit(null);
                 profile.showLeaderboard();
+                player.closeInventory();
                 player.teleport(leaderboardHandler.getTeleportLeaderboardsLocation());
                 return;
             }
