@@ -4,6 +4,8 @@ import com.github.retrooper.packetevents.util.Vector3i;
 import com.google.common.util.concurrent.ListenableScheduledFuture;
 import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.util.schematics.Schematic;
+import fr.akiramc.bukkit.util.schematics.event.BlockInfo;
+import fr.akiramc.bukkit.util.schematics.event.SchematicEvent;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.arena.Arena;
 import fr.akiramc.practice.arena.EngineArena;
@@ -14,6 +16,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.imanity.imanityspigot.arena.v2.api.ArenaAPI;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -28,12 +31,14 @@ public class ArenaCreatorTask implements Runnable {
     private final ListenableScheduledFuture<?> task;
 
     private final List<EngineArena> validArenas;
+    private final Map<EngineArena, Integer> arenaDuplicationCount = new HashMap<>();
+    private final Map<EngineArena, Integer> arenaCurrentCount = new HashMap<>();
     private final List<EngineArena> queuedArenas = new ArrayList<>();
     private final Map<EngineArena, Schematic> schematics = new HashMap<>();
 
     private int x = 10_000;
     private int z = 10_000;
-    private int rows = 0;
+    private int totalCreated = 0;
 
     public ArenaCreatorTask(PracticeEngine practiceEngine, EngineArenaHandler arenaHandler) {
         this.practiceEngine = practiceEngine;
@@ -42,8 +47,20 @@ public class ArenaCreatorTask implements Runnable {
                 .filter(arena -> !arena.getKits().isEmpty())
                 .map(arena -> (EngineArena) arena)
                 .toList();
-        this.queuedArenas.addAll(validArenas);
 
+        // Déterminer le nombre de duplications pour chaque arène
+        for (EngineArena validArena : validArenas) {
+            int duplications = 1;
+            arenaDuplicationCount.put(validArena, duplications);
+            arenaCurrentCount.put(validArena, 0);
+
+            // Ajouter l'arène à la queue selon le nombre de duplications nécessaires
+            for (int i = 0; i < duplications; i++) {
+                queuedArenas.add(validArena);
+            }
+        }
+
+        // Charger les schematics
         for (EngineArena validArena : validArenas) {
             try {
                 Schematic schematic = new Schematic(new File(BukkitAPI.getPlugin().getDataFolder(), "schematics/" + validArena.getSchematicName() + ".schematic"), true, false, true);
@@ -53,23 +70,15 @@ public class ArenaCreatorTask implements Runnable {
             }
         }
 
-        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 150, TimeUnit.MILLISECONDS);
+        task = API.getExecutorService().scheduleAtFixedRate(this, 0, 200, TimeUnit.MILLISECONDS);
     }
 
     @Override
     public void run() {
-        if (rows >= 25) {
-            task.cancel(false);
-            return;
-        }
-
-        if (queuedArenas.isEmpty()) {
-            queuedArenas.addAll(validArenas);
-            rows++;
-        }
-
+        // Vérifier si toutes les arènes ont été créées
         if (queuedArenas.isEmpty()) {
             task.cancel(false);
+            practiceEngine.getLogger().info("Arena creation completed. Total arenas created: " + totalCreated);
             return;
         }
 
@@ -82,6 +91,11 @@ public class ArenaCreatorTask implements Runnable {
         EngineArena arena = queuedArenas.removeFirst();
         Location pasteLocation = arena.getPasteLocation();
         Schematic schematic = schematics.get(arena);
+
+        // Si pas de schematic, passer à la prochaine arène
+        if (schematic == null) {
+            return;
+        }
 
         World world = arena.getName().contains("Nether") ? Bukkit.getWorld("arenas_nether") : practiceEngine.getServer().getWorld("world");
         Location location = new Location(world, x, pasteLocation.getBlockY(), z);
@@ -112,11 +126,15 @@ public class ArenaCreatorTask implements Runnable {
 
         newPosition.setPasteLocation(location);
 
-        schematic.paste(location, true, new Schematic.SchematicEvent() {
+        // Incrémenter le compteur pour cette arène
+        arenaCurrentCount.put(arena, arenaCurrentCount.get(arena) + 1);
+        totalCreated++;
+
+        schematic.paste(location, true, new SchematicEvent() {
             @Override
-            public void onPasteEnd(Short width, Short length) {
+            public void onPasteEnd(short width, short length) {
                 synchronized (ArenaCreatorTask.this) {
-                    arena.addPosition(newPosition);
+                    arena.setArenaPosition(newPosition);
 
                     Location center = newPosition.getCenter();
                     if (center != null) {
@@ -139,11 +157,21 @@ public class ArenaCreatorTask implements Runnable {
                             }
                         }
                     }
+
+                    // Log de progression
+                    practiceEngine.getLogger().info("Created arena " + arena.getName() + " (" +
+                            arenaCurrentCount.get(arena) + "/" + arenaDuplicationCount.get(arena) + ")");
                 }
+
+                Location corner1 = location.clone();
+                Location corner2 = location.clone().add(width, 0, length);
+                corner2.setY(256);
+                newPosition.setSnapshot(ArenaAPI.createSnapshot(world, corner1, corner2));
+                newPosition.setSchematicSpawn(corner1);
             }
 
             @Override
-            public Schematic.BlockInfo onPaste(Location loc, Schematic.BlockInfo info) {
+            public BlockInfo onPaste(Location loc, BlockInfo info) {
                 if (info.material == Material.STONE && info.data != 0) {
                     info.data = 0;
                 }
@@ -165,8 +193,5 @@ public class ArenaCreatorTask implements Runnable {
                 return info;
             }
         });
-
-        //                practiceEngine.getArenaHandler().getArenaChunks().put(chunkCoords, newPosition);
-        //                newPosition.getChunkPositions().add(chunkCoords);
     }
 }

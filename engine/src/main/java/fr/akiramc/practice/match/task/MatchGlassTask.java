@@ -25,13 +25,13 @@ public class MatchGlassTask implements Runnable {
 
     private final ConcurrentHashMap<Match, Map<Location, BlockData>> originalBlocks = new ConcurrentHashMap<>();
 
-    private static final int RENDER_DISTANCE = 4;
+    private static final int RENDER_DISTANCE = 3;
 
     public MatchGlassTask(PracticeEngine practiceEngine, EngineMatchHandler matchHandler) {
         this.practiceEngine = practiceEngine;
         this.matchHandler = matchHandler;
 
-        practiceEngine.getExecutorService().scheduleAtFixedRate(this, 0, 300, TimeUnit.MILLISECONDS);
+        practiceEngine.getExecutorService().scheduleAtFixedRate(this, 0, 600, TimeUnit.MILLISECONDS);
     }
 
     @Override
@@ -133,9 +133,15 @@ public class MatchGlassTask implements Runnable {
     }
 
     private boolean isWithinSquareDistance(Location loc1, Location loc2) {
-        return Math.abs(loc1.getBlockX() - loc2.getBlockX()) <= MatchGlassTask.RENDER_DISTANCE &&
-                Math.abs(loc1.getBlockZ() - loc2.getBlockZ()) <= MatchGlassTask.RENDER_DISTANCE &&
-                Math.abs(loc1.getBlockY() - loc2.getBlockY()) <= MatchGlassTask.RENDER_DISTANCE;
+        int x1 = (int) loc1.getX();
+        int y1 = (int) loc1.getY();
+        int z1 = (int) loc1.getZ();
+        int x2 = (int) loc2.getX();
+        int y2 = (int) loc2.getY();
+        int z2 = (int) loc2.getZ();
+        return Math.abs(x1 - x2) <= MatchGlassTask.RENDER_DISTANCE &&
+                Math.abs(z1 - z2) <= MatchGlassTask.RENDER_DISTANCE &&
+                Math.abs(y1 - y2) <= MatchGlassTask.RENDER_DISTANCE;
     }
 
     private static class BlockChange {

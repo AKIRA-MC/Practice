@@ -20,9 +20,9 @@ import fr.akiramc.practice.profile.PracticeProfile;
 import fr.akiramc.practice.profile.data.ProfileData;
 import fr.akiramc.practice.profile.queue.ProfileQueue;
 import fr.akiramc.shared.profile.practice.EloRank;
-import fr.akiramc.spigot.AkiraSpigot;
-import fr.akiramc.spigot.knockback.Knockback;
 import lombok.Setter;
+import net.akiramc.spigot.knockback.Knockback;
+import net.akiramc.spigot.knockback.KnockbackHandler;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.*;
@@ -138,12 +138,12 @@ public class MatchTask extends BukkitRunnable {
 
         Knockback<?, ?, ?, ?> knockback;
         if (match.getKit().getKnockbackProfile() == null) {
-            knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile("vanilla");
+            knockback = KnockbackHandler.INSTANCE.getKnockbackProfile("vanilla");
         } else {
-            knockback = AkiraSpigot.getInstance().getKnockbackHandler().getKnockbackProfile(match.getKit().getKnockbackProfile());
+            knockback = KnockbackHandler.INSTANCE.getKnockbackProfile(match.getKit().getKnockbackProfile());
         }
-
         player.setKnockback(knockback);
+
         player.setWalkSpeed(0.2F);
         player.setFireTicks(0);
         player.setFallDistance(0);
@@ -400,9 +400,13 @@ public class MatchTask extends BukkitRunnable {
         if (hasEnderPearl) {
             for (MatchPlayer matchPlayer : match.getMatchPlayers()) {
                 EngineMatchPlayer engineMatchPlayer = (EngineMatchPlayer) matchPlayer;
-                Player player = matchPlayer.getPlayer();
                 long lastPearl = engineMatchPlayer.getLastPearl();
-                if (player != null && lastPearl != 0 && System.currentTimeMillis() - lastPearl < MatchDataListener.ENDER_PEARL_COOLDOWN) {
+                if (lastPearl != 0 && System.currentTimeMillis() - lastPearl < MatchDataListener.ENDER_PEARL_COOLDOWN) {
+                    Player player = matchPlayer.getPlayer();
+                    if (player == null) {
+                        continue;
+                    }
+
                     long timeLeft = MatchDataListener.ENDER_PEARL_COOLDOWN - (System.currentTimeMillis() - lastPearl);
                     float total = (float) timeLeft / MatchDataListener.ENDER_PEARL_COOLDOWN;
                     int secondsLeft = (int) (timeLeft / 1000);

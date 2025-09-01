@@ -20,7 +20,6 @@ import lombok.SneakyThrows;
 import net.minecraft.server.v1_8_R3.EntityHuman;
 import net.minecraft.server.v1_8_R3.EntityPlayer;
 import net.minecraft.server.v1_8_R3.EnumAnimation;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -39,7 +38,7 @@ public class ReplayTask extends BukkitRunnable {
     private final Replay replay;
 
     public void start() {
-        this.runTaskTimer(practiceEngine, 1L, 1L);
+        this.runTaskTimerAsynchronously(practiceEngine, 1L, 1L);
     }
 
     @Override
@@ -85,28 +84,30 @@ public class ReplayTask extends BukkitRunnable {
                         (byte) currentItem.getDurability(), enchanted));
             }
 
-            ItemStack[] oldArmor = practiceProfile.getLatestArmor();
-            ItemStack[] armorContents = player.getInventory().getArmorContents();
-            for (int i = 0, armorContentsLength = armorContents.length; i < armorContentsLength; i++) {
-                ItemStack armorContent = armorContents[i];
-                ItemStack compareItem = oldArmor[i];
-                if (((compareItem == null || armorContent == null) && compareItem != armorContent)
-                        || armorContent.getType() != compareItem.getType()) {
-                    if (armorContent == null) {
-                        armorContent = new ItemStack(Material.AIR);
+            if (tick % 5 == 0) {
+                ItemStack[] oldArmor = practiceProfile.getLatestArmor();
+                ItemStack[] armorContents = player.getInventory().getArmorContents();
+                for (int i = 0, armorContentsLength = armorContents.length; i < armorContentsLength; i++) {
+                    ItemStack armorContent = armorContents[i];
+                    ItemStack compareItem = oldArmor[i];
+                    if (((compareItem == null || armorContent == null) && compareItem != armorContent)
+                            || armorContent.getType() != compareItem.getType()) {
+                        if (armorContent == null) {
+                            armorContent = new ItemStack(Material.AIR);
+                        }
+                        boolean enchanted = !armorContent.getEnchantments().isEmpty();
+                        EquipmentSlot equipmentSlot = switch (i) {
+                            case 0 -> EquipmentSlot.BOOTS;
+                            case 1 -> EquipmentSlot.LEGGINGS;
+                            case 2 -> EquipmentSlot.CHEST_PLATE;
+                            default -> EquipmentSlot.HELMET;
+                        };
+                        playerInventoryActions.add(new PlayerInventoryAction(player.getUniqueId(), equipmentSlot, armorContent.getType(),
+                                armorContent.getData().getData(), enchanted));
                     }
-                    boolean enchanted = !armorContent.getEnchantments().isEmpty();
-                    EquipmentSlot equipmentSlot = switch (i) {
-                        case 0 -> EquipmentSlot.BOOTS;
-                        case 1 -> EquipmentSlot.LEGGINGS;
-                        case 2 -> EquipmentSlot.CHEST_PLATE;
-                        default -> EquipmentSlot.HELMET;
-                    };
-                    playerInventoryActions.add(new PlayerInventoryAction(player.getUniqueId(), equipmentSlot, armorContent.getType(),
-                            armorContent.getData().getData(), enchanted));
                 }
+                practiceProfile.setLatestArmor(armorContents);
             }
-            practiceProfile.setLatestArmor(armorContents);
         }
 
         replay.addAction(ReplayAction.PLAYER_INFO, playerInfoActions);
