@@ -33,17 +33,21 @@ import fr.akiramc.practice.server.overrider.PracticeMenuOverrider;
 import fr.akiramc.practice.server.updater.PracticeUpdater;
 import fr.akiramc.practice.tablist.TablistHandler;
 import fr.akiramc.shared.API;
-import fr.akiramc.spigot.knockback.KnockbackCommand;
 import lombok.Getter;
 import lombok.SneakyThrows;
+import net.akiramc.spigot.knockback.KnockbackCommand;
 import org.bukkit.*;
 import org.bukkit.block.BlockFace;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapelessRecipe;
 import org.bukkit.material.MaterialData;
 import org.bukkit.plugin.PluginManager;
+import org.imanity.imanityspigot.arena.v2.api.ArenaAPI;
+import org.imanity.imanityspigot.arena.v2.command.ArenaCommand;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -56,6 +60,7 @@ public class EngineServerHandler implements ServerHandler {
     private final TablistHandler tablistHandler;
 
     private final World world;
+    private final World arenasWorld;
     private final World arenasNetherWorld;
 
     private final Location spawnLocation;
@@ -66,6 +71,7 @@ public class EngineServerHandler implements ServerHandler {
 
         this.arenasNetherWorld = new WorldCreator("arenas_nether").environment(World.Environment.NETHER).generator(new VoidGenerator()).createWorld();
         this.world = Bukkit.getWorld("world");
+        this.arenasWorld = ArenaAPI.createOrGetVoidWorld("arenas");
         this.spawnLocation = new Location(world, 0.5, 142.1, 0.5, 180, 0);
 
         this.loadWorldSettings();
@@ -89,6 +95,14 @@ public class EngineServerHandler implements ServerHandler {
         Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
             KnockbackCommand knockbackCommand = new KnockbackCommand();
             BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("knockback", knockbackCommand);
+
+            ArenaCommand arenaCommand = new ArenaCommand();
+            BukkitEngine.getInstance().getCommandHandler().getCommandMap().register("arena", new Command("arenas") {
+                @Override
+                public boolean execute(CommandSender commandSender, String s, String[] strings) {
+                    return arenaCommand.onCommand(commandSender, this, s, strings);
+                }
+            });
         }, 4 * 20);
 
         CC.AKIRA_PREFIX = "";
@@ -173,7 +187,7 @@ public class EngineServerHandler implements ServerHandler {
     }
 
     private void loadWorldSettings() {
-        for (World world : new World[]{world, arenasNetherWorld}) {
+        for (World world : new World[]{world, arenasWorld, arenasNetherWorld}) {
             world.setGameRuleValue("doDaylightCycle", "false");
             world.setGameRuleValue("randomTickSpeed", "0");
             world.setGameRuleValue("doMobSpawning", "false");
@@ -192,6 +206,7 @@ public class EngineServerHandler implements ServerHandler {
         ScoreboardHandler scoreboardHandler = BukkitAPI.getScoreboardHandler();
         Sidebar sidebar = scoreboardHandler.getSidebar(world);
         scoreboardHandler.setSidebarMirror(world, arenasNetherWorld);
+        scoreboardHandler.setSidebarMirror(world, arenasWorld);
 
         sidebar.updateTitle("§6§lAKIRA §7▏ §fPractice");
 

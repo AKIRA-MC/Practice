@@ -25,7 +25,7 @@ public class TablistHandler {
     private TablistThread thread;
 
     private boolean hook;
-    private long ticks = 20L;
+    private long ticks = 40L;
 
     public TablistHandler(PracticeEngine practiceEngine) {
         this.practiceEngine = practiceEngine;
@@ -37,7 +37,7 @@ public class TablistHandler {
     public void registerAdapter(TabAdapter tabAdapter, long ticks) {
         this.adapter = tabAdapter;
 
-        this.ticks = Math.max(ticks, 20L);
+        this.ticks = Math.max(ticks, 40L);
         this.thread = new TablistThread(this);
         this.thread.start();
     }
