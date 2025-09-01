@@ -12,11 +12,9 @@ public class CustomSlime extends EntitySlime {
     
     public CustomSlime(World world) {
         super(world);
-        System.out.println("[CustomSlime] Creating CustomSlime entity");
         this.setSize(2); // Medium size slime
         this.persistent = true;
         this.fireProof = true;
-        System.out.println("[CustomSlime] CustomSlime created successfully");
     }
     
     public void setOwner(Player owner, String displayName) {
@@ -24,7 +22,6 @@ public class CustomSlime extends EntitySlime {
         this.displayName = displayName;
         this.setCustomName(displayName);
         this.setCustomNameVisible(true);
-        System.out.println("[CustomSlime] Owner set: " + owner.getName());
     }
     
     @Override
@@ -71,8 +68,6 @@ public class CustomSlime extends EntitySlime {
                 
                 // Trigger jump animation
                 this.getControllerJump().a();
-                
-                System.out.println("[CustomSlime] Jumping towards owner (distance: " + distance + ")");
             }
         }
     }

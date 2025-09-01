@@ -8,11 +8,9 @@ public class CustomSpider extends EntitySpider {
     
     public CustomSpider(World world) {
         super(world);
-        System.out.println("[CustomSpider] Creating CustomSpider entity");
         this.controller = new CustomPetController(this);
         this.persistent = true;
         this.fireProof = true;
-        System.out.println("[CustomSpider] CustomSpider created successfully");
     }
     
     @Override

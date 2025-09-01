@@ -12,11 +12,9 @@ public class CustomMagmaCube extends EntityMagmaCube {
     
     public CustomMagmaCube(World world) {
         super(world);
-        System.out.println("[CustomMagmaCube] Creating CustomMagmaCube entity");
         this.setSize(2);
         this.persistent = true;
         this.fireProof = true;
-        System.out.println("[CustomMagmaCube] CustomMagmaCube created successfully");
     }
     
     public void setOwner(Player owner, String displayName) {
@@ -24,7 +22,6 @@ public class CustomMagmaCube extends EntityMagmaCube {
         this.displayName = displayName;
         this.setCustomName(displayName);
         this.setCustomNameVisible(true);
-        System.out.println("[CustomMagmaCube] Owner set: " + owner.getName());
     }
     
     @Override
@@ -72,7 +69,6 @@ public class CustomMagmaCube extends EntityMagmaCube {
                 // Trigger jump animation
                 this.getControllerJump().a();
                 
-                System.out.println("[CustomMagmaCube] Jumping towards owner (distance: " + distance + ")");
             }
         }
     }

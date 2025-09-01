@@ -15,8 +15,6 @@ public class PetEntityRegistry {
             return; // Prevent double registration
         }
         
-        System.out.println("[PetRegistry] Starting custom pet entity registration...");
-        
         // Register each custom entity
         registerEntity("Bat", 65, EntityType.BAT, CustomBat.class);
         registerEntity("Chicken", 93, EntityType.CHICKEN, CustomChicken.class);
@@ -35,14 +33,11 @@ public class PetEntityRegistry {
         registerEntity("CaveSpider", 59, EntityType.CAVE_SPIDER, CustomCaveSpider.class);
         
         registered = true;
-        System.out.println("[PetRegistry] Custom pet entity registration complete!");
     }
     
     @SuppressWarnings("unchecked")
     private static void registerEntity(String name, int id, EntityType entityType, Class<?> customClass) {
         try {
-            System.out.println("[PetRegistry] Registering " + name + " (ID: " + id + ") -> " + customClass.getSimpleName());
-            
             // Get the registry maps from EntityTypes
             Field cField = EntityTypes.class.getDeclaredField("c"); // name -> class
             Field dField = EntityTypes.class.getDeclaredField("d"); // class -> name
@@ -62,12 +57,6 @@ public class PetEntityRegistry {
             Map<Class<?>, Integer> f = (Map<Class<?>, Integer>) fField.get(null);
             Map<String, Integer> g = (Map<String, Integer>) gField.get(null);
             
-            // Store the old class for debugging
-            Class<?> oldClass = c.get(name);
-            if (oldClass != null) {
-                System.out.println("[PetRegistry]   - Replacing " + oldClass.getName());
-            }
-            
             // Remove old entries if they exist
             if (c.containsKey(name)) {
                 Class<?> old = c.get(name);
@@ -86,9 +75,7 @@ public class PetEntityRegistry {
             e.put(id, customClass);
             f.put(customClass, id);
             g.put(name, id);
-            
-            System.out.println("[PetRegistry]   - Successfully registered " + name);
-            
+
         } catch (Exception ex) {
             System.err.println("[PetRegistry] Failed to register " + name + ": " + ex.getMessage());
             ex.printStackTrace();

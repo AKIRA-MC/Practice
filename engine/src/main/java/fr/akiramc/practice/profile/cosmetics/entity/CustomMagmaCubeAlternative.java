@@ -9,7 +9,6 @@ public class CustomMagmaCubeAlternative extends EntityZombie {
     
     public CustomMagmaCubeAlternative(World world) {
         super(world);
-        System.out.println("[CustomMagmaCubeAlt] Creating Alternative MagmaCube entity");
         this.controller = new CustomPetController(this);
         this.persistent = true;
         this.fireProof = true;
@@ -20,7 +19,6 @@ public class CustomMagmaCubeAlternative extends EntityZombie {
         this.setCustomName("§cMagma Cube");
         this.setCustomNameVisible(false);
         
-        System.out.println("[CustomMagmaCubeAlt] Alternative MagmaCube created successfully");
     }
     
     @Override

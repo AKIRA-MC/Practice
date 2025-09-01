@@ -29,9 +29,6 @@ public class CustomPetController {
         
         if (followGoal != null) {
             followGoal.setOwner(owner);
-            System.out.println("[CustomPetController] Owner set for " + entity.getClass().getSimpleName() + " - Owner: " + owner.getName());
-        } else {
-            System.err.println("[CustomPetController] followGoal is null for " + entity.getClass().getSimpleName());
         }
     }
     
