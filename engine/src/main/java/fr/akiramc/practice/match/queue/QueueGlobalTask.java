@@ -20,7 +20,7 @@ public class QueueGlobalTask extends BukkitRunnable {
         this.practiceEngine = practiceEngine;
         this.matchHandler = matchHandler;
 
-        this.runTaskTimer(practiceEngine, 40L, 2);
+        this.runTaskTimer(practiceEngine, 40L, 4);
     }
 
     @Override
