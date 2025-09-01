@@ -1,6 +1,5 @@
 package fr.akiramc.practice.match.data;
 
-import com.github.retrooper.packetevents.util.Vector3i;
 import fr.akiramc.practice.match.EngineMatch;
 import fr.akiramc.practice.profile.PracticeProfile;
 import lombok.Getter;
@@ -8,7 +7,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.craftbukkit.v1_8_R3.CraftWorld;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -42,13 +40,15 @@ public class MatchInteractionData {
             }
         }
 
-        for (Vector3i chunkPosition : match.getPosition().getChunkPositions()) {
-            int x = chunkPosition.getX();
-            int z = chunkPosition.getZ();
+        /*BukkitAPI.getExecutorService().execute(() -> {
+            for (Vector3i chunkPosition : match.getPosition().getChunkPositions()) {
+                int x = chunkPosition.getX();
+                int z = chunkPosition.getZ();
 
-            CraftWorld world = (CraftWorld) match.getPosition().getCenter().getWorld();
-            world.unloadChunk(x, z, false, false, true);
-        }
+                CraftWorld world = (CraftWorld) match.getPosition().getCenter().getWorld();
+                Bukkit.getScheduler().runTask(match.getPracticeEngine(), () -> world.unloadChunk(x, z, false, false, true));
+            }
+        });*/
 
         this.placedBlocks.clear();
         this.projectiles.clear();
