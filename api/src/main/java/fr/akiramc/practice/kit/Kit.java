@@ -74,4 +74,6 @@ public interface Kit {
     boolean isStartSit();
 
     int getUnrankedPower();
+
+    boolean isSumo();
 }
