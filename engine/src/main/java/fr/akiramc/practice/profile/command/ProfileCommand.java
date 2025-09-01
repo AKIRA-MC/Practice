@@ -205,6 +205,12 @@ public class ProfileCommand {
                 player -> practiceEngine.getMatchHandler().getEloRecalculationProcess().start()));
     }
 
+    @Command(names = "togglequeues", weight = RankWeight.RESP)
+    public void toggleQueueCommand(Player sender) {
+        practiceEngine.getMatchHandler().setQueueDisabled(!practiceEngine.getMatchHandler().isQueueDisabled());
+        sender.sendMessage(CC.prefix("Queue is now " + (practiceEngine.getMatchHandler().isQueueDisabled() ? "§cdisabled" : "§aenabled") + ".", CC.AKIRA_PREFIX));
+    }
+
     @Command(names = "adminstatsreset", weight = RankWeight.RESP, async = true)
     public void forceStatsResetCommand(Player sender, @Param(name = "joueur", completePlayers = true) String target,
                                        @Param(name = "reset") boolean reset) {

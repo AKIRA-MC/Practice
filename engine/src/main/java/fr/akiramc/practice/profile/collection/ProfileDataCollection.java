@@ -2,8 +2,11 @@ package fr.akiramc.practice.profile.collection;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.mongodb.bulk.BulkWriteResult;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.ReplaceOneModel;
 import com.mongodb.client.model.ReplaceOptions;
+import com.mongodb.client.model.WriteModel;
 import com.mongodb.client.result.UpdateResult;
 import fr.akiramc.practice.PracticeEngine;
 import fr.akiramc.practice.kit.EngineKit;
@@ -16,6 +19,8 @@ import org.bson.conversions.Bson;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class ProfileDataCollection extends MongoCollection {
@@ -47,5 +52,34 @@ public class ProfileDataCollection extends MongoCollection {
     public Mono<UpdateResult> saveProfileData(EngineProfileData profileData) {
         return Mono.from(collection.replaceOne(Filters.eq("_id", profileData.getUniqueId().toString()),
                 Document.parse(this.gson.toJson(profileData)), new ReplaceOptions().upsert(true)));
+    }
+
+    public Mono<BulkWriteResult> bulkWrite(List<WriteModel<Document>> writeModels) {
+        if (writeModels == null || writeModels.isEmpty()) {
+            return Mono.empty();
+        }
+        return Mono.from(collection.bulkWrite(writeModels));
+    }
+
+    public Mono<BulkWriteResult> bulkSaveProfiles(List<EngineProfileData> profiles) {
+        if (profiles == null || profiles.isEmpty()) {
+            return Mono.empty();
+        }
+
+        List<WriteModel<Document>> writeModels = new ArrayList<>();
+        for (EngineProfileData profile : profiles) {
+            Document profileDoc = Document.parse(gson.toJson(profile));
+            writeModels.add(new ReplaceOneModel<>(
+                    Filters.eq("_id", profile.getUniqueId().toString()),
+                    profileDoc,
+                    new ReplaceOptions().upsert(true)
+            ));
+        }
+
+        return bulkWrite(writeModels);
+    }
+
+    public BulkWriteResult bulkSaveProfilesSync(List<EngineProfileData> profiles) {
+        return bulkSaveProfiles(profiles).block();
     }
 }
