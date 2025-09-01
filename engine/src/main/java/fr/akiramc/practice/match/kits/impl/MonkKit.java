@@ -16,6 +16,8 @@ import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.Objects;
+
 public class MonkKit extends AbstractMatchKit {
     public static final ItemStack ITEM = new ItemBuilder(Material.BLAZE_ROD).setName("§8» §e§lMonk §8«").toItemStack();
 
@@ -51,32 +53,33 @@ public class MonkKit extends AbstractMatchKit {
 
     @EventHandler
     @SneakyThrows
-    public void onDamage(PlayerInteractEvent event) {
+    public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
-
-        Player target = player.getWorld().getNearbyEntities(player.getLocation(), 4, 4, 4).stream()
-                .filter(entity -> entity instanceof Player tmp && !tmp.equals(player))
-                .map(entity -> (Player) entity)
-                .filter(entity -> isLookingAt(player, entity))
-                .findFirst().orElse(null);
-        if (target == null) {
-            return;
-        }
-
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
-        PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
-        if (profile.getMatch() == null || targetProfile.getMatch() == null) {
-            return;
-        }
-
-        MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
-        MatchPlayer targetMatchPlayer = targetProfile.getMatch().getMatchPlayer(targetProfile.getUniqueId());
-        if (matchPlayer.getTeam().equals(targetMatchPlayer.getTeam())) {
-            return;
-        }
-
         ItemStack playerItem = player.getItemInHand();
+
         if (hasKit(profile) && playerItem != null && ITEM.isSimilar(playerItem)) {
+            Player target = profile.getMatch() == null ? null : profile.getMatch().getMatchPlayers().stream()
+                    .map(MatchPlayer::getPlayer)
+                    .filter(Objects::nonNull)
+                    .filter(player1 -> isLookingAt(player, player1))
+                    .findFirst().orElse(null);
+
+            if (target == null) {
+                return;
+            }
+
+            PracticeProfile targetProfile = practiceEngine.getProfileHandler().getProfile(target);
+            if (profile.getMatch() == null || targetProfile.getMatch() == null) {
+                return;
+            }
+
+            MatchPlayer matchPlayer = profile.getMatch().getMatchPlayer(profile.getUniqueId());
+            MatchPlayer targetMatchPlayer = targetProfile.getMatch().getMatchPlayer(targetProfile.getUniqueId());
+            if (matchPlayer.getTeam().equals(targetMatchPlayer.getTeam())) {
+                return;
+            }
+
             event.setCancelled(true);
             if (isCooldown(player)) {
                 sendCooldownMessage(player);
