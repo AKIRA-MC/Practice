@@ -56,6 +56,8 @@ public class EngineKit implements Kit {
 
     private int unrankedPower = 0;
 
+    private transient boolean sumo = false;
+
     public EngineKit() {
         this.practiceEngine = PracticeEngine.getInstance();
     }
@@ -80,7 +82,7 @@ public class EngineKit implements Kit {
             }
         }
 
-        return new ItemBuilder(this.icon, 1).setDurability(this.data).hideItemFlags().toItemStack();
+        return new ItemBuilder(this.icon, 1).setDurability(this.data).toItemStack();
     }
 
     @Override
@@ -100,4 +102,5 @@ public class EngineKit implements Kit {
     public String getName(boolean replace) {
         return replace ? name.replace("-", " ") : name;
     }
+
 }

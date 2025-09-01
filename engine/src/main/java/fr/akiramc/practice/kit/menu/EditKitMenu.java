@@ -4,6 +4,7 @@ import fr.akiramc.bukkit.BukkitAPI;
 import fr.akiramc.bukkit.menu.Button;
 import fr.akiramc.bukkit.menu.Menu;
 import fr.akiramc.bukkit.menu.button.BackButton;
+import fr.akiramc.bukkit.menu.button.GlassButton;
 import fr.akiramc.bukkit.util.chat.CC;
 import fr.akiramc.bukkit.util.item.ItemBuilder;
 import fr.akiramc.practice.PracticeEngine;
@@ -93,6 +94,8 @@ public class EditKitMenu extends Menu {
         buttons.put(0, new BackButton(oldMenu));
         buttons.put(1, new SaveEditorButton());
         buttons.put(2, new ResetInventoryButton());
+        buttons.put(3, new GlassButton(7));
+        buttons.put(4, new GlassButton(7));
 
         return buttons;
     }

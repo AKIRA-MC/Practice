@@ -34,7 +34,13 @@ public class EngineKitHandler implements KitHandler {
             return;
         }
 
-        kits.forEach(kit -> this.kits.put(kit.getName(false), kit));
+        kits.forEach(kit -> {
+            this.kits.put(kit.getName(false), kit);
+
+            if (kit.getName().equals("Sumo")) {
+                kit.setSumo(true);
+            }
+        });
 
         CommandHandler commandHandler = BukkitAPI.getCommandHandler();
         commandHandler.registerType(new KitType(this), Kit.class);
