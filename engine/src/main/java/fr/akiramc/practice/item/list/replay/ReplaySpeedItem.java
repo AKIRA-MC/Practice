@@ -40,6 +40,11 @@ public class ReplaySpeedItem implements PracticeItem {
     }
 
     @Override
+    public boolean isHead() {
+        return true;
+    }
+
+    @Override
     public String getName(PracticeProfile profile, Player player) {
         if (profile.getSpectatingMatch() == null || ((EngineMatch) profile.getSpectatingMatch()).getReplayProcess() == null) {
             return null;

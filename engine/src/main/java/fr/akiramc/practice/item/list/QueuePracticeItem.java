@@ -42,6 +42,12 @@ public class QueuePracticeItem implements PracticeItem {
 
     @Override
     public void onClick(PracticeProfile profile, Player player) {
+        if (practiceEngine.getMatchHandler().isQueueDisabled()) {
+            player.sendMessage(CC.prefix("§cQueues are currently disabled.", CC.AKIRA_PREFIX));
+            player.playSound(player.getLocation(), Sound.VILLAGER_NO, 1f, 1f);
+            return;
+        }
+
         BukkitAPI.getMenuHandler().openMenu(player, new RankedKitMenu(practiceEngine) {
             @Override
             public String getTitle(Player player) {

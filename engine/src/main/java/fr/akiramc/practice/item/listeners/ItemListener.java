@@ -36,15 +36,18 @@ public class ItemListener implements Listener, PacketListener {
             }
         }
 
-        handleClickOrInteraction(player, itemStack, event);
+        if (profile.getMatch() == null) {
+            handleClickOrInteraction(player, itemStack, event);
+        }
     }
 
     @EventHandler
     public void onInteract(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         ItemStack itemStack = event.getItem();
+        PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
-        if (event.getAction().name().contains("RIGHT")) {
+        if (event.getAction().name().contains("RIGHT") && profile.getMatch() == null) {
             handleClickOrInteraction(player, itemStack, event);
         }
     }
@@ -53,7 +56,7 @@ public class ItemListener implements Listener, PacketListener {
     private void handleClickOrInteraction(Player player, ItemStack itemStack, Cancellable cancellable) {
         PracticeProfile profile = practiceEngine.getProfileHandler().getProfile(player);
 
-        if (itemStack == null || itemStack.getType() == Material.AIR) {
+        if (itemStack == null || itemStack.getType() == Material.AIR || !itemStack.hasItemMeta() || !itemStack.getItemMeta().hasDisplayName()) {
             return;
         }
 

@@ -90,9 +90,22 @@ public class EngineItemHandler implements ItemHandler {
             return null;
         }
 
-        return items.stream().filter(item -> {
-            ItemStack stack = item.getItemStack(profile, player);
-            return stack != null && stack.isSimilar(itemStack);
+        if (!itemStack.hasItemMeta() || !itemStack.getItemMeta().hasDisplayName()) {
+            return null;
+        }
+
+        return items.stream().filter(practiceItem -> {
+            String name = practiceItem.getName(profile, player);
+            if (name == null) {
+                return false;
+            }
+
+            if (practiceItem.isHead()) {
+                return itemStack.getItemMeta().getDisplayName().contains(name);
+            }
+
+            return practiceItem.getMaterial() == itemStack.getType() && practiceItem.getData() == itemStack.getDurability()
+                    && itemStack.getItemMeta().getDisplayName().contains(name);
         }).findFirst().orElse(null);
     }
 

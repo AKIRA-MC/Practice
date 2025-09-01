@@ -40,6 +40,11 @@ public class CosmeticsPracticeItem implements PracticeItem {
     }
 
     @Override
+    public boolean isHead() {
+        return true;
+    }
+
+    @Override
     public String getName(PracticeProfile profile, Player player) {
         return "§6§l" + CC.translate(player, "item_cosmetics");
     }
