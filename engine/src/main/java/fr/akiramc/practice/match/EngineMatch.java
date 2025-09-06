@@ -795,6 +795,15 @@ public class EngineMatch implements Match, DataSerializable {
             player.setWalkSpeed(0.2F);
             player.closeInventory();
 
+            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
+                Player matchPlayerPlayer = matchPlayer.getPlayer();
+                if (matchPlayerPlayer != null && !matchPlayer.isDead()) {
+                    matchPlayerPlayer.hidePlayer(player);
+
+                    player.showPlayer(matchPlayerPlayer);
+                }
+            }
+
             if (!noAction) {
                 boolean teleported = false;
                 for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
@@ -814,15 +823,6 @@ public class EngineMatch implements Match, DataSerializable {
                 player.setFlySpeed(0.1f);
             }
             spectator.refreshInventory();
-
-            for (MatchPlayer matchPlayer : this.getMatchPlayers()) {
-                Player matchPlayerPlayer = matchPlayer.getPlayer();
-                if (matchPlayerPlayer != null && !matchPlayer.isDead()) {
-                    matchPlayerPlayer.hidePlayer(player);
-
-                    player.showPlayer(matchPlayerPlayer);
-                }
-            }
 
             Bukkit.getScheduler().runTaskLater(practiceEngine, () -> {
                 for (PracticeProfile practiceProfile : this.getSpectators()) {

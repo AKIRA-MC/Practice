@@ -99,13 +99,13 @@ public class EngineProfileHandler implements ProfileHandler {
     }
 
     @Override
-    public ProfileData loadProfileData(UUID uniqueId) {
+    public EngineProfileData loadProfileData(UUID uniqueId) {
         if (onlineProfilesData.containsKey(uniqueId)) {
             return onlineProfilesData.get(uniqueId);
         }
 
         if (profileDataMap.containsKey(uniqueId)) {
-            return (ProfileData) profileDataMap.get(uniqueId);
+            return (EngineProfileData) profileDataMap.get(uniqueId);
         }
 
         return profileDataCollection.loadProfileData(uniqueId).block();
