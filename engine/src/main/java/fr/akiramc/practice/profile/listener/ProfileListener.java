@@ -28,11 +28,15 @@ import fr.akiramc.practice.profile.queue.EngineProfileQueue;
 import fr.akiramc.practice.utils.Metadata;
 import fr.akiramc.shared.API;
 import fr.akiramc.shared.ClientAPI;
+import fr.akiramc.shared.event.Subscribe;
 import fr.akiramc.shared.i18n.TranslationLang;
 import fr.akiramc.shared.profile.Profile;
 import fr.akiramc.shared.profile.practice.PracticeSeason;
+import fr.akiramc.shared.punishment.Punishment;
+import fr.akiramc.shared.punishment.event.list.PunishmentAddEvent;
 import fr.akiramc.shared.rank.Rank;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import fr.akiramc.shared.util.chat.SharedColor;
 import io.stryx.spigot.api.event.player.PlayerTrackerUpdateEvent;
 import lombok.RequiredArgsConstructor;
@@ -40,6 +44,7 @@ import net.akiramc.spigot.knockback.Knockback;
 import net.akiramc.spigot.knockback.KnockbackHandler;
 import net.md_5.bungee.api.chat.TextComponent;
 import net.minecraft.server.v1_8_R3.EntityLiving;
+import org.apache.commons.lang3.StringUtils;
 import org.bukkit.*;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftLivingEntity;
 import org.bukkit.craftbukkit.v1_8_R3.entity.CraftPlayer;
@@ -61,6 +66,7 @@ import org.bukkit.util.Vector;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -610,6 +616,22 @@ public class ProfileListener extends PacketListenerAbstract implements Listener 
 
         if (event.getItem().hasMetadata(Metadata.NO_PICKUP) || profile == null || !profile.isPlaying()) {
             event.setCancelled(true);
+        }
+    }
+
+    @Subscribe
+    public void onPunishmentAdd(PunishmentAddEvent event) {
+        Punishment punishment = event.getPunishment();
+        if (punishment.getServerType() == BukkitServerType.PRACTICE) {
+            List<String> validNames = List.of("Cheat", "Elo Boosting");
+            boolean match = validNames.stream().anyMatch(s -> StringUtils.containsIgnoreCase(punishment.getReason(), s));
+            if (match) {
+                profileHandler.loadProfileData(punishment.getPlayer(), profileData -> {
+                    EngineProfileData engineProfileData = (EngineProfileData) profileData;
+                    engineProfileData.setStatsReset(true);
+                    profileHandler.saveProfileData(engineProfileData);
+                });
+            }
         }
     }
 

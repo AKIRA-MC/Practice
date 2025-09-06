@@ -16,8 +16,12 @@ import fr.akiramc.practice.profile.menu.NameColorMenu;
 import fr.akiramc.practice.profile.menu.cosmetics.CosmeticsMenu;
 import fr.akiramc.practice.profile.menu.settings.GlobalSettingsMenu;
 import fr.akiramc.shared.API;
+import fr.akiramc.shared.ClientAPI;
 import fr.akiramc.shared.profile.Profile;
+import fr.akiramc.shared.punishment.ClientPunishment;
+import fr.akiramc.shared.punishment.PunishmentType;
 import fr.akiramc.shared.rank.RankWeight;
+import fr.akiramc.shared.server.bukkit.BukkitServerType;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.tuple.Pair;
 import org.bukkit.Bukkit;
@@ -203,6 +207,28 @@ public class ProfileCommand {
     public void startEloRecalculation(Player sender) {
         BukkitAPI.getMenuHandler().openMenu(sender, new ConfirmationMenu(CC.translateOrDefault(sender, "profile_elo_recalculation_title", "Elo Recalculation"), null, null,
                 player -> practiceEngine.getMatchHandler().getEloRecalculationProcess().start()));
+    }
+
+    @Command(names = "debugbans", weight = RankWeight.ADMIN, async = true)
+    public void debugBansCommand(Player sender) {
+        int i = 0;
+        for (ClientPunishment clientPunishment : ClientAPI.getInstance().getMongoHandler().getPunishmentsCollection().findValidPunishments(Integer.MAX_VALUE, 0).collectList().block()) {
+            if (clientPunishment.getServerType() == BukkitServerType.PRACTICE && clientPunishment.getType() == PunishmentType.BAN) {
+                if (clientPunishment.getReason().toLowerCase().contains("cheat")) {
+                    EngineProfileData profileData = practiceEngine.getProfileHandler().loadProfileData(clientPunishment.getPlayer());
+                    if (!profileData.getStatsResets().isEmpty()) {
+                        profileData.getStatsResets().removeLast();
+                    }
+                    profileData.setStatsReset(true);
+                    practiceEngine.getProfileHandler().savePersistentProfileDataSync(profileData);
+                    i++;
+
+                    sender.sendMessage("Processed ban for " + profileData.getName() + ".");
+                }
+            }
+        }
+
+        sender.sendMessage("Processed " + i + " bans.");
     }
 
     @Command(names = "togglequeues", weight = RankWeight.RESP)
