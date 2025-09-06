@@ -200,7 +200,7 @@ public class EloRecalculation {
         // Batch update des matches
         if (!matchUpdates.isEmpty()) {
             practiceEngine.getMatchHandler().getMatchCollection()
-                    .bulkWrite(matchUpdates);
+                    .bulkWrite(matchUpdates).block();
         }
     }
 
@@ -289,7 +289,7 @@ public class EloRecalculation {
         // Batch update de tous les matches
         if (!matchUpdates.isEmpty()) {
             practiceEngine.getMatchHandler().getMatchCollection()
-                    .bulkWrite(matchUpdates);
+                    .bulkWrite(matchUpdates).block();
         }
 
         System.out.println("Finished processing all " + totalMatches + " matches!");
